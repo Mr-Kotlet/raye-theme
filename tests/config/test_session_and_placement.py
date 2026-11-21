@@ -51,8 +51,8 @@ def test_new_windows_are_centred():
 def test_the_placement_rule_is_listed():
     # KWin reads only the groups named in [General] rules
     rules = read("kwinrulesrc")["General"]["rules"].split(",")
-    assert rules == ["raye-new-windows"]
-    assert read("kwinrulesrc")["General"]["count"] == "1"
+    assert rules == ["raye-new-windows", "raye-setup-fullscreen"]
+    assert read("kwinrulesrc")["General"]["count"] == "2"
 
 
 def test_a_new_window_cannot_pick_its_own_place():
@@ -78,3 +78,12 @@ def test_the_rule_does_not_maximize():
 
 def test_the_rule_is_installed():
     assert installed_for_everyone("kwinrulesrc")
+
+
+def test_setup_is_forced_fullscreen():
+    # Calamares' own "fullscreen" only maximizes: the window could be dragged and
+    # the accessibility box landed off. KWin forces it (rule 2) instead.
+    rule = read("kwinrulesrc")["raye-setup-fullscreen"]
+    assert rule["wmclass"] == "calamares" and rule["wmclassmatch"] == "2"
+    assert rule["fullscreen"] == "true" and rule["fullscreenrule"] == "2"
+    assert rule["noborder"] == "true" and rule["noborderrule"] == "2"

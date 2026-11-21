@@ -9,11 +9,26 @@
 # Apps open at their own size, centred, never maximized on their own (the
 # owner tried it in November 2026 and turned it back off).
 [General]
-count=1
-rules=raye-new-windows
+count=2
+rules=raye-new-windows,raye-setup-fullscreen
 
 [raye-new-windows]
 Description=New windows open centred
 ignoregeometry=true
 ignoregeometryrule=3
 types=1
+
+# Raye Setup (Calamares) fills the screen it is on, with no frame, and cannot be
+# moved or resized. Its own "fullscreen" only maximizes, and a maximized window
+# could be dragged off its place: the accessibility box, drawn from the bottom
+# of the screen, then landed away from Setup's own bar. Rule 2 is "force".
+[raye-setup-fullscreen]
+Description=Raye Setup fills the screen
+wmclass=calamares
+wmclassmatch=2
+wmclasscomplete=false
+types=1
+fullscreen=true
+fullscreenrule=2
+noborder=true
+noborderrule=2
