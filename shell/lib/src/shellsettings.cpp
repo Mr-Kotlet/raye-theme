@@ -29,6 +29,12 @@ struct Key {
 constexpr Key Table[] = {
     {"Appearance", "Look", Kind::Choice, "windows11", "windows11,windows10|11=windows11,10=windows10,win11=windows11,win10=windows10"},
     {"Taskbar", "Alignment", Kind::Choice, "center", "center,left"},
+    // "auto" follows the look (centre for Windows 11, left for Windows 10);
+    // the person's own choice then holds for either look
+    {"Taskbar", "AlignIcons", Kind::Choice, "auto", "auto,center,left"},
+    // icon size in pixels, and the bar's height (the button is 8 less)
+    {"Taskbar", "IconSize", Kind::Int, "24", "16,40"},
+    {"Taskbar", "BarHeight", Kind::Int, "48", "40,72"},
     {"Taskbar", "Search", Kind::Choice, "box", "box,iconlabel,icon,hidden"},
     {"Taskbar", "TaskView", Kind::Bool, "true"},
     {"Taskbar", "Widgets", Kind::Bool, "false"},
@@ -372,9 +378,22 @@ bool ShellSettings::windows10() const
 // for the Windows 11 look, this answers what the taskbar does now
 QString ShellSettings::alignment() const
 {
+    const QString own = value(u"Taskbar"_s, u"AlignIcons"_s).toString();
+    if (own == u"center"_s || own == u"left"_s)
+        return own;
     if (windows10())
         return u"left"_s;
     return value(u"Taskbar"_s, u"Alignment"_s).toString();
+}
+
+int ShellSettings::iconSize() const
+{
+    return value(u"Taskbar"_s, u"IconSize"_s).toInt();
+}
+
+int ShellSettings::barHeight() const
+{
+    return value(u"Taskbar"_s, u"BarHeight"_s).toInt();
 }
 
 int ShellSettings::toastSeconds() const

@@ -30,6 +30,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(bool windows10 READ windows10 NOTIFY lookChanged)
     // [Taskbar]; the alignment in use: always "left" in the Windows 10 look
     Q_PROPERTY(QString alignment READ alignment NOTIFY taskbarChanged)
+    Q_PROPERTY(int iconSize READ iconSize NOTIFY taskbarChanged)
+    Q_PROPERTY(int barHeight READ barHeight NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
@@ -142,6 +144,8 @@ public:
     void setQuickSettingsTiles(const QStringList &tiles);
 
     int toastSeconds() const;
+    int iconSize() const;
+    int barHeight() const;
     bool lockBadges() const;
     bool volumeChime() const;
 

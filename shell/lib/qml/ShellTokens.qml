@@ -17,15 +17,15 @@ import org.raye.shell
 
 QtObject {
     // --- taskbar ----------------------------------------------------------
-    readonly property int taskbarHeight: 48
+    readonly property int taskbarHeight: ShellSettings.barHeight
     // "Show smaller taskbar buttons"
     readonly property int taskbarSmallHeight: 32
-    readonly property int buttonSize: 40
+    readonly property int buttonSize: Math.min(taskbarHeight - 8, 56)
     readonly property int buttonSmallSize: 32
-    readonly property int iconSize: 24
+    readonly property int iconSize: Math.min(ShellSettings.iconSize, buttonSize - 4)
     readonly property int iconSmallSize: 16
     // one button to the next
-    readonly property int buttonPitch: 44
+    readonly property int buttonPitch: buttonSize + 4
     // a labelled button when apps are not combined
     readonly property int labelButtonMinWidth: 160
     readonly property int labelButtonMaxWidth: 200

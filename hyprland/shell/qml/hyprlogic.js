@@ -335,3 +335,24 @@ function focusRemaining(until, now) {
         return 0
     return Math.max(0, Math.ceil((until.getTime() - now.getTime()) / 1000))
 }
+
+// Automatic hiding of the taskbar. Hidden, the layer surface shrinks to a
+// thin strip along the screen edge that still gets the pointer, so moving
+// the mouse there brings the bar back.
+var HIDDEN_STRIP = 2
+
+// Whether the bar is out of sight: only with the setting on, and never
+// while the pointer is on it or a Start / quick settings / centre flyout is open.
+function barHidden(autoHide, hovered, popupOpen) {
+    return !!autoHide && !hovered && !popupOpen
+}
+
+// The surface's height: the whole bar, or the strip while it is hidden.
+function surfaceHeight(barHeight, hidden) {
+    return hidden ? HIDDEN_STRIP : barHeight
+}
+
+// What the bar keeps free of windows: nothing while it hides itself.
+function exclusiveZone(barHeight, autoHide) {
+    return autoHide ? 0 : barHeight
+}

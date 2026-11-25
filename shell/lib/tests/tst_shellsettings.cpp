@@ -170,6 +170,30 @@ private Q_SLOTS:
         QVERIFY(!s.value(u"Taskbar"_s, u"Nope"_s).isValid());
     }
 
+    void barLayoutKeys()
+    {
+        // untouched: what the bar was before these keys existed
+        ShellSettings d(config("[Appearance]\nLook=windows10\n"));
+        QCOMPARE(d.iconSize(), 24);
+        QCOMPARE(d.barHeight(), 48);
+        QCOMPARE(d.alignment(), u"left"_s);
+        ShellSettings d11(config());
+        QCOMPARE(d11.alignment(), u"center"_s);
+        // the choice holds for either look
+        ShellSettings c10(config("[Appearance]\nLook=windows10\n[Taskbar]\nAlignIcons=center\n"));
+        QCOMPARE(c10.alignment(), u"center"_s);
+        ShellSettings l11(config("[Taskbar]\nAlignIcons=left\n"));
+        QCOMPARE(l11.alignment(), u"left"_s);
+        ShellSettings sized(config("[Taskbar]\nIconSize=32\nBarHeight=60\n"));
+        QCOMPARE(sized.iconSize(), 32);
+        QCOMPARE(sized.barHeight(), 60);
+        // out of range falls back
+        ShellSettings bad(config("[Taskbar]\nIconSize=500\nBarHeight=3\nAlignIcons=up\n"));
+        QCOMPARE(bad.iconSize(), 24);
+        QCOMPARE(bad.barHeight(), 48);
+        QCOMPARE(bad.alignment(), u"center"_s);
+    }
+
     void userFileWins()
     {
         ShellSettings s(config("[Taskbar]\nAlignment=left\nSearch=hidden\nTaskView=false\n"

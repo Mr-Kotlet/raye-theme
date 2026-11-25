@@ -33,7 +33,7 @@ Item {
                                               : Logic.rowWidth(searchStyle, taskViewShown)
     // a button of the row: 40 x 40, or the taskbar's height and 48 wide
     readonly property int buttonWidth: windows10 ? Logic.w10.buttonWidth : Logic.buttonSize
-    readonly property int buttonHeight: windows10 ? height : Logic.buttonSize
+    readonly property int buttonHeight: windows10 ? height : Math.min(Logic.buttonSize, height - 8)
 
     // Fitts: every button takes the clicks down to the screen's edge and
     // half way to the next one; left aligned, the eye has the corner

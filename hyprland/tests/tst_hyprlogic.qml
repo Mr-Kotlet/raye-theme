@@ -219,4 +219,15 @@ TestCase {
         verify(/twentyFour:\s*Logic\.use24h\(ShellSettings\.clockUse24h,\s*Qt\.locale\(\)\.timeFormat\(Locale\.ShortFormat\)\)/.test(xhr.responseText),
                "Shell.qml does not take twentyFour from Logic.use24h")
     }
+
+    function test_bar_hides_by_itself() {
+        verify(!Logic.barHidden(false, false, false))
+        verify(Logic.barHidden(true, false, false))
+        verify(!Logic.barHidden(true, true, false))
+        verify(!Logic.barHidden(true, false, true))
+        compare(Logic.surfaceHeight(48, false), 48)
+        compare(Logic.surfaceHeight(48, true), Logic.HIDDEN_STRIP)
+        compare(Logic.exclusiveZone(56, false), 56)
+        compare(Logic.exclusiveZone(56, true), 0)
+    }
 }

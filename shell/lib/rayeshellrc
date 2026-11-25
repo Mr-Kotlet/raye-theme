@@ -15,6 +15,11 @@ Look=windows11
 [Taskbar]
 # center, left (the Windows 11 look)
 Alignment=center
+# auto (follow the look), center, left
+AlignIcons=auto
+# icon size and bar height, in pixels
+IconSize=24
+BarHeight=48
 # box, iconlabel, icon, hidden
 Search=box
 TaskView=true

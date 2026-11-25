@@ -124,8 +124,15 @@ def button_height():
     assert m, "ClockButton.qml no longer takes its height from ShellTokens"
     token = m.group(1)
     m2 = re.search(r'property\s+\w+\s+%s:\s*(\d+)' % re.escape(token), text(TOKENS))
-    assert m2, "ShellTokens.%s is gone or is no longer a plain number" % token
-    return int(m2.group(1))
+    if m2:
+        return int(m2.group(1))
+    # the buttons follow the bar's height (BarHeight, 48 as shipped): the
+    # token is min(taskbarHeight - 8, 56)
+    m3 = re.search(r'property\s+\w+\s+%s:\s*Math\.min\(taskbarHeight - (\d+), (\d+)\)' % re.escape(token),
+                   text(TOKENS))
+    assert m3, "ShellTokens.%s is gone or is no longer a plain number" % token
+    shipped = int(re.search(r'^BarHeight=(\d+)', text(os.path.join(ROOT, "shell/lib/rayeshellrc")), re.M).group(1))
+    return min(shipped - int(m3.group(1)), int(m3.group(2)))
 
 
 def designed_gap():
