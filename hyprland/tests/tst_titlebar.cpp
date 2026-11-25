@@ -5,7 +5,12 @@
 
 #include "titlebar.h"
 
+#include <QFile>
+#include <QTemporaryDir>
 #include <QTest>
+
+#include <KConfig>
+#include <KConfigGroup>
 
 using namespace Raye;
 using TitleBar::Part;
@@ -99,6 +104,65 @@ private Q_SLOTS:
         // an inactive window's title fades
         QVERIFY(TitleBar::textColor(QColor(0xf3, 0xea, 0xff), false).alphaF() < 0.6);
         QCOMPARE(TitleBar::textColor(QColor(0xf3, 0xea, 0xff), true), QColor(0xf3, 0xea, 0xff));
+    }
+    // Files draws its own row with the tabs and the caption buttons, and
+    // KWin's Raye decoration leaves its bar out for it (rayerc's
+    // "Windeco Exception" groups). The bar on Hyprland follows the same
+    // list, or Files shows two title bars and two sets of buttons.
+    void exceptionsHideTheBar()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QString kwinrc = dir.filePath(QStringLiteral("kwinrc"));
+        const QString rayerc = dir.filePath(QStringLiteral("rayerc"));
+        {
+            KConfig k(kwinrc, KConfig::SimpleConfig);
+            k.group(QStringLiteral("org.kde.kdecoration2")).writeEntry("library", "org.raye.decoration");
+            KConfig r(rayerc, KConfig::SimpleConfig);
+            KConfigGroup off = r.group(QStringLiteral("Windeco Exception 0"));
+            off.writeEntry("Enabled", false);
+            off.writeEntry("ExceptionPattern", "org\\.kde\\.kate");
+            off.writeEntry("HideTitleBar", true);
+            KConfigGroup files = r.group(QStringLiteral("Windeco Exception 1"));
+            files.writeEntry("Enabled", true);
+            files.writeEntry("ExceptionPattern", "org\\.kde\\.dolphin");
+            files.writeEntry("ExceptionType", 0);
+            files.writeEntry("HideTitleBar", true);
+            KConfigGroup title = r.group(QStringLiteral("Windeco Exception 2"));
+            title.writeEntry("Enabled", true);
+            title.writeEntry("ExceptionPattern", ".*");
+            title.writeEntry("ExceptionType", 1);
+            title.writeEntry("HideTitleBar", true);
+        }
+        QVERIFY(TitleBar::hiddenByException(QStringLiteral("org.kde.dolphin"), kwinrc, rayerc));
+        // the second group is reached after a disabled first one
+        QVERIFY(!TitleBar::hiddenByException(QStringLiteral("org.kde.kate"), kwinrc, rayerc));
+        // a window-title exception is not a class one
+        QVERIFY(!TitleBar::hiddenByException(QStringLiteral("org.raye.settings"), kwinrc, rayerc));
+        QVERIFY(!TitleBar::hiddenByException(QString(), kwinrc, rayerc));
+
+        // with another decoration in Plasma, Files draws no buttons of its
+        // own: the bar stays
+        {
+            KConfig k(kwinrc, KConfig::SimpleConfig);
+            k.group(QStringLiteral("org.kde.kdecoration2")).writeEntry("library", "org.kde.breeze");
+        }
+        QVERIFY(!TitleBar::hiddenByException(QStringLiteral("org.kde.dolphin"), kwinrc, rayerc));
+    }
+
+    // the theme's own rayerc, as installed: Files is in it
+    void filesIsAnException()
+    {
+        QTemporaryDir dir;
+        const QString kwinrc = dir.filePath(QStringLiteral("kwinrc"));
+        {
+            KConfig k(kwinrc, KConfig::SimpleConfig);
+            k.group(QStringLiteral("org.kde.kdecoration2")).writeEntry("library", "org.raye.decoration");
+        }
+        const QString rayerc = QStringLiteral(RAYE_RAYERC);
+        QVERIFY(QFile::exists(rayerc));
+        QVERIFY(TitleBar::hiddenByException(QStringLiteral("org.kde.dolphin"), kwinrc, rayerc));
+        QVERIFY(!TitleBar::hiddenByException(QStringLiteral("org.raye.settings"), kwinrc, rayerc));
     }
 };
 

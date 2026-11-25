@@ -46,5 +46,13 @@ QColor textColor(const QColor &windowText, bool active);
 // the backplate of a button, invalid when nothing is drawn
 QColor buttonBackground(Part part, bool hovered, bool pressed, const QColor &bar);
 QColor glyphColor(Part part, bool hovered, bool pressed, const QColor &text);
+
+// KWin's Raye decoration leaves its bar out for the apps rayerc names in a
+// "Windeco Exception" group with HideTitleBar (Files, which draws its own
+// row with the tabs and the caption buttons): the first enabled
+// window-class exception that matches decides. Only while Plasma uses the
+// Raye decoration, as Files itself checks. Empty paths: the account's own
+// kwinrc and rayerc.
+bool hiddenByException(const QString &appId, const QString &kwinrc = QString(), const QString &rayerc = QString());
 }
 }

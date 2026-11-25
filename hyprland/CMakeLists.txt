@@ -63,7 +63,7 @@ set(RAYE_METRICS ${CMAKE_CURRENT_SOURCE_DIR}/../style/kdecoration)
 add_library(rayetitlebar-logic STATIC decoration/titlebar.cpp ${RAYE_METRICS}/rayedecorationmetrics.cpp)
 set_target_properties(rayetitlebar-logic PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(rayetitlebar-logic PUBLIC decoration ${RAYE_METRICS})
-target_link_libraries(rayetitlebar-logic PUBLIC Qt6::Gui)
+target_link_libraries(rayetitlebar-logic PUBLIC Qt6::Gui KF6::ConfigCore)
 
 qt_add_plugin(rayetitlebar SHARED PLUGIN_TYPE wayland-decoration-client CLASS_NAME RayeDecorationPlugin)
 target_sources(rayetitlebar PRIVATE decoration/decoration.cpp)

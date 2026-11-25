@@ -60,7 +60,8 @@ protected:
     QMargins margins(MarginsType type = Full) const override
     {
         // Hyprland draws the border and resizes from it: only the bar here
-        if (type == ShadowsOnly)
+        watchMinimize();
+        if (type == ShadowsOnly || hidden())
             return QMargins();
         return QMargins(0, TitleBar::height(), 0, 0);
     }
@@ -72,6 +73,43 @@ protected:
                      QEventPoint::State state, Qt::KeyboardModifiers mods) override;
 
 private:
+    // Files draws its own title row (tabs and caption buttons) in its main
+    // window, and KWin's Raye decoration leaves its bar out for it (rayerc):
+    // so does this one, else Files shows two bars and two sets of buttons.
+    // Its dialogs keep the bar.
+    bool hidden() const
+    {
+        const QWindow *w = window();
+        if (!w || w->type() != Qt::Window || w->transientParent())
+            return false;
+        static const bool listed = TitleBar::hiddenByException(QGuiApplication::desktopFileName());
+        return listed;
+    }
+    // Hyprland ignores a window's own minimize request: Files' own Minimize
+    // button, or an app's menu or key, did nothing. When the app asks Qt for
+    // it, the Raye shell puts the window away as the taskbar does, and the
+    // window is back to its normal state for the next time.
+    void watchMinimize() const
+    {
+        QWindow *w = window();
+        if (m_watching || !w)
+            return;
+        m_watching = true;
+        QObject::connect(w, &QWindow::windowStateChanged, this, [w](Qt::WindowState state) {
+            if (state != Qt::WindowMinimized || !askShellToMinimize(w))
+                return;
+            QTimer::singleShot(0, w, [w] {
+                w->setWindowStates(w->windowStates() & ~Qt::WindowMinimized);
+            });
+        });
+    }
+    static bool askShellToMinimize(QWindow *w)
+    {
+        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.raye.HyprShell"), QStringLiteral("/Shell"),
+                                                           QStringLiteral("org.raye.HyprShell"), QStringLiteral("Minimize"));
+        call << qlonglong(QCoreApplication::applicationPid()) << w->title();
+        return QDBusConnection::sessionBus().send(call);
+    }
     TitleBar::Buttons buttons() const
     {
         const QWindow *w = window();
@@ -90,6 +128,7 @@ private:
     QPointF m_lastPress;
     QPointer<QWaylandInputDevice> m_device;
     QTimer m_leaveCheck;
+    mutable bool m_watching = false;
 };
 
 void RayeDecoration::repaint()
@@ -133,14 +172,10 @@ void RayeDecoration::act(Part part)
     case Part::Maximize:
         w->setWindowStates(w->windowStates() ^ Qt::WindowMaximized);
         break;
-    case Part::Minimize: {
-        QDBusMessage call = QDBusMessage::createMethodCall(QStringLiteral("org.raye.HyprShell"), QStringLiteral("/Shell"),
-                                                           QStringLiteral("org.raye.HyprShell"), QStringLiteral("Minimize"));
-        call << qlonglong(QCoreApplication::applicationPid()) << w->title();
-        if (!QDBusConnection::sessionBus().send(call))
+    case Part::Minimize:
+        if (!askShellToMinimize(w))
             w->setWindowState(Qt::WindowMinimized);
         break;
-    }
     default:
         break;
     }
@@ -151,6 +186,8 @@ bool RayeDecoration::handleMouse(QWaylandInputDevice *inputDevice, const QPointF
 {
     Q_UNUSED(global)
     Q_UNUSED(mods)
+    if (hidden())
+        return false;
     m_device = inputDevice;
     const Part part = TitleBar::hitTest(local, width(), buttons());
     setHovered(part);
@@ -202,6 +239,8 @@ bool RayeDecoration::handleTouch(QWaylandInputDevice *inputDevice, const QPointF
 {
     Q_UNUSED(global)
     Q_UNUSED(mods)
+    if (hidden())
+        return false;
     const Part part = TitleBar::hitTest(local, width(), buttons());
     if (part == Part::None || state != QEventPoint::Pressed)
         return false;
@@ -265,6 +304,8 @@ void RayeDecoration::drawGlyph(QPainter &p, Part part, const QRectF &rect, const
 
 void RayeDecoration::paint(QPaintDevice *device)
 {
+    if (hidden())
+        return;
     const bool active = waylandWindow()->isActive();
     const qreal w = width();
     const TitleBar::Buttons b = buttons();

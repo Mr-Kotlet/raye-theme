@@ -21,7 +21,8 @@ add_test(NAME hyprland-session
 set_tests_properties(hyprland-session PROPERTIES TIMEOUT 300 ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
 
 add_executable(tst_titlebar tst_titlebar.cpp)
-target_link_libraries(tst_titlebar PRIVATE rayetitlebar-logic Qt6::Test)
+target_link_libraries(tst_titlebar PRIVATE rayetitlebar-logic Qt6::Test KF6::ConfigCore)
+target_compile_definitions(tst_titlebar PRIVATE RAYE_RAYERC="${CMAKE_CURRENT_SOURCE_DIR}/../../style/kstyle/rayerc")
 add_test(NAME hyprland-titlebar COMMAND tst_titlebar)
 set_tests_properties(hyprland-titlebar PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
