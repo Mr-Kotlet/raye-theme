@@ -1,3 +1,36 @@
+raye-theme (1.0~rc1) resolute; urgency=medium
+
+  * The Raye logo is now the new cut triangle in the Start menu, the sign-in
+    and lock screens, the boot menu and the icon theme.
+  * The boot, shutdown and restart screen shows the new logo, glowing and
+    moving while the computer works, instead of a spinning ring.
+  * Apps started from Start, the taskbar or the Hyprland shell no longer
+    fail at launch with an Electron "open EBADF" error.
+  * In Quick settings, the Wi-Fi password field keeps the keyboard when the
+    list of networks refreshes.
+  * fastfetch shows Raye KDE or Raye Hyprland as the desktop.
+  * The taskbar's icon size and height can now be changed, and the icons can
+    sit left or centre in either desktop style.
+  * On Hyprland, the taskbar can hide itself and slides back when you move
+    the pointer to the screen edge.
+  * Start's button no longer overflows a short taskbar.
+  * Files shows one title row on Hyprland, with its tabs and buttons,
+    instead of two.
+  * Minimize works on Hyprland from an app's own button or menu, not only
+    from the title bar.
+  * Hyprland only blurs the taskbar, Start and the panels, not what is
+    behind every window, so Files and the apps redraw faster.
+  * Hyprland turns the screen off and locks it when the PC is left alone
+    again.
+  * Switching from Hyprland to KDE Plasma in Settings is about a second
+    faster.
+  * hypridle no longer crashes several times at every sign-in, on KDE Plasma
+    too.
+  * Your own Hyprland settings file explains how to use it; open it, apply
+    it or go back to Raye's settings with raye-hyprland-config.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 25 Nov 2026 12:00:00 +0000
+
 raye-theme (1.0~beta2.3) resolute; urgency=medium
 
   * Hyprland with two screens: the taskbar and wallpaper really go on each
