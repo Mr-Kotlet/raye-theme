@@ -501,15 +501,27 @@ def test_pictures():
     assert not list(THEME.glob("hint-*.png"))
 
 
-def test_eye_width_matches_the_picture():
-    pytest.importorskip("PIL")
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("plymouth_art", REPO / "art" / "plymouth.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+def test_animation_loop_closes_and_pictures_exist():
+    """The logo turns as the loading indicator: its curves are one loop
+    (the last sample meets the first, no jump) and every picture the
+    script draws is in the theme."""
     s = (THEME / "raye.script.in").read_text()
-    value = float(re.search(r"EYE_WIDTH = ([0-9.]+);", s).group(1))
-    assert abs(value - mod.EYE_WIDTH) < 0.0005
+    n = int(re.search(r"ANIM_N = (\d+);", s).group(1))
+    w = int(re.search(r"ANIM_W = (\d+);", s).group(1))
+    ac = {int(i): float(v) for i, v in re.findall(r"^AC\[(\d+)\] = (-?[0-9.]+);", s, re.M)}
+    assert len(ac) == n * w and n == 120 and w == 32
+    for c in range(w):
+        series = [ac[i * w + c] for i in range(n)]
+        step = max(abs(a - b) for a, b in zip(series, series[1:]))
+        span = max(series) - min(series)
+        # the jump from the last sample to the first is no bigger than the
+        # biggest step inside the loop
+        assert abs(series[-1] - series[0]) <= step + 0.05 * span + 0.5, c
+    for name in [f"logo-p{i}.png" for i in range(4)] + [f"logo-pw{i}.png" for i in range(4)] + \
+            [f"logo-l{i}.png" for i in range(9)] + [f"logo-lw{i}.png" for i in range(9)] + ["glow.png"]:
+        assert (THEME / name).is_file(), name
+    # the ring is no longer the loading indicator
+    assert "RING_ON = 0;" in s
 
 
 def test_theme_file_points_at_the_installed_theme():
@@ -548,22 +560,6 @@ def test_layout_reads_every_screen():
     assert "global.cx = (left + right) / 2;" in s
     assert "global.cy = (top + bottom) / 2;" in s
     assert "y0" not in s
-
-
-def test_eye_at_rest_has_no_scanlines():
-    """The still eye is whole: no slices, no lines trailing to its right."""
-    Image = pytest.importorskip("PIL.Image")
-    img = Image.open(THEME / "eye.png").convert("RGBA")
-    w, h = img.size
-    a = img.getchannel("A")
-    half = 0.4291 * w / 2
-    # right of the almond: nothing at all
-    right = a.crop((round(w / 2 + half + 4), 0, w, h))
-    assert right.getextrema()[1] == 0
-    # the almond is symmetric: the slices shifted bands sideways
-    mirrored = a.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-    ImageChops = pytest.importorskip("PIL.ImageChops")
-    assert ImageChops.difference(a, mirrored).getextrema()[1] < 40
 
 
 def test_check_block_finds_a_block_off_the_middle(tmp_path):
@@ -678,6 +674,8 @@ def test_times_follow_the_refresh_rate():
     s = (THEME / "raye.script.in").read_text()
     assert "Plymouth.SetRefreshRate(60);" in s
     assert "WAIT = 20 * FPS;" in s and "global.t + 4 * FPS" in s
+    # the measured curves are data, not times
+    s = s[: s.index("# BEGIN ANIMATION")] + s[s.index("# END ANIMATION"):]
     code = "\n".join(line.split("#")[0] for line in s.splitlines())
     for bare in ("13", "50)", "200;", "TURN"):
         assert bare not in code, bare

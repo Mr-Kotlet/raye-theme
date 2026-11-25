@@ -114,9 +114,13 @@ def off_centre(p):
     return out
 
 
-def assert_centred(p, what):
+def assert_centred(p, what, moving=True):
+    """The logo moves a little (pieces, letters): while it turns the block
+    may sit off the middle by the biggest move, 2 % of the short side.
+    At rest (the hand-over to the desktop) it is exact."""
     for size, dx, dy in off_centre(p):
-        assert abs(dx) <= TOLERANCE and abs(dy) <= TOLERANCE, \
+        tol = TOLERANCE + (0.02 * min(size) if moving else 0)
+        assert abs(dx) <= tol and abs(dy) <= tol, \
             f"{what}: block {dx:+.1f},{dy:+.1f} px off the middle of the {size[0]}x{size[1]} screen"
 
 
@@ -128,7 +132,7 @@ def test_block_in_the_middle(script, screens, state):
     if act:
         act(p)
     p.frames(SETTLE)
-    assert_centred(p, f"{state} on {screens}")
+    assert_centred(p, f"{state} on {screens}", moving=state != "handoff")
 
 
 @pytest.mark.parametrize("screens", ["laptop", "laptop+monitor"])
@@ -186,3 +190,4 @@ def test_block_glides_when_words_come(script):
     after = p.globals["block_top"]
     assert after < before
     assert after < step < before
+
