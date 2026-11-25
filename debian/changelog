@@ -28,6 +28,11 @@ raye-theme (1.0~rc1) resolute; urgency=medium
     too.
   * Your own Hyprland settings file explains how to use it; open it, apply
     it or go back to Raye's settings with raye-hyprland-config.
+  * Try other people's Hyprland setups from the command line: raye-hyprland-
+    config dots install saves your settings first, asks before running
+    anything, and dots restore brings them back.
+  * If a Hyprland setup you installed stops at once, the next sign-in uses
+    Raye's settings again.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 25 Nov 2026 12:00:00 +0000
 
