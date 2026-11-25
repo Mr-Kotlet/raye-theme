@@ -238,7 +238,10 @@ private:
         QQuickItem *content = child(v->item, u"startContent"_s);
         QVERIFY(content);
         QElapsedTimer clock;
-        auto conn = connect(v->window, &QQuickWindow::frameSwapped, this, [&] {
+        // the queued frames die with this function: with the test object as the
+        // receiver they ran in the next test, on this one's dead locals (SIGSEGV)
+        QObject frameWatch;
+        auto conn = connect(v->window, &QQuickWindow::frameSwapped, &frameWatch, [&] {
             out << Sample{clock.elapsed(), content->y(), content->opacity()};
         }, Qt::QueuedConnection);
         clock.start();
@@ -1549,7 +1552,10 @@ private Q_SLOTS:
 
         QList<int> tiles;
         QList<qreal> opacity;
-        auto conn = connect(v->window, &QQuickWindow::frameSwapped, this, [&] {
+        // the queued frames die with this function: with the test object as the
+        // receiver they ran in the next test, on this one's dead locals (SIGSEGV)
+        QObject frameWatch;
+        auto conn = connect(v->window, &QQuickWindow::frameSwapped, &frameWatch, [&] {
             opacity << content->opacity();
             tiles << int(visibleNamed(v->item, u"pinnedTile"_s).size());
         }, Qt::QueuedConnection);
@@ -1613,7 +1619,10 @@ private Q_SLOTS:
 
         QList<Sample> frames;
         QElapsedTimer clock;
-        auto conn = connect(v->window, &QQuickWindow::frameSwapped, this, [&] {
+        // the queued frames die with this function: with the test object as the
+        // receiver they ran in the next test, on this one's dead locals (SIGSEGV)
+        QObject frameWatch;
+        auto conn = connect(v->window, &QQuickWindow::frameSwapped, &frameWatch, [&] {
             frames << Sample{clock.elapsed(), content->y(), content->opacity()};
         }, Qt::QueuedConnection);
         QSignalSpy closed(v->item, SIGNAL(closed()));
@@ -1684,7 +1693,10 @@ private Q_SLOTS:
     {
         QElapsedTimer clock;
         qint64 painted = -1;
-        auto conn = connect(v->window, &QQuickWindow::frameSwapped, this, [&] {
+        // the queued frames die with this function: with the test object as the
+        // receiver they ran in the next test, on this one's dead locals (SIGSEGV)
+        QObject frameWatch;
+        auto conn = connect(v->window, &QQuickWindow::frameSwapped, &frameWatch, [&] {
             QQuickItem *list = child(v->item, u"searchResults"_s);
             if (painted < 0 && list && list->isVisible() && list->property("count").toInt() > 0) {
                 QStringList names;
