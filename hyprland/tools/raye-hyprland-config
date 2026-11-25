@@ -1,0 +1,73 @@
+#!/bin/sh
+# Your own Hyprland settings on Raye (~/.config/raye-hyprland/user.conf),
+# read after Raye's, so your lines win. Raye never changes that file.
+#
+#   raye-hyprland-config [open]   make the file if it is not there, open it
+#   raye-hyprland-config reload   apply it now (Hyprland also does on save)
+#   raye-hyprland-config reset    back to Raye's settings, a copy kept first
+#   raye-hyprland-config --template   the empty file, with its notes
+set -eu
+
+user=${XDG_CONFIG_HOME:-$HOME/.config}/raye-hyprland/user.conf
+
+template() {
+    cat <<'TEXT'
+# Your own Hyprland settings. Raye never changes this file.
+#
+# Your lines here win over Raye's settings: they are read last. Hyprland
+# applies a change as soon as you save, no need to sign out.
+# To go back to Raye's settings, remove your lines, or run
+#     raye-hyprland-config reset
+# which keeps a copy of this file first.
+#
+# A few examples: remove the # in front of a line to use it.
+#
+# general {
+#     gaps_in = 2
+#     gaps_out = 4
+# }
+# decoration {
+#     rounding = 0
+# }
+# bind = SUPER, T, exec, konsole
+#
+# Every setting: https://wiki.hypr.land/Configuring/
+TEXT
+}
+
+reload() {
+    [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyprctl >/dev/null 2>&1 || return 0
+    hyprctl reload >/dev/null 2>&1 || true
+}
+
+make_file() {
+    [ -e "$user" ] && return 0
+    mkdir -p "$(dirname "$user")"
+    template > "$user.new"
+    mv "$user.new" "$user"
+}
+
+case "${1:-open}" in
+--template)
+    template
+    ;;
+open)
+    make_file
+    exec xdg-open "$user"
+    ;;
+reload)
+    reload
+    ;;
+reset)
+    if [ -e "$user" ]; then
+        cp -p "$user" "$user.$(date +%Y%m%d-%H%M%S).bak"
+        rm -f "$user"
+    fi
+    make_file
+    reload
+    ;;
+*)
+    echo "usage: raye-hyprland-config [open|reload|reset]" >&2
+    exit 2
+    ;;
+esac

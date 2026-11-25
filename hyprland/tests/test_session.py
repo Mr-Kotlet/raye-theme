@@ -16,6 +16,7 @@ CONF = TOP / "config" / "hyprland.conf"
 SESSION = TOP / "session" / "raye-hyprland-session"
 START = TOP / "session" / "raye-hyprland-start"
 DESKTOP = TOP / "session" / "raye-hyprland.desktop"
+CONFIG_TOOL = TOP / "tools" / "raye-hyprland-config"
 
 
 def verify(path):
@@ -116,6 +117,22 @@ def test_windows_tile_and_fill_the_screen():
     assert 0 < gaps_in <= gaps_out <= 16
 
 
+def test_windows_are_not_blurred():
+    """Owner's Dell, 2026-11-21: Files and the Raye apps lagged on Hyprland.
+    Hyprland blurs what is behind every window that has see-through
+    pixels (the round corners of every Raye window), on every frame the
+    window draws: measured in VM 130, a blinking text cursor in Settings
+    cost a third more of the compositor's time with it. Plasma blurs only
+    what asks for it; here only the shell's acrylic surfaces are blurred."""
+    rules = window_rules()
+    every = [r for r in rules if re.search(r"match:class\s*=\s*\.\*\s*$", r, re.M)]
+    assert any(re.search(r"no_blur\s*=\s*on", r) for r in every), rules
+    layer = re.search(r"layerrule \{[^}]*raye-acrylic[^}]*\}", CONF.read_text(), re.S).group(0)
+    assert re.search(r"blur\s*=\s*on", layer)
+    blur = re.search(r"blur \{[^}]*\}", CONF.read_text(), re.S).group(0)
+    assert re.search(r"enabled\s*=\s*true", blur)
+
+
 def test_dialogs_and_pickers_float_in_the_middle():
     rules = window_rules()
     centred = [r for r in rules if "match:float = true" in r]
@@ -134,6 +151,7 @@ def test_desktop_file():
 def run_session(home, lang="en_US.UTF-8", keyboard=None):
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                RAYE_HYPRLAND_DATA=str(TOP / "config"), RAYE_HYPRLAND_KEYBOARD=str(START),
+               RAYE_HYPRLAND_CONFIG_TOOL=str(CONFIG_TOOL),
                RAYE_HYPRLAND_DRY_RUN="1", LANG=lang, LANGUAGE="", LC_ALL="", LC_MESSAGES="")
     if keyboard:
         env["RAYE_KEYBOARD_FILE"] = str(keyboard)
@@ -163,6 +181,70 @@ def test_session_keeps_the_users_file(tmp_path):
     run_session(tmp_path)
     assert (conf / "user.conf").read_text() == "general { border_size = 3 }\n"
     assert (conf / "hyprland.conf").read_text() == "# mine\n"
+
+
+def config_tool(home, *args, path_dir=None):
+    """raye-hyprland-config with stand-ins for xdg-open and hyprctl that
+    write down how they were called."""
+    bin_dir = home / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    for name in ("xdg-open", "hyprctl"):
+        tool = bin_dir / name
+        tool.write_text('#!/bin/sh\necho "$(basename "$0") $*" >> "$HOME/calls"\n')
+        tool.chmod(0o755)
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+               PATH=f"{bin_dir}:/usr/bin:/bin", HYPRLAND_INSTANCE_SIGNATURE="x")
+    run = subprocess.run(["sh", str(CONFIG_TOOL), *args], env=env, capture_output=True, text=True, timeout=30)
+    calls = (home / "calls").read_text().splitlines() if (home / "calls").exists() else []
+    return run, calls
+
+
+def test_my_settings_file_explains_itself(tmp_path):
+    """166: a simple way to change Hyprland. The file of one's own says
+    what it is for, that a change applies when it is saved, and how to go
+    back to Raye's settings."""
+    conf = run_session(tmp_path)
+    text = (conf / "user.conf").read_text()
+    assert "never changes this file" in text
+    assert "as soon as you save" in text
+    assert "raye-hyprland-config reset" in text
+    # examples only: nothing in it changes Raye's settings until the person writes it
+    assert all(l.startswith("#") or not l.strip() for l in text.splitlines())
+
+
+def test_open_my_settings_makes_and_opens_the_file(tmp_path):
+    run, calls = config_tool(tmp_path, "open")
+    assert run.returncode == 0, run.stderr
+    user = tmp_path / ".config" / "raye-hyprland" / "user.conf"
+    assert "never changes this file" in user.read_text()
+    assert calls == [f"xdg-open {user}"]
+    # an existing file is opened as it is
+    user.write_text("general { border_size = 3 }\n")
+    run, calls = config_tool(tmp_path, "open")
+    assert user.read_text() == "general { border_size = 3 }\n"
+
+
+def test_back_to_raye_settings_keeps_a_copy_and_reloads(tmp_path):
+    user = tmp_path / ".config" / "raye-hyprland" / "user.conf"
+    user.parent.mkdir(parents=True)
+    user.write_text("general { border_size = 3 }\n")
+    run, calls = config_tool(tmp_path, "reset")
+    assert run.returncode == 0, run.stderr
+    assert "never changes this file" in user.read_text()
+    copies = list(user.parent.glob("user.conf.*.bak"))
+    assert len(copies) == 1 and copies[0].read_text() == "general { border_size = 3 }\n"
+    assert "hyprctl reload" in calls
+
+
+def test_reload_asks_hyprland(tmp_path):
+    run, calls = config_tool(tmp_path, "reload")
+    assert run.returncode == 0 and calls == ["hyprctl reload"]
+
+
+def test_config_tool_is_installed():
+    cm = (TOP / "CMakeLists.txt").read_text()
+    assert "tools/raye-hyprland-config" in cm
+    assert "usr/bin/raye-hyprland-config" in (TOP.parent / "debian" / "raye-hyprland.install").read_text()
 
 
 def test_session_uses_the_raye_menu():
@@ -627,3 +709,77 @@ def test_layer_surfaces_follow_their_own_screen():
         assert "x: screen ? screen.virtualX : 0" in text, name
         assert "y: screen ? screen.virtualY : 0" in text, name
         assert "LayerShell.Window.screen:" not in text, name
+
+
+# --- the switch from Settings (V1, measured in VM 130 on 2026-11-25) -------
+# Hyprland 0.53 crashes on its way out (a static destructor of its DRM
+# backend logs through a logger already gone): every exit, so every switch
+# from Hyprland to Plasma, wrote a 6 MB core dump first, and the screen
+# stayed black that much longer (0.8 s of the 2.2 s between the switch
+# picture and Plasma). The session starts Hyprland without core dumps.
+
+def test_hyprland_leaves_without_writing_a_core_dump(tmp_path):
+    env, log = fake_session_tools(tmp_path)
+    (tmp_path / "bin" / "start-hyprland").write_text(
+        "#!/bin/sh\necho \"start-hyprland core=$(ulimit -c)\" >> %s\nexit 0\n" % log)
+    # a PC where core dumps are on
+    subprocess.run(["sh", "-c", 'ulimit -c unlimited && exec sh "$0"', str(SESSION)], env=env, timeout=30, check=True)
+    calls = log.read_text().splitlines()
+    assert "start-hyprland core=0" in calls, calls
+
+
+# hypridle's own user unit starts with every Wayland desktop and, with no
+# ~/.config/hypr/hypridle.conf, throws and is restarted: five crashes and
+# five core dumps at each sign-in, Plasma's too (VM 130: 47 dumps). Raye
+# starts hypridle itself, with its own settings, in the Hyprland session.
+HYPRIDLE_DROPIN = TOP / "session" / "hypridle.service.d" / "raye.conf"
+
+
+def test_hypridle_unit_waits_for_a_file_of_ones_own():
+    text = HYPRIDLE_DROPIN.read_text()
+    assert re.search(r"^\[Unit\]", text, re.M)
+    assert "ConditionPathExists=%h/.config/hypr/hypridle.conf" in text
+    cm = (TOP / "CMakeLists.txt").read_text()
+    assert "session/hypridle.service.d/raye.conf" in cm
+    assert "hypridle.service.d" in (DEBIAN / "raye-hyprland.install").read_text()
+
+
+def test_start_runs_hypridle_with_raye_settings_unless_the_account_has_its_own(tmp_path):
+    calls = run_start(tmp_path, {})
+    assert any(c.startswith("hypridle -c ") for c in calls), calls
+    own = tmp_path / ".config" / "hypr"
+    own.mkdir(parents=True)
+    (own / "hypridle.conf").write_text("general {}\n")
+    (tmp_path / "calls").unlink()
+    (tmp_path / "bin").rename(tmp_path / "bin.old")
+    calls = run_start(tmp_path, {})
+    assert not any(c.startswith("hypridle") for c in calls), calls
+
+
+def test_apps_get_their_crash_reports_back(tmp_path):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "calls"
+    for name in ("systemctl", "hypridle"):
+        (bindir / name).write_text("#!/bin/sh\nexit 0\n")
+        (bindir / name).chmod(0o755)
+    (bindir / "raye-hypr-shell").write_text("#!/bin/sh\necho \"shell core=$(ulimit -c)\" >> %s\n" % log)
+    (bindir / "raye-hypr-shell").chmod(0o755)
+    env = dict(os.environ, HOME=str(tmp_path), PATH="%s:%s" % (bindir, os.environ["PATH"]))
+    env.pop("PAM_KWALLET5_LOGIN", None)
+    # what the session leaves: no soft limit, the hard one as the PC has it
+    subprocess.run(["sh", "-c", 'ulimit -H -c unlimited && ulimit -S -c 0 && exec sh "$0"', str(START)],
+                   env=env, timeout=30, check=True)
+    assert log.read_text().splitlines() == ["shell core=unlimited"]
+
+
+# hypridle 0.1.7 looks for its file in HOME, XDG_CONFIG_HOME,
+# XDG_CONFIG_DIRS and /etc/hypr before it reads -c, and gives up ("Could
+# not find config") when none is there: Raye's hypridle never ran, so
+# Hyprland never turned the screen off nor locked it when left alone
+# (VM 130, 2026-11-25). Raye's file is linked where it looks.
+def test_hypridle_finds_raye_settings():
+    links = (DEBIAN / "raye-hyprland.links").read_text().split()
+    assert "usr/share/raye/hyprland/hypridle.conf" in links
+    i = links.index("usr/share/raye/hyprland/hypridle.conf")
+    assert links[i + 1] == "etc/xdg/hypr/hypridle.conf"
