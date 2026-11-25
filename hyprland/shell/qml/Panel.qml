@@ -27,7 +27,8 @@ Window {
     // to the inner bar item
     readonly property int rightWidth: right.width + ShellTokens.edgeMargin
     readonly property int groupWidth: (startRow.item ? startRow.item.width : 0) + (taskBar.item ? taskBar.item.rowWidth : 0)
-    readonly property bool centred: ShellSettings.alignment !== "left" && !ShellSettings.windows10
+    // centre works in both looks: in the Windows 10 one too, when chosen
+    readonly property bool centred: ShellSettings.alignment !== "left"
 
     width: screen ? screen.width : 1280
     height: Logic.surfaceHeight(ShellTokens.taskbarHeight, hidden)

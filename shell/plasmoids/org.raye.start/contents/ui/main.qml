@@ -104,7 +104,9 @@ PlasmoidItem {
         frame.screenHeight = screenRect.height
         frame.panelHeight = panelHeight
         if (ShellSettings.windows10) {
-            const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height)
+            const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
+            const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
+                                            ShellSettings.alignment === "left" ? screenRect.x : button)
             popup.x = p.x
             popup.y = p.y - popupMargin
         } else {
@@ -240,7 +242,9 @@ PlasmoidItem {
         const row = root.compactRepresentationItem
         if (!row || !row.Window.window)
             return
-        if (!root.taskbarApplet || ShellSettings.windows10) {
+        // the Windows 10 look starts at the very edge when left aligned;
+        // centred, it is centred like the Windows 11 one
+        if (!root.taskbarApplet || (ShellSettings.windows10 && ShellSettings.alignment === "left")) {
             row.leadingSpace = 0
             return
         }

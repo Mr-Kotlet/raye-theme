@@ -39,7 +39,7 @@ Item {
     // half way to the next one; left aligned, the eye has the corner
     readonly property real gapReach: windows10 ? 0 : Logic.buttonGap / 2
     readonly property real barReach: ShellTokens.taskbarHeight
-    readonly property bool atLeftEdge: windows10 || settings.alignment === "left"
+    readonly property bool atLeftEdge: settings.alignment === "left"
 
     readonly property Item startButton: startButton
     readonly property Item taskViewButton: taskViewButton

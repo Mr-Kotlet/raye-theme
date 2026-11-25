@@ -133,6 +133,10 @@ function popupSize10(screenWidth, screenHeight, panelHeight, columns) {
     return { width: w, height: Math.max(0, h) }
 }
 
-function popupPosition10(screen, panelTop, width, height) {
-    return { x: screen.x, y: Math.max(screen.y, panelTop - height) }
+// startX: where the Start button is (screen coordinates), the left edge
+// when it is not given; the popup opens above it, never off the screen
+function popupPosition10(screen, panelTop, width, height, startX) {
+    var x = startX === undefined ? screen.x : startX
+    x = Math.max(screen.x, Math.min(x, screen.x + screen.width - width))
+    return { x: x, y: Math.max(screen.y, panelTop - height) }
 }

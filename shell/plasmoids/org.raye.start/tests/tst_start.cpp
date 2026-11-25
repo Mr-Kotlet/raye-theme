@@ -855,6 +855,11 @@ private Q_SLOTS:
         const QJSValue pos = call("popupPosition10", {rect(1280, 0, 1920, 1080), 1032, 1048, 720});
         QCOMPARE(pos.property(u"x"_s).toInt(), 1280);
         QCOMPARE(pos.property(u"y"_s).toInt(), 1032 - 720);
+        // centred taskbar: Start opens above its button, never off the screen
+        const QJSValue centred = call("popupPosition10", {rect(1280, 0, 1920, 1080), 1032, 1048, 720, 1280 + 700});
+        QCOMPARE(centred.property(u"x"_s).toInt(), 1280 + 700);
+        const QJSValue clamped = call("popupPosition10", {rect(1280, 0, 1920, 1080), 1032, 1048, 720, 1280 + 1500});
+        QCOMPARE(clamped.property(u"x"_s).toInt(), 1280 + 1920 - 1048);
     }
 
     void tileDefaults()

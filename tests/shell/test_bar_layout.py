@@ -60,3 +60,23 @@ def test_hyprland_panel_reads_only_its_own_properties():
     declared = set(re.findall(r"^    (?:readonly |required )*property \S+ (\w+)", code, re.M))
     missing = sorted(used - declared - WINDOW_PROPERTIES)
     assert not missing, "Panel.qml reads panel.%s, which the panel window does not declare" % ", panel.".join(missing)
+
+
+def code_of(*parts):
+    return "\n".join(line.split("//", 1)[0] for line in read(*parts).splitlines())
+
+
+def test_centre_also_works_in_the_windows_10_look():
+    """Center in the Windows 10 style did nothing: both shells kept the
+    group at the left edge whatever the setting said."""
+    panel = code_of("hyprland", "shell", "qml", "Panel.qml")
+    centred = re.search(r"property bool centred:\s*(.+)", panel).group(1)
+    assert "windows10" not in centred
+    start = code_of("shell", "plasmoids", "org.raye.start", "contents", "ui", "main.qml")
+    relayout = start[start.index("function relayout()"):]
+    relayout = relayout[:relayout.index("\n    }\n")]
+    # only a left aligned Windows 10 bar starts at the very edge
+    guard = re.search(r"if \((.*)\) \{\s*row\.leadingSpace = 0", relayout).group(1)
+    assert "windows10" not in guard or 'alignment === "left"' in guard
+    row = code_of("shell", "plasmoids", "org.raye.start", "contents", "ui", "StartRow.qml")
+    assert re.search(r'atLeftEdge:\s*settings\.alignment === "left"\s*$', row, re.M)

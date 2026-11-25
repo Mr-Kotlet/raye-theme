@@ -374,8 +374,8 @@ bool ShellSettings::windows10() const
     return look() == u"windows10"_s;
 }
 
-// Windows 10 has no centred taskbar: the key keeps the person's choice
-// for the Windows 11 look, this answers what the taskbar does now
+// AlignIcons says left or center, in either look; "auto" follows the
+// look (the Windows 10 one at the left edge, as Windows 10 does)
 QString ShellSettings::alignment() const
 {
     const QString own = value(u"Taskbar"_s, u"AlignIcons"_s).toString();
