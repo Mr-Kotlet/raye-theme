@@ -114,8 +114,11 @@ Window {
 
             Loader {
                 id: startRow
-                width: panel.vertical ? bar.width : undefined
-                height: panel.vertical ? undefined : bar.height
+                // both sizes always set: a size left undefined would keep the
+                // one the row had on the other edge (only Start would show
+                // after a live move from the bottom to a side)
+                width: panel.vertical ? bar.width : (item ? item.implicitWidth : 0)
+                height: panel.vertical ? (item ? item.implicitHeight : 0) : bar.height
                 source: Views.url("org.raye.start", "StartRow.qml")
                 onLoaded: {
                     item.startClicked.connect(() => panel.shell.toggle("start", panel))

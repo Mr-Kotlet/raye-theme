@@ -75,3 +75,12 @@ def test_hyprland_panel_goes_to_the_edge():
     for name in ("StartPopup.qml", "QuickPopup.qml"):
         assert "BarEdge.place" in read("hyprland", "shell", "qml", name), name
     assert 'barEdge === "top"' in read("hyprland", "shell", "qml", "CentrePopup.qml")
+
+
+def test_hyprland_start_row_resizes_on_a_live_move():
+    # a Loader size left undefined keeps the item's size from the other edge
+    panel = read("hyprland", "shell", "qml", "Panel.qml")
+    block = panel[panel.index("id: startRow"):panel.index('Views.url("org.raye.start", "StartRow.qml")')]
+    block = "\n".join(line.split("//")[0] for line in block.splitlines())
+    assert "undefined" not in block
+    assert "item.implicitHeight" in block and "item.implicitWidth" in block
