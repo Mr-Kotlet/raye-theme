@@ -207,6 +207,9 @@ FocusScope {
     property string selectedKey: ""
     property string typedKey: ""
     property string typedPassword: ""
+    // the row whose key field has the keyboard: a scan that rebuilds the
+    // rows gives it back to the new field instead of dropping it
+    property string focusedKey: ""
     function networkStatus(c) {
         if (c.state === "active")
             return c.kind === "wired" && c.address ? i18nd("raye_shell_quicksettings", "Connected · %1", c.address)
@@ -222,6 +225,7 @@ FocusScope {
         selectedKey = ""
         typedKey = ""
         typedPassword = ""
+        focusedKey = ""
         wifiExpanded = false
         pageId = id
         if (id === "network" && networkMode === "wifi" && backend && backend.scanNetworks)
@@ -656,13 +660,16 @@ FocusScope {
                         actionText: connection.state !== "" ? i18nd("raye_shell_quicksettings", "Disconnect")
                                                             : i18nd("raye_shell_quicksettings", "Connect")
                         savedPassword: panel.typedKey === key ? panel.typedPassword : ""
+                        refocus: panel.focusedKey === key && selected
                         onPasswordEdited: text => { panel.typedKey = key; panel.typedPassword = text }
-                        onClicked: panel.selectedKey = selected ? "" : key
+                        onPasswordFocused: panel.focusedKey = key
+                        onClicked: { panel.focusedKey = ""; panel.selectedKey = selected ? "" : key }
                         onAction: {
                             panel.backend.connectNetwork(place, password)
                             panel.selectedKey = ""
                             panel.typedKey = ""
                             panel.typedPassword = ""
+                            panel.focusedKey = ""
                         }
                     }
                 }

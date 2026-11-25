@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "launcher.h"
+#include "stdioguard.h"
 
 #include <QCoreApplication>
 
@@ -31,6 +32,8 @@ Launcher::Launcher(QObject *parent)
 
 void Launcher::forgetShellIntegration()
 {
+    // whatever starts next inherits these: a closed one stops Electron apps
+    RayeStdio::mend();
     if (qgetenv("QT_WAYLAND_SHELL_INTEGRATION").contains("layer-shell"))
         qunsetenv("QT_WAYLAND_SHELL_INTEGRATION");
 }

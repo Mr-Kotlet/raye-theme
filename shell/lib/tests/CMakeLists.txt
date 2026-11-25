@@ -6,6 +6,7 @@
 #   components      the QML pieces load cleanly; tokens, curves, helpers
 #   appjumplist     a taskbar app's tasks and recent files
 #   volumechime     when the volume sound plays: once, never a burst
+#   stdioguard      apps start with 0, 1 and 2 open, from a shell that has none
 #   launcherentry   the counts applications publish about themselves,
 #                   and the badge a gone application must not leave behind
 #
@@ -21,7 +22,7 @@ set(_raye_lib_test_env
 
 find_program(RAYE_DBUS_RUN_SESSION dbus-run-session)
 
-foreach(_test shellsettings updatestate recentlyadded components appjumplist launcherentry volumechime)
+foreach(_test shellsettings updatestate recentlyadded components appjumplist launcherentry volumechime stdioguard)
     add_executable(tst_lib_${_test} tst_${_test}.cpp)
     target_link_libraries(tst_lib_${_test} PRIVATE rayeshell_logic Qt6::Test)
     target_compile_definitions(tst_lib_${_test} PRIVATE

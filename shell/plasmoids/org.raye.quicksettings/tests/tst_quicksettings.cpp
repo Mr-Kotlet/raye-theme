@@ -669,6 +669,51 @@ private Q_SLOTS:
         QCOMPARE(v->fixture->property("opened").toStringList(), QStringList{u"network"_s});
     }
 
+    // a scan rebuilds the rows: the key field keeps the keyboard and what was typed
+    void aScanKeepsTheKeyFieldFocused()
+    {
+        auto v = view();
+        QVERIFY(v);
+        QVariantList wifiOnly = v->backend->property("networkConnections").toList();
+        wifiOnly.removeFirst();
+        v->backend->setProperty("networkConnections", wifiOnly);
+        QQuickItem *t = tile(v->panel, u"wifi"_s);
+        QVERIFY(t);
+        QMetaObject::invokeMethod(t, "expandRequested");
+        QQuickItem *cafe = nullptr;
+        QTRY_VERIFY((cafe = item(v->panel, u"network-1"_s)));
+        QMetaObject::invokeMethod(cafe, "clicked");
+        QTRY_VERIFY(cafe->property("selected").toBool());
+        QQuickItem *field = item(cafe, u"passwordField"_s);
+        QVERIFY(field);
+        QMetaObject::invokeMethod(field, "forceActiveFocus");
+        QTRY_VERIFY(field->hasActiveFocus());
+        field->setProperty("text", u"sec"_s);
+        QMetaObject::invokeMethod(field, "textEdited");
+
+        // a new scan: the list is read again with a network more, and every row is built anew
+        QVariantList more = v->backend->property("networkConnections").toList();
+        QVariantMap extra;
+        extra.insert(u"name"_s, u"Cinema"_s);
+        extra.insert(u"kind"_s, u"wifi"_s);
+        extra.insert(u"state"_s, QString());
+        extra.insert(u"saved"_s, false);
+        extra.insert(u"secured"_s, true);
+        extra.insert(u"askPassword"_s, true);
+        extra.insert(u"signal"_s, 20);
+        more.append(extra);
+        v->backend->setProperty("networkConnections", more);
+
+        QQuickItem *rebuilt = nullptr;
+        QTRY_VERIFY((rebuilt = item(v->panel, u"network-2"_s)) && rebuilt != cafe);
+        QQuickItem *again = nullptr;
+        QTRY_VERIFY((again = item(v->panel, u"network-1"_s)) && again->property("name").toString() == u"Cafe"_s);
+        QQuickItem *newField = item(again, u"passwordField"_s);
+        QVERIFY(newField);
+        QTRY_VERIFY(newField->hasActiveFocus());
+        QCOMPARE(newField->property("text").toString(), u"sec"_s);
+    }
+
     static bool shown(QQuickItem *from, const QString &name)
     {
         QQuickItem *i = item(from, name);

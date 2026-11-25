@@ -14,6 +14,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "shellbus.h"
+#include "stdioguard.h"
 
 #include <KIO/ApplicationLauncherJob>
 #include <KLocalizedQmlContext>
@@ -73,6 +74,8 @@ int launch(QGuiApplication &app, const QString &desktopId)
 
 int main(int argc, char **argv)
 {
+    // apps started from here inherit these; a closed one stops Electron apps
+    RayeStdio::mend();
     QGuiApplication app(argc, argv);
     app.setApplicationName(QStringLiteral("raye-hypr-shell"));
     app.setDesktopFileName(QStringLiteral("org.raye.hyprshell"));

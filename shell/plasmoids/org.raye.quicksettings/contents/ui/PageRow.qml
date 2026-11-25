@@ -23,7 +23,10 @@ Rectangle {
     // what was typed before the list was rebuilt (a Wi-Fi scan rebuilds it)
     property string savedPassword: ""
     property bool revealPassword: false
+    // the field had the keyboard before the list was rebuilt: take it back
+    property bool refocus: false
     signal passwordEdited(string text)
+    signal passwordFocused()
 
     signal clicked()
     signal action()
@@ -117,7 +120,17 @@ Rectangle {
                 clip: true
                 onAccepted: row.action()
                 onTextEdited: row.passwordEdited(text)
-                Component.onCompleted: text = row.savedPassword
+                onActiveFocusChanged: if (activeFocus) row.passwordFocused()
+                Component.onCompleted: {
+                    text = row.savedPassword
+                    if (row.refocus) {
+                        // after the row is laid out: a field not yet shown cannot take focus
+                        Qt.callLater(() => {
+                            forceActiveFocus()
+                            cursorPosition = text.length
+                        })
+                    }
+                }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: passwordInput.text === ""
