@@ -116,6 +116,22 @@ def test_windows_tile_and_fill_the_screen():
     assert 0 < gaps_in <= gaps_out <= 16
 
 
+def test_windows_are_not_blurred():
+    """Owner's Dell, 2026-11-21: Files and the Raye apps lagged on Hyprland.
+    Hyprland blurs what is behind every window that has see-through
+    pixels (the round corners of every Raye window), on every frame the
+    window draws: measured in VM 130, a blinking text cursor in Settings
+    cost a third more of the compositor's time with it. Plasma blurs only
+    what asks for it; here only the shell's acrylic surfaces are blurred."""
+    rules = window_rules()
+    every = [r for r in rules if re.search(r"match:class\s*=\s*\.\*\s*$", r, re.M)]
+    assert any(re.search(r"no_blur\s*=\s*on", r) for r in every), rules
+    layer = re.search(r"layerrule \{[^}]*raye-acrylic[^}]*\}", CONF.read_text(), re.S).group(0)
+    assert re.search(r"blur\s*=\s*on", layer)
+    blur = re.search(r"blur \{[^}]*\}", CONF.read_text(), re.S).group(0)
+    assert re.search(r"enabled\s*=\s*true", blur)
+
+
 def test_dialogs_and_pickers_float_in_the_middle():
     rules = window_rules()
     centred = [r for r in rules if "match:float = true" in r]
