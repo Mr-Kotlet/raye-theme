@@ -20,6 +20,8 @@ AlignIcons=auto
 # icon size and bar height, in pixels
 IconSize=24
 BarHeight=48
+# bottom, top, left, right: the screen edge the bar sits on
+Position=bottom
 # box, iconlabel, icon, hidden
 Search=box
 TaskView=true

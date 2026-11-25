@@ -47,6 +47,10 @@ first plan are read too (`iconLabel`, `whenFull`, `mainAndOpen`,
 choice and hold for either look), and the shell's corners are square.
 `[Taskbar] IconSize` (16-40, 24) and `BarHeight` (40-72, 48) size the icons
 and the bar; `ShellTokens` derives the button size and pitch from them.
+`[Taskbar] Position` (`bottom` as shipped, `top`, `left`, `right`) is the
+screen edge the bar sits on; `BarEdge` (BarEdge.js, `import org.raye.shell`)
+places every flyout, toast and on-screen display against that edge, and the
+rows stack their buttons when the bar stands on a side.
 On Hyprland, `AutoHide` slides the bar away (the surface shrinks to a
 2 px strip that still takes the pointer).
 The window decoration of the style reads the same key.

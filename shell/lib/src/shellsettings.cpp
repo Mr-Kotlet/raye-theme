@@ -35,6 +35,8 @@ constexpr Key Table[] = {
     // icon size in pixels, and the bar's height (the button is 8 less)
     {"Taskbar", "IconSize", Kind::Int, "24", "16,40"},
     {"Taskbar", "BarHeight", Kind::Int, "48", "40,72"},
+    // the screen edge the bar sits on
+    {"Taskbar", "Position", Kind::Choice, "bottom", "bottom,top,left,right"},
     {"Taskbar", "Search", Kind::Choice, "box", "box,iconlabel,icon,hidden"},
     {"Taskbar", "TaskView", Kind::Bool, "true"},
     {"Taskbar", "Widgets", Kind::Bool, "false"},
@@ -333,6 +335,7 @@ RAYE_STRING(searchMode, "Taskbar", "Search")
 RAYE_BOOL(taskView, "Taskbar", "TaskView")
 RAYE_BOOL(widgets, "Taskbar", "Widgets")
 RAYE_BOOL(autoHide, "Taskbar", "AutoHide")
+RAYE_STRING(position, "Taskbar", "Position")
 RAYE_BOOL(badges, "Taskbar", "Badges")
 RAYE_BOOL(flashing, "Taskbar", "Flashing")
 RAYE_BOOL(allDisplays, "Taskbar", "AllDisplays")

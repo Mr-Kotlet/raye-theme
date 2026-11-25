@@ -194,6 +194,20 @@ private Q_SLOTS:
         QCOMPARE(bad.alignment(), u"center"_s);
     }
 
+    void barPosition()
+    {
+        // untouched: at the bottom, as before the key existed
+        ShellSettings d(config());
+        QCOMPARE(d.position(), u"bottom"_s);
+        for (const char *edge : {"top", "left", "right", "bottom"}) {
+            ShellSettings s(config(QByteArray("[Taskbar]\nPosition=") + edge + "\n"));
+            QCOMPARE(s.position(), QString::fromLatin1(edge));
+        }
+        ShellSettings bad(config("[Taskbar]\nPosition=middle\n"));
+        QCOMPARE(bad.position(), u"bottom"_s);
+        QCOMPARE(ShellSettings::defaultValue(u"Taskbar"_s, u"Position"_s).toString(), u"bottom"_s);
+    }
+
     void userFileWins()
     {
         ShellSettings s(config("[Taskbar]\nAlignment=left\nSearch=hidden\nTaskView=false\n"
