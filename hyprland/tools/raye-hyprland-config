@@ -133,6 +133,16 @@ dots_install() {
         say "Nothing on your PC was changed."
         return 1
     }
+    # the script runs with what its first line names: most are bash, and sh
+    # is dash here, which stops at their first `set -o pipefail` or [[ ]]
+    shell=sh
+    case "$(head -n 1 "$dest/$installer")" in
+    '#!'*bash*) shell=bash ;;
+    '#!'*zsh*) shell=zsh ;;
+    '#!'*fish*) shell=fish ;;
+    esac
+    case "$installer" in *.fish) shell=fish ;; esac
+    command -v "$shell" >/dev/null 2>&1 || die "$installer needs $shell, which is not installed (sudo apt install $shell)"
 
     say ""
     say "  Repository : $url"
@@ -165,10 +175,7 @@ dots_install() {
     } > "$data/dots.state"
 
     rc=0
-    case "$installer" in
-    *.fish) (cd "$dest" && fish "./$installer") || rc=$? ;;
-    *) (cd "$dest" && sh "./$installer") || rc=$? ;;
-    esac
+    (cd "$dest" && "$shell" "./$installer") || rc=$?
     if [ "$rc" -ne 0 ]; then
         say ""
         say "The install script stopped with an error ($rc). Your own settings are saved:"

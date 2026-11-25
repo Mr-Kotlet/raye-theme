@@ -860,6 +860,21 @@ def test_dots_install_shows_what_the_script_touches(tmp_path):
     assert "sudo pacman -S foo" in run.stdout
 
 
+# Most setups ship a bash install.sh (#!/usr/bin/env bash, set -o pipefail,
+# [[ ]]); run with sh it stops on its first line on Raye, where sh is dash
+# (cxOrz/dotfiles-hyprland, 2026-11-25). The script runs with what its
+# first line names.
+def test_dots_install_runs_a_bash_script_with_bash(tmp_path):
+    body = ('#!/usr/bin/env bash\nset -euo pipefail\n[[ -n "$HOME" ]]\n'
+            'mkdir -p "$HOME/.config/hypr"\necho "# their config" > "$HOME/.config/hypr/hyprland.conf"\n'
+            'echo ran >> "$HOME/ran"\n')
+    my_old_setup(tmp_path)
+    repo = make_dots_repo(tmp_path, body=body)
+    run = dots_tool(tmp_path, "install", str(repo), "--yes")
+    assert run.returncode == 0, run.stderr + run.stdout
+    assert (tmp_path / "ran").exists()
+
+
 def test_dots_without_an_install_script_runs_nothing(tmp_path):
     repo = make_dots_repo(tmp_path, installer=None)
     run = dots_tool(tmp_path, "install", str(repo), "--yes")
