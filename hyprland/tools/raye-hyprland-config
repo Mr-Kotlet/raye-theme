@@ -90,7 +90,24 @@ dots_restore() {
     mkdir -p "$aside"
     # what is there now is kept aside, never deleted
     for d in $tracked; do
-        [ -e "$cfg/$d" ] && mv "$cfg/$d" "$aside/$d"
+        if [ -e "$cfg/$d" ] || [ -L "$cfg/$d" ]; then
+            mv "$cfg/$d" "$aside/$d"
+        fi
+    done
+    # a setup links its own folders in place, under names no list can know
+    # (and sometimes to a folder it does not ship): every link into the
+    # downloaded setups goes aside too
+    for place in "$cfg" "$HOME/.local/bin" "${XDG_DATA_HOME:-$HOME/.local/share}"; do
+        [ -d "$place" ] || continue
+        for f in "$place"/* "$place"/.[!.]*; do
+            [ -L "$f" ] || continue
+            case "$(readlink "$f")" in
+            "$data/dots/"*)
+                mkdir -p "$aside/links${place#"$HOME"}"
+                mv "$f" "$aside/links${place#"$HOME"}/"
+                ;;
+            esac
+        done
     done
     tar -xzf "$archive" -C "$cfg" --exclude=.raye-present
     rm -f "$marker"

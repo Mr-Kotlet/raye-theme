@@ -875,6 +875,28 @@ def test_dots_install_runs_a_bash_script_with_bash(tmp_path):
     assert (tmp_path / "ran").exists()
 
 
+# Setups link their folders in place (cxOrz/dotfiles-hyprland: ~/.config/dunst
+# pointing at a folder it does not ship, ~/.config/yazi and fcitx5, which no
+# list names, ~/.local/bin/hypr-vnc). `dots restore` left all of those
+# (VM 130, 2026-11-25): a link into the downloaded setup is put aside too,
+# broken or not, wherever it is in ~/.config, ~/.local/bin and ~/.local/share.
+def test_dots_restore_puts_aside_every_link_into_the_setup(tmp_path):
+    my_old_setup(tmp_path)
+    body = ('#!/bin/sh\nset -e\nhere=$(pwd)\nmkdir -p "$HOME/.local/bin" "$HOME/.local/share"\n'
+            'ln -s "$here/nothing-here" "$HOME/.config/dunst"\n'
+            'mkdir -p "$here/yazi" && ln -s "$here/yazi" "$HOME/.config/yazi"\n'
+            'touch "$here/tool" && ln -s "$here/tool" "$HOME/.local/bin/tool"\n'
+            'mkdir -p "$here/fcitx5" && ln -s "$here/fcitx5" "$HOME/.local/share/fcitx5"\n')
+    repo = make_dots_repo(tmp_path, body=body)
+    run = dots_tool(tmp_path, "install", str(repo), "--yes")
+    assert run.returncode == 0, run.stderr + run.stdout
+    back = dots_tool(tmp_path, "restore")
+    assert back.returncode == 0, back.stderr
+    for left in (".config/dunst", ".config/yazi", ".local/bin/tool", ".local/share/fcitx5"):
+        assert not os.path.lexists(tmp_path / left), left
+    assert (tmp_path / ".config/hypr/hyprland.conf").read_text() == "# my old setup\n"
+
+
 def test_dots_without_an_install_script_runs_nothing(tmp_path):
     repo = make_dots_repo(tmp_path, installer=None)
     run = dots_tool(tmp_path, "install", str(repo), "--yes")
