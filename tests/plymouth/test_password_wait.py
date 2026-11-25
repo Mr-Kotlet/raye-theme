@@ -76,7 +76,8 @@ def test_disk_open_takes_away_a_field_left_up(script):
     p.message("raye:disk-open")
     p.frames(FPS)
     assert not asking(p)
-    assert p.globals["ring_on"]
+    # the logo animation is the loading indicator, not the ring
+    assert not p.globals["ring_on"]
 
 
 def test_next_disk_after_open_is_asked_again(script):

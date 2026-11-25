@@ -268,14 +268,14 @@ def background_picture(w: int = 480, h: int = 270) -> Image.Image:
 
 
 def main() -> None:
-    save(eye_picture(), "eye.png")
-    save(glow_picture(), "glow.png")
+    # eye.png, glow.png and background.png are not drawn here any more: the
+    # boot screen shows the logo animation (art/logo_boot.py), whose pictures
+    # and night background must not be replaced by the old eye
     for n in RING_SIZES:
         save(ring_sheet(n), f"ring-{n}.png")
         save(ring_track(n), f"ring-{n}-track.png")
     save(bullet_picture(), "bullet.png")
     save(field_picture(), "field.png")
-    save(background_picture(), "background.png")
     save(Image.new("RGBA", (1, 1), (0, 0, 0, 0)), "tpm-marker.png")
     print(f"EYE_WIDTH = {EYE_WIDTH:.4f}")
 

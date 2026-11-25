@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 #
-# Renders every picture the theme ships, from eye.py:
+# Renders the pictures the theme ships. The logo pictures come from
+# art/logo.py (the cut triangle); eye.py is the old eye, kept for the
+# icons of the Plasma style and not for the logo:
 #
 #   assets/icons/raye-eye-<n>.png      the eye alone, transparent, icon sizes
 #   assets/logo/raye-eye.png           eye with its scanlines, transparent
@@ -77,21 +79,10 @@ def wallpaper(w: int = 3840, h: int = 2160) -> Image.Image:
 def main() -> None:
     font = sys.argv[1] if len(sys.argv) > 1 else FONT
 
-    icon = eye.crop_square(eye.transparent(trails=False), 1024, trails=False)
-    for n in ICON_SIZES:
-        icon.resize((n, n), Image.LANCZOS).save(
-            out("icons", f"raye-eye-{n}.png"), optimize=True)
-
-    with_trails = eye.transparent(trails=True)
-    eye.crop_square(with_trails, 1024).save(out("logo", "raye-eye.png"),
-                                           optimize=True)
-    eye.crop_square(with_trails, 320).save(out("plymouth", "eye.png"),
-                                          optimize=True)
-
-    logo_with_wordmark(font, None).resize((1000, 850), Image.LANCZOS) \
-        .save(out("logo", "raye-logo.png"), optimize=True)
-    logo_with_wordmark(font, eye.NIGHT).resize((1000, 850), Image.LANCZOS) \
-        .save(out("logo", "raye-logo-night.png"), optimize=True)
+    # the logo pictures (icons, assets/logo, assets/plymouth) come from
+    # art/logo.py, which draws the cut-triangle logo
+    import logo
+    logo.main()
 
     wallpaper().save(out("wallpapers", "raye-night.png"), optimize=True)
     wallpaper(1920, 1080).save(out("wallpapers", "raye-night-1080.png"),
