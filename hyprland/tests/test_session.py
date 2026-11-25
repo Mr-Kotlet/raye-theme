@@ -16,6 +16,7 @@ CONF = TOP / "config" / "hyprland.conf"
 SESSION = TOP / "session" / "raye-hyprland-session"
 START = TOP / "session" / "raye-hyprland-start"
 DESKTOP = TOP / "session" / "raye-hyprland.desktop"
+CONFIG_TOOL = TOP / "tools" / "raye-hyprland-config"
 
 
 def verify(path):
@@ -150,6 +151,7 @@ def test_desktop_file():
 def run_session(home, lang="en_US.UTF-8", keyboard=None):
     env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
                RAYE_HYPRLAND_DATA=str(TOP / "config"), RAYE_HYPRLAND_KEYBOARD=str(START),
+               RAYE_HYPRLAND_CONFIG_TOOL=str(CONFIG_TOOL),
                RAYE_HYPRLAND_DRY_RUN="1", LANG=lang, LANGUAGE="", LC_ALL="", LC_MESSAGES="")
     if keyboard:
         env["RAYE_KEYBOARD_FILE"] = str(keyboard)
@@ -179,6 +181,70 @@ def test_session_keeps_the_users_file(tmp_path):
     run_session(tmp_path)
     assert (conf / "user.conf").read_text() == "general { border_size = 3 }\n"
     assert (conf / "hyprland.conf").read_text() == "# mine\n"
+
+
+def config_tool(home, *args, path_dir=None):
+    """raye-hyprland-config with stand-ins for xdg-open and hyprctl that
+    write down how they were called."""
+    bin_dir = home / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    for name in ("xdg-open", "hyprctl"):
+        tool = bin_dir / name
+        tool.write_text('#!/bin/sh\necho "$(basename "$0") $*" >> "$HOME/calls"\n')
+        tool.chmod(0o755)
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+               PATH=f"{bin_dir}:/usr/bin:/bin", HYPRLAND_INSTANCE_SIGNATURE="x")
+    run = subprocess.run(["sh", str(CONFIG_TOOL), *args], env=env, capture_output=True, text=True, timeout=30)
+    calls = (home / "calls").read_text().splitlines() if (home / "calls").exists() else []
+    return run, calls
+
+
+def test_my_settings_file_explains_itself(tmp_path):
+    """166: a simple way to change Hyprland. The file of one's own says
+    what it is for, that a change applies when it is saved, and how to go
+    back to Raye's settings."""
+    conf = run_session(tmp_path)
+    text = (conf / "user.conf").read_text()
+    assert "never changes this file" in text
+    assert "as soon as you save" in text
+    assert "raye-hyprland-config reset" in text
+    # examples only: nothing in it changes Raye's settings until the person writes it
+    assert all(l.startswith("#") or not l.strip() for l in text.splitlines())
+
+
+def test_open_my_settings_makes_and_opens_the_file(tmp_path):
+    run, calls = config_tool(tmp_path, "open")
+    assert run.returncode == 0, run.stderr
+    user = tmp_path / ".config" / "raye-hyprland" / "user.conf"
+    assert "never changes this file" in user.read_text()
+    assert calls == [f"xdg-open {user}"]
+    # an existing file is opened as it is
+    user.write_text("general { border_size = 3 }\n")
+    run, calls = config_tool(tmp_path, "open")
+    assert user.read_text() == "general { border_size = 3 }\n"
+
+
+def test_back_to_raye_settings_keeps_a_copy_and_reloads(tmp_path):
+    user = tmp_path / ".config" / "raye-hyprland" / "user.conf"
+    user.parent.mkdir(parents=True)
+    user.write_text("general { border_size = 3 }\n")
+    run, calls = config_tool(tmp_path, "reset")
+    assert run.returncode == 0, run.stderr
+    assert "never changes this file" in user.read_text()
+    copies = list(user.parent.glob("user.conf.*.bak"))
+    assert len(copies) == 1 and copies[0].read_text() == "general { border_size = 3 }\n"
+    assert "hyprctl reload" in calls
+
+
+def test_reload_asks_hyprland(tmp_path):
+    run, calls = config_tool(tmp_path, "reload")
+    assert run.returncode == 0 and calls == ["hyprctl reload"]
+
+
+def test_config_tool_is_installed():
+    cm = (TOP / "CMakeLists.txt").read_text()
+    assert "tools/raye-hyprland-config" in cm
+    assert "usr/bin/raye-hyprland-config" in (TOP.parent / "debian" / "raye-hyprland.install").read_text()
 
 
 def test_session_uses_the_raye_menu():

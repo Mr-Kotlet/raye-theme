@@ -89,7 +89,7 @@ install(FILES session/raye-hyprland.desktop DESTINATION ${KDE_INSTALL_DATADIR}/w
 install(PROGRAMS session/raye-hyprland-session DESTINATION ${KDE_INSTALL_BINDIR})
 install(PROGRAMS session/raye-hyprland-start DESTINATION libexec)
 install(FILES session/raye-hyprland-session.target DESTINATION ${KDE_INSTALL_SYSTEMDUSERUNITDIR})
-install(PROGRAMS tools/raye-hypr-screenshot DESTINATION ${KDE_INSTALL_BINDIR})
+install(PROGRAMS tools/raye-hypr-screenshot tools/raye-hyprland-config DESTINATION ${KDE_INSTALL_BINDIR})
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

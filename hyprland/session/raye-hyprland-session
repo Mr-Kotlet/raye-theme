@@ -24,7 +24,12 @@ source = $conf/user.conf
 CONF
     mv "$conf/hyprland.conf.new" "$conf/hyprland.conf"
 fi
-[ -e "$conf/user.conf" ] || printf '# Your Hyprland settings. They win over Raye'"'"'s.\n' > "$conf/user.conf"
+# the person's own file, with notes on how to use it and go back
+if [ ! -e "$conf/user.conf" ]; then
+    "${RAYE_HYPRLAND_CONFIG_TOOL:-/usr/bin/raye-hyprland-config}" --template > "$conf/user.conf.new" 2>/dev/null \
+        || printf '# Your Hyprland settings. They win over Raye'"'"'s.\n' > "$conf/user.conf.new"
+    mv "$conf/user.conf.new" "$conf/user.conf"
+fi
 
 # the keyboard the machine was set up with (the installer writes it there)
 "${RAYE_HYPRLAND_KEYBOARD:-/usr/libexec/raye-hyprland-start}" --keyboard \
