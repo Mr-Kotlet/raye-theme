@@ -7,11 +7,15 @@ import org.raye.shell
 Item {
     id: corner
 
+    // at the bottom end of a taskbar on a side of the screen
+    property bool vertical: false
+
     width: ShellTokens.showDesktopWidth
     // up to the screen's corner
     containmentMask: EdgeReach {
         target: corner
-        top: ShellTokens.taskbarHeight
+        top: corner.vertical ? 0 : ShellTokens.taskbarHeight
+        left: corner.vertical ? ShellTokens.taskbarHeight : 0
         right: ShellTokens.taskbarHeight
         bottom: ShellTokens.taskbarHeight
     }
@@ -20,8 +24,8 @@ Item {
 
     Rectangle {
         anchors.centerIn: parent
-        width: 1
-        height: 16
+        width: corner.vertical ? 16 : 1
+        height: corner.vertical ? 1 : 16
         color: Qt.alpha(ShellTokens.taskbarText, 0.3)
         opacity: hover.hovered ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast } }

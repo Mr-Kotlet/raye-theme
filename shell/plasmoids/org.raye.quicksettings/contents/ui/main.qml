@@ -24,6 +24,9 @@ PlasmoidItem {
     toolTipSubText: ""
 
     readonly property var screenRect: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 1280, 800)
+    // the screen edge the panel is on
+    readonly property string edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
+    readonly property bool vertical: BarEdge.vertical(edge)
 
     Backend { id: system }
 
@@ -36,6 +39,17 @@ PlasmoidItem {
     function place() {
         if (!panel)
             return
+        if (root.edge !== "bottom") {
+            // the cards, 12 px off the bar, at the far end of the screen
+            const face = root.fullRepresentationItem
+            const bar = face && face.Window.window ? (root.vertical ? face.Window.window.width : face.Window.window.height)
+                                                   : ShellTokens.taskbarHeight
+            const m = panel.margin
+            const at = BarEdge.place(root.edge, screenRect, bar, 12, frame.width - 2 * m, frame.height - 2 * m, "end", null, 12)
+            panelWindow.x = at.x - m
+            panelWindow.y = at.y - m
+            return
+        }
         panelWindow.x = screenRect.x + screenRect.width - panel.width + panel.margin - 12
         panelWindow.y = Math.max(screenRect.y, panelTop() - 12 - frame.height + panel.margin)
     }
@@ -91,13 +105,15 @@ PlasmoidItem {
 
             Loader {
                 id: panelLoader
-                y: frame.height - height
+                // against the bar's side of the window: the tallest page grows away from it
+                y: root.edge === "top" ? 0 : frame.height - height
                 // without focus the panel never gets the keys of its
                 // window, and Esc does not close it
                 focus: true
                 active: false
                 sourceComponent: QuickPanel {
                     backend: system
+                    edge: root.edge
                     onRequestClose: root.close()
                     onClosed: panelWindow.visible = false
                     onOpenSettings: page => Launcher.openSettings(page)
@@ -131,15 +147,19 @@ PlasmoidItem {
     }
 
     fullRepresentation: Item {
-        Layout.minimumWidth: pill.implicitWidth
-        Layout.preferredWidth: pill.implicitWidth
-        Layout.fillHeight: true
+        Layout.minimumWidth: root.vertical ? 0 : pill.implicitWidth
+        Layout.preferredWidth: root.vertical ? -1 : pill.implicitWidth
+        Layout.fillHeight: !root.vertical
+        Layout.minimumHeight: root.vertical ? pill.implicitHeight : 0
+        Layout.preferredHeight: root.vertical ? pill.implicitHeight : -1
+        Layout.fillWidth: root.vertical
         implicitWidth: pill.implicitWidth
         implicitHeight: pill.implicitHeight
 
         QuickPill {
             id: pill
-            anchors.verticalCenter: parent.verticalCenter
+            vertical: root.vertical
+            anchors.centerIn: parent
             backend: system
             selected: panelWindow.visible
             onClicked: root.toggle()

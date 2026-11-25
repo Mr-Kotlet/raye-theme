@@ -11,12 +11,14 @@ PanelButton {
     id: pill
 
     property QtObject backend
+    // on a taskbar on a side of the screen the glyphs are stacked
+    property bool vertical: ShellTokens.barVertical
 
     readonly property string volumeIcon: Logic.volumeIcon(backend ? backend.volume : 0, backend ? backend.muted : true)
     readonly property string batteryIcon: backend ? Logic.batteryIcon(backend.batteryPercent, backend.charging) : ""
 
-    implicitWidth: glyphs.implicitWidth + 2 * 8
-    implicitHeight: ShellTokens.buttonSize
+    implicitWidth: vertical ? ShellTokens.buttonSize : glyphs.implicitWidth + 2 * 8
+    implicitHeight: vertical ? glyphs.implicitHeight + 2 * 8 : ShellTokens.buttonSize
     // no tooltip over the open panel
     toolTipText: backend && !selected ? Logic.joinLines([
         backend.networkText,
@@ -27,9 +29,11 @@ PanelButton {
     Accessible.name: i18nd("raye_shell_quicksettings", "Quick settings")
     Accessible.description: toolTipText
 
-    Row {
+    Grid {
         id: glyphs
         anchors.centerIn: parent
+        // one column on a side, else one row (never both set, so no step between)
+        columns: pill.vertical ? 1 : 100
         spacing: 8
 
         Kirigami.Icon {

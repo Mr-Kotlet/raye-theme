@@ -84,7 +84,8 @@ private:
     };
 
     // fixture.qml: a window holding a TaskBar on a stand-in model
-    std::unique_ptr<View> view(const QVariantMap &settings, const QVariantList &tasks, int width = 1000)
+    std::unique_ptr<View> view(const QVariantMap &settings, const QVariantList &tasks, int width = 1000,
+                               const QString &edge = u"bottom"_s, int height = 48)
     {
         auto v = std::make_unique<View>();
         v->engine = std::make_unique<QQmlEngine>();
@@ -99,6 +100,8 @@ private:
         }
         o->setProperty("uiDir", QUrl::fromLocalFile(QStringLiteral(RAYE_TASKBAR_DIR "/contents/ui/")));
         o->setProperty("barWidth", width);
+        o->setProperty("barHeight", height);
+        o->setProperty("edge", edge);
         c.completeCreate();
         v->fixture.reset(o);
         for (auto it = settings.cbegin(); it != settings.cend(); ++it)
@@ -549,6 +552,49 @@ private Q_SLOTS:
         QQuickItem *line = button(v.get(), 2)->findChild<QQuickItem *>(u"pill"_s);
         QCOMPARE(line->mapToScene(QPointF(0, line->height())).y(), 48.0);
         QCOMPARE(button(v.get(), 2)->x() - button(v.get(), 1)->x(), 44.0);
+    }
+
+    // a taskbar on a side of the screen: the buttons stacked from the top,
+    // icons only (no label fits across), the pill on the screen-edge side
+    void stackedOnASide()
+    {
+        for (const QString edge : {u"left"_s, u"right"_s}) {
+            auto v = view({{u"combine"_s, u"never"_s}},
+                          {app(u"Files"_s, u"org.kde.dolphin"_s), app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}}),
+                           app(u"Kate"_s, u"org.kde.kate"_s)},
+                          48, edge, 600);
+            QVERIFY(v);
+            QVERIFY(!v->bar->property("labels").toBool());
+            QQuickItem *first = button(v.get(), 0);
+            QQuickItem *second = button(v.get(), 1);
+            // (a live change of edge eases the buttons to their new places)
+            QTRY_COMPARE(first->mapToScene(QPointF(0, 0)).x(), 4.0);
+            QTRY_COMPARE(second->y() - first->y(), 44.0);
+            QCOMPARE(second->x(), first->x());
+            QCOMPARE(first->width(), 40.0);
+            QCOMPARE(first->height(), 40.0);
+            // the whole button stays inside the narrow bar
+            const QString at = edge + u": button from "_s + QString::number(first->mapToScene(QPointF(0, 0)).x())
+                + u" wide "_s + QString::number(first->width()) + u" in a window "_s + QString::number(v->window->width());
+            QVERIFY2(first->mapToScene(QPointF(0, 0)).x() >= 0, qPrintable(at));
+            QVERIFY2(first->mapToScene(QPointF(first->width(), 0)).x() <= 48, qPrintable(at));
+            QQuickItem *pill = second->findChild<QQuickItem *>(u"pill"_s);
+            QTRY_COMPARE(pill->height(), 16.0);
+            QCOMPARE(pill->width(), 3.0);
+            const qreal pillX = pill->mapToScene(QPointF(0, 0)).x();
+            const QString where = edge + u" pill at x "_s + QString::number(pillX) + u", button at "_s
+                + QString::number(second->mapToScene(QPointF(0, 0)).x());
+            if (edge == u"left"_s)
+                QVERIFY2(pillX < 8, qPrintable(where));
+            else // as far from the right edge as the left pill from the left one
+                QVERIFY2(pillX + pill->width() > 40, qPrintable(where));
+        }
+        // a bar at the top keeps its row, with the pill along the top
+        auto top = view({}, {app(u"Firefox"_s, u"firefox"_s, {{u"IsActive"_s, true}})}, 1000, u"top"_s, 48);
+        QVERIFY(top);
+        QQuickItem *pill = button(top.get(), 0)->findChild<QQuickItem *>(u"pill"_s);
+        QTRY_COMPARE(pill->width(), 16.0);
+        QVERIFY(pill->mapToScene(QPointF(0, 0)).y() < 8);
     }
 
     void leftAligned()

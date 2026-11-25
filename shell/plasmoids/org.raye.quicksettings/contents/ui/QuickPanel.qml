@@ -21,6 +21,9 @@ FocusScope {
     property string pageId: ""
 
     readonly property int margin: 12
+    // the screen edge of the taskbar: the panel slides out of it
+    property string edge: ShellTokens.barEdge
+    readonly property var slideFrom: BarEdge.slide(edge, ShellTokens.flyoutSlide)
     readonly property int padding: 16
     readonly property int gap: 12
     readonly property int columns: 3
@@ -281,11 +284,17 @@ FocusScope {
 
     Item {
         id: slide
-        x: panel.margin
-        y: panel.margin + (panel.shown ? 0 : ShellTokens.flyoutSlide)
+        x: panel.margin + (panel.shown ? 0 : panel.slideFrom.x)
+        y: panel.margin + (panel.shown ? 0 : panel.slideFrom.y)
         width: content.width
         height: content.height
         opacity: panel.shown ? 1 : 0
+        Behavior on x {
+            NumberAnimation {
+                duration: panel.shown ? ShellTokens.durationSlow : ShellTokens.durationFast
+                easing: panel.shown ? Motion.entrance : Motion.exit
+            }
+        }
         Behavior on y {
             NumberAnimation {
                 duration: panel.shown ? ShellTokens.durationSlow : ShellTokens.durationFast

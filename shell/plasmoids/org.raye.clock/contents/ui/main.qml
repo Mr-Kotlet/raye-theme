@@ -32,6 +32,9 @@ PlasmoidItem {
 
     property date now: new Date()
     readonly property var screenRect: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 1280, 800)
+    // the screen edge the panel is on
+    readonly property string edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
+    readonly property bool vertical: BarEdge.vertical(edge)
     readonly property bool twentyFour: Logic.use24h(ShellSettings.clockUse24h, Qt.locale().timeFormat(Locale.ShortFormat))
     readonly property bool doNotDisturb: Logic.dndActive(notificationSettings.notificationsInhibitedUntil, now,
                                                          notificationSettings.notificationsInhibitedByApplication)
@@ -228,6 +231,7 @@ PlasmoidItem {
         window: centreWindow
         holder: centreHolder
         centre: root.centre
+        barEdge: root.edge
     }
     // the window got less height than the centre asked for (the screen
     // said it had more room than it does): fit the centre in what it got
@@ -288,6 +292,7 @@ PlasmoidItem {
                 active: false
                 sourceComponent: Centre {
                     model: notifications
+                    edge: root.edge
                     controller: centreController
                     now: root.now
                     doNotDisturb: root.doNotDisturb
@@ -345,17 +350,23 @@ PlasmoidItem {
 
     fullRepresentation: Item {
         id: clockFace
-        Layout.minimumWidth: implicitWidth
-        Layout.preferredWidth: implicitWidth
-        Layout.fillHeight: true
-        implicitWidth: clockButton.implicitWidth + (corner.visible ? corner.width : 0)
-        implicitHeight: clockButton.implicitHeight
+        Layout.minimumWidth: root.vertical ? 0 : implicitWidth
+        Layout.preferredWidth: root.vertical ? -1 : implicitWidth
+        Layout.fillHeight: !root.vertical
+        Layout.minimumHeight: root.vertical ? implicitHeight : 0
+        Layout.preferredHeight: root.vertical ? implicitHeight : -1
+        Layout.fillWidth: root.vertical
+        // the corner strip ends the bar: after the clock, or under it on a side
+        implicitWidth: root.vertical ? clockButton.implicitWidth : clockButton.implicitWidth + (corner.visible ? corner.width : 0)
+        implicitHeight: root.vertical ? clockButton.implicitHeight + (corner.visible ? corner.height : 0) : clockButton.implicitHeight
         // the clock tells the centre where the taskbar starts
         readonly property alias button: clockButton
 
         ClockButton {
             id: clockButton
-            anchors.verticalCenter: parent.verticalCenter
+            vertical: root.vertical
+            x: root.vertical ? Math.round((parent.width - width) / 2) : 0
+            y: root.vertical ? 0 : Math.round((parent.height - height) / 2)
             now: root.now
             twentyFour: root.twentyFour
             showSeconds: ShellSettings.clockShowSeconds
@@ -367,9 +378,10 @@ PlasmoidItem {
             longDate: root.longDate
             // the bottom edge of the screen, and the corner when the strip
             // that shows the desktop is off
-            reachTop: ShellTokens.taskbarHeight
-            reachBottom: ShellTokens.taskbarHeight
-            reachRight: corner.visible ? 0 : ShellTokens.taskbarHeight
+            reachTop: root.vertical ? 0 : ShellTokens.taskbarHeight
+            reachBottom: root.vertical ? (corner.visible ? 0 : ShellTokens.taskbarHeight) : ShellTokens.taskbarHeight
+            reachLeft: root.vertical ? ShellTokens.taskbarHeight : 0
+            reachRight: root.vertical || !corner.visible ? ShellTokens.taskbarHeight : 0
             onClicked: root.toggleCentre()
 
             MouseArea {
@@ -390,8 +402,11 @@ PlasmoidItem {
         ShowDesktopCorner {
             id: corner
             visible: ShellSettings.showDesktopCorner
-            anchors.left: clockButton.right
-            height: parent.height
+            vertical: root.vertical
+            x: root.vertical ? 0 : clockButton.x + clockButton.width
+            y: root.vertical ? clockButton.y + clockButton.height : 0
+            width: root.vertical ? parent.width : ShellTokens.showDesktopWidth
+            height: root.vertical ? ShellTokens.showDesktopWidth : parent.height
         }
     }
 }

@@ -312,9 +312,14 @@ PlasmoidItem {
         id: taskBarItem
         Layout.fillWidth: true
         Layout.fillHeight: true
-        Layout.minimumWidth: ShellTokens.buttonPitch
+        // on a side of the screen the panel stacks the applets: the same
+        // sizes, down instead of across
+        Layout.minimumWidth: vertical ? 0 : ShellTokens.buttonPitch
+        Layout.minimumHeight: vertical ? ShellTokens.buttonPitch : 0
         // not rowWidth: that one follows the width the panel gives
-        Layout.preferredWidth: buttonCount * ShellTokens.buttonPitch
+        Layout.preferredWidth: vertical ? -1 : buttonCount * ShellTokens.buttonPitch
+        Layout.preferredHeight: vertical ? buttonCount * ShellTokens.buttonPitch : -1
+        edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
 
         model: tasksModel
         // not "controller: controller": inside TaskBar that name is its own

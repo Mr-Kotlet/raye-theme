@@ -34,6 +34,29 @@ function timeText(hours, minutes, seconds, twentyFour, showSeconds) {
     return (h === 0 ? 12 : h) + ":" + two(minutes) + tail + (hours < 12 ? " AM" : " PM")
 }
 
+// --- a taskbar on a side of the screen --------------------------------------
+// The bar is as narrow as a button: "10:45 PM" does not fit across it, so
+// the time breaks before AM or PM, and the date drops its year.
+
+// the time in lines: ["10:45", "PM"], or ["22:45"]
+function timeLines(hours, minutes, seconds, twentyFour, showSeconds) {
+    var t = timeText(hours, minutes, seconds, twentyFour, showSeconds)
+    var space = t.lastIndexOf(" ")
+    return space > 0 ? [t.slice(0, space), t.slice(space + 1)] : [t]
+}
+
+// A date format without its year: "M/d/yy" -> "M/d", "dd.MM.yyyy" ->
+// "dd.MM", "yyyy-MM-dd" -> "MM-dd"; a format with no year is kept
+function withoutYear(format) {
+    var f = String(format || "")
+    if (f.indexOf("y") < 0)
+        return f
+    f = f.replace(/y+/g, "")
+    f = f.replace(/([\/.\-])[\s\/.\-]+/g, "$1")
+    f = f.replace(/^[\s\/.\-,]+|[\s\/.\-,]+$/g, "")
+    return f
+}
+
 // --- the two lines on the taskbar ------------------------------------------
 
 // The room between the time and the date. They used to sit flush: the

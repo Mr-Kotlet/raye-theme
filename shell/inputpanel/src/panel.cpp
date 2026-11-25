@@ -262,9 +262,14 @@ void Panel::showAt(const QPoint &pointer, bool known)
         QScreen *screen = known ? QGuiApplication::screenAt(pointer) : nullptr;
         if (!screen)
             screen = QGuiApplication::primaryScreen();
-        const QRect area = screen->geometry();
-        const QPoint corner = known ? Placement::near(area, pointer, s_panelSize, s_taskbarHeight)
-                                    : Placement::corner(area, s_panelSize, s_taskbarHeight);
+        // clear of the taskbar, on whichever edge it sits ([Taskbar] Position, BarHeight)
+        KSharedConfigPtr shellrc = KSharedConfig::openConfig(QStringLiteral("rayeshellrc"));
+        shellrc->reparseConfiguration();
+        const KConfigGroup bar = shellrc->group(QStringLiteral("Taskbar"));
+        const int thickness = qBound(40, bar.readEntry("BarHeight", s_taskbarHeight), 72);
+        const QRect area = Placement::freeArea(screen->geometry(), bar.readEntry("Position", QStringLiteral("bottom")), thickness);
+        const QPoint corner = known ? Placement::near(area, pointer, s_panelSize, 0)
+                                    : Placement::corner(area, s_panelSize, 0);
         m_window->setScreen(screen);
         auto *layer = LayerShellQt::Window::get(m_window);
         layer->setScope(QStringLiteral("raye-inputpanel"));

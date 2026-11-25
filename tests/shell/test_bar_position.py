@@ -1,0 +1,77 @@
+"""The bar's screen edge ([Taskbar] Position): what ships, and that every
+piece that opens from the bar or sits against it follows the edge.
+
+The bottom stays the default, so nothing moves for someone who never
+touches the setting. Each flyout, toast and on-screen display places
+itself through BarEdge.js (shell/lib/qml), whose own test is lib-baredge;
+this file checks that none of them still assumes a bar at the bottom.
+"""
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+UI = ("shell", "plasmoids")
+
+
+def test_bottom_is_the_shipped_edge():
+    assert re.search(r"^Position=bottom$", read("shell", "lib", "rayeshellrc"), re.M)
+    tokens = read("shell", "lib", "qml", "ShellTokens.qml")
+    assert re.search(r"barEdge:\s*BarEdge\.normal\(ShellSettings\.position\)", tokens)
+    assert "barVertical" in tokens
+    cmake = read("shell", "lib", "CMakeLists.txt")
+    assert "BarEdge.js" in cmake
+
+
+# every piece that opens from the bar, with what proves it reads the edge
+PLACED = {
+    ("org.raye.start", "main.qml"): "BarEdge.place",
+    ("org.raye.start", "StartFrame.qml"): "BarEdge.slide",
+    ("org.raye.quicksettings", "main.qml"): "BarEdge.place",
+    ("org.raye.quicksettings", "QuickPanel.qml"): "BarEdge.slide",
+    ("org.raye.clock", "CentrePlacement.qml"): "BarEdge.place",
+    ("org.raye.clock", "Centre.qml"): "BarEdge.slide",
+    ("org.raye.clock", "toasts/ToastStack.qml"): "BarEdge.free",
+    ("org.raye.taskbar", "ThumbnailFlyout.qml"): "BarEdge.place",
+    ("org.raye.taskbar", "OverflowFlyout.qml"): 'edge === "left"',
+}
+
+
+def test_every_flyout_follows_the_edge():
+    for (applet, name), needle in PLACED.items():
+        text = read(*UI, applet, "contents", "ui", *name.split("/"))
+        assert needle in text, f"{applet}/{name} does not place itself against the bar's edge"
+    assert "BarEdge.place" in read("shell", "lib", "qml", "PanelMenu.qml")
+    assert "BarEdge.free" in read("shell", "osd", "OsdItem.qml")
+    # the input panel (Win+.) reads the edge and the bar's height
+    panel = read("shell", "inputpanel", "src", "panel.cpp")
+    assert "Placement::freeArea" in panel and '"Position"' in panel and '"BarHeight"' in panel
+
+
+def test_rows_stack_on_a_side():
+    for applet, name in (("org.raye.start", "StartRow.qml"), ("org.raye.quicksettings", "QuickPill.qml"),
+                         ("org.raye.clock", "ClockButton.qml")):
+        text = read(*UI, applet, "contents", "ui", name)
+        assert re.search(r"property bool vertical", text), name
+        assert re.search(r"columns:\s*\w+\.vertical \? 1", text), name
+    assert re.search(r"property string edge", read(*UI, "org.raye.taskbar", "contents", "ui", "TaskBar.qml"))
+    # on Plasma the applets read their panel's own location
+    for applet in ("org.raye.start", "org.raye.taskbar", "org.raye.quicksettings", "org.raye.clock"):
+        assert "BarEdge.of(Plasmoid.location" in read(*UI, applet, "contents", "ui", "main.qml"), applet
+
+
+def test_hyprland_panel_goes_to_the_edge():
+    panel = read("hyprland", "shell", "qml", "Panel.qml")
+    assert "ShellTokens.barEdge" in panel
+    for anchor in ("AnchorTop", "AnchorBottom", "AnchorLeft", "AnchorRight"):
+        assert anchor in panel
+    assert re.search(r'edge === "left"', panel) and re.search(r'edge === "right"', panel)
+    for name in ("StartPopup.qml", "QuickPopup.qml"):
+        assert "BarEdge.place" in read("hyprland", "shell", "qml", name), name
+    assert 'barEdge === "top"' in read("hyprland", "shell", "qml", "CentrePopup.qml")

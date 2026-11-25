@@ -24,22 +24,34 @@ Item {
     property string mode: "start"
 
     readonly property bool windows10: settings.windows10 === true
+    // the taskbar stands on a side of the screen: the buttons are stacked
+    // from the top, and search is a button (a box does not fit)
+    property bool vertical: ShellTokens.barVertical
     readonly property string searchStyle: {
         const s = Logic.searchStyle(settings.searchMode)
+        if (vertical)
+            return s === "hidden" ? s : "icon"
         return windows10 && s === "iconlabel" ? "box" : s
     }
     readonly property bool taskViewShown: settings.taskView
     readonly property int rowWidth: windows10 ? Logic.rowWidth10(searchStyle, taskViewShown)
                                               : Logic.rowWidth(searchStyle, taskViewShown)
     // a button of the row: 40 x 40, or the taskbar's height and 48 wide
-    readonly property int buttonWidth: windows10 ? Logic.w10.buttonWidth : Logic.buttonSize
-    readonly property int buttonHeight: windows10 ? height : Math.min(Logic.buttonSize, height - 8)
+    // stacked, a button fills the bar's width in the Windows 10 look
+    readonly property int buttonWidth: vertical ? (windows10 ? width : Math.min(Logic.buttonSize, width - 8))
+                                                : (windows10 ? Logic.w10.buttonWidth : Logic.buttonSize)
+    readonly property int buttonHeight: vertical ? (windows10 ? Logic.w10.buttonWidth : Logic.buttonSize)
+                                                 : (windows10 ? height : Math.min(Logic.buttonSize, height - 8))
 
     // Fitts: every button takes the clicks down to the screen's edge and
     // half way to the next one; left aligned, the eye has the corner
     readonly property real gapReach: windows10 ? 0 : Logic.buttonGap / 2
     readonly property real barReach: ShellTokens.taskbarHeight
     readonly property bool atLeftEdge: settings.alignment === "left"
+    // the reach of a button across the bar (to the screen's edge) and along
+    // it, and the eye's room before it at the start of the screen
+    readonly property real acrossReach: barReach
+    readonly property real leadReach: vertical || atLeftEdge ? leadingSpace + barReach : gapReach
 
     readonly property Item startButton: startButton
     readonly property Item taskViewButton: taskViewButton
@@ -53,16 +65,22 @@ Item {
     // the quick link menu is open: no "Start" tooltip over it
     property bool quickLinksOpen: false
 
-    implicitWidth: leadingSpace + rowWidth
-    implicitHeight: ShellTokens.taskbarHeight
+    implicitWidth: vertical ? ShellTokens.taskbarHeight : leadingSpace + rowWidth
+    implicitHeight: vertical ? leadingSpace + rowWidth : ShellTokens.taskbarHeight
     Behavior on leadingSpace {
         NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.pointToPoint }
     }
 
-    Row {
+    Grid {
         id: buttons
-        x: row.leadingSpace
-        anchors.verticalCenter: parent.verticalCenter
+        objectName: "startButtons"
+        x: row.vertical ? Math.round((row.width - width) / 2) : row.leadingSpace
+        y: row.vertical ? row.leadingSpace : Math.round((row.height - height) / 2)
+        // one row, or one column on a side
+        // one column on a side, else one row (never both set, so no step between)
+        columns: row.vertical ? 1 : 100
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
         spacing: row.windows10 ? 0 : Logic.buttonGap
 
         // the Raye eye, which blinks when pressed
@@ -71,10 +89,10 @@ Item {
             objectName: "startButton"
             width: row.buttonWidth
             height: row.buttonHeight
-            reachLeft: row.atLeftEdge ? row.leadingSpace + row.barReach : row.gapReach
-            reachRight: row.gapReach
-            reachTop: row.barReach
-            reachBottom: row.barReach
+            reachLeft: row.vertical ? row.acrossReach : row.leadReach
+            reachRight: row.vertical ? row.acrossReach : row.gapReach
+            reachTop: row.vertical ? row.leadReach : row.barReach
+            reachBottom: row.vertical ? row.gapReach : row.barReach
             selected: row.expanded && row.mode === "start"
             toolTipText: row.expanded || row.quickLinksOpen ? "" : i18nd("raye_shell_start", "Start")
             Accessible.role: Accessible.ButtonMenu
@@ -122,7 +140,6 @@ Item {
             visible: row.searchStyle === "box"
             width: row.windows10 ? Logic.w10.searchBoxWidth : Logic.searchBoxWidth
             height: row.windows10 ? row.height : Logic.searchBoxHeight
-            anchors.verticalCenter: parent.verticalCenter
             hoverEnabled: true
             focusPolicy: Qt.TabFocus
             containmentMask: EdgeReach {
@@ -173,10 +190,10 @@ Item {
         PanelButton {
             id: searchLabel
             objectName: "searchLabel"
-            reachLeft: row.gapReach
-            reachRight: row.gapReach
-            reachTop: row.barReach
-            reachBottom: row.barReach
+            reachLeft: row.vertical ? row.acrossReach : row.gapReach
+            reachRight: row.vertical ? row.acrossReach : row.gapReach
+            reachTop: row.vertical ? row.gapReach : row.barReach
+            reachBottom: row.vertical ? row.gapReach : row.barReach
             visible: row.searchStyle === "iconlabel"
             width: Logic.searchLabelWidth
             selected: row.expanded && row.mode === "search"
@@ -207,10 +224,10 @@ Item {
         PanelButton {
             id: searchIcon
             objectName: "searchIcon"
-            reachLeft: row.gapReach
-            reachRight: row.gapReach
-            reachTop: row.barReach
-            reachBottom: row.barReach
+            reachLeft: row.vertical ? row.acrossReach : row.gapReach
+            reachRight: row.vertical ? row.acrossReach : row.gapReach
+            reachTop: row.vertical ? row.gapReach : row.barReach
+            reachBottom: row.vertical ? row.gapReach : row.barReach
             visible: row.searchStyle === "icon"
             width: row.buttonWidth
             height: row.buttonHeight
@@ -230,10 +247,10 @@ Item {
         PanelButton {
             id: taskViewButton
             objectName: "taskViewButton"
-            reachLeft: row.gapReach
-            reachRight: row.gapReach
-            reachTop: row.barReach
-            reachBottom: row.barReach
+            reachLeft: row.vertical ? row.acrossReach : row.gapReach
+            reachRight: row.vertical ? row.acrossReach : row.gapReach
+            reachTop: row.vertical ? row.gapReach : row.barReach
+            reachBottom: row.vertical ? row.gapReach : row.barReach
             visible: row.taskViewShown
             width: row.buttonWidth
             height: row.buttonHeight

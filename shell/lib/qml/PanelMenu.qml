@@ -55,11 +55,18 @@ Item {
     // the point given to open() is the menu's left edge, not its centre
     // (the quick link menu lines up with the Start button)
     property bool fromLeft: false
+    // the edge of the taskbar the menu opens from, and the item it opens
+    // over (screen coordinates), for a taskbar that is not at the bottom
+    property string edge: ShellTokens.barEdge
+    property var anchorRect: ({ x: 0, y: 0, width: 0, height: 0 })
 
     function open(item, at) {
         currentIndex = -1
         const p = item.mapToGlobal(at, 0)
         bottomCentre = Qt.point(p.x, p.y - (ShellTokens.taskbarHeight - item.height) / 2 - ShellTokens.flyoutGap)
+        const top = item.mapToGlobal(0, 0)
+        anchorRect = BarEdge.vertical(edge) ? { x: top.x, y: top.y, width: item.width, height: item.height }
+                                            : { x: p.x, y: top.y, width: 0, height: item.height }
         const w = item.Window.window
         screenRect = w && w.screen ? Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height)
                                    : Qt.rect(0, 0, 0, 0)
@@ -76,6 +83,13 @@ Item {
     // the rows are laid out a moment after they are made: placed again
     // when the size is known
     function place() {
+        if (BarEdge.normal(edge) !== "bottom" && screenRect.width > 0) {
+            const at = BarEdge.place(edge, screenRect, ShellTokens.taskbarHeight, ShellTokens.flyoutGap,
+                                     frame.width, frame.height, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)
+            window.x = at.x
+            window.y = at.y
+            return
+        }
         let x = Math.round(fromLeft ? bottomCentre.x : bottomCentre.x - frame.width / 2)
         if (screenRect.width > 0)
             x = Math.max(screenRect.x + 8, Math.min(x, screenRect.x + screenRect.width - frame.width - 8))

@@ -120,7 +120,8 @@ def column_block():
 
 def button_height():
     """The height the clock button really gets, through ShellTokens."""
-    m = re.search(r'implicitHeight:\s*ShellTokens\.(\w+)', text(BUTTON))
+    # (on the bottom or the top; a bar on a side lets the clock grow instead)
+    m = re.search(r'^\s*implicitHeight:[^\n]*?ShellTokens\.(\w+)\s*$', text(BUTTON), re.M)
     assert m, "ClockButton.qml no longer takes its height from ShellTokens"
     token = m.group(1)
     m2 = re.search(r'property\s+\w+\s+%s:\s*(\d+)' % re.escape(token), text(TOKENS))

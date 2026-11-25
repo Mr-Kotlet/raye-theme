@@ -23,13 +23,20 @@ FocusScope {
     // the Start applet sits right before the taskbar and centres the whole
     // group itself: the row then starts at the taskbar's left edge
     property bool groupedWithStart: false
+    // the screen edge the taskbar is on; on a side the buttons are stacked
+    // from the top, icons only (a label does not fit across the bar)
+    property string edge: ShellTokens.barEdge
+    readonly property bool vertical: edge === "left" || edge === "right"
+    // the room along the bar, and across it
+    readonly property real alongLength: vertical ? height : width
+    readonly property real acrossLength: vertical ? width : height
 
     readonly property var counts: {
         void (controller ? controller.revision : 0)
         return controller ? controller.counts() : ({ grouped: 0, ungrouped: 0 })
     }
-    readonly property var layout: Logic.fit(settings.combine, settings.smallButtons,
-                                            counts.grouped, counts.ungrouped, width)
+    readonly property var layout: Logic.fit(vertical ? "always" : settings.combine, settings.smallButtons,
+                                            counts.grouped, counts.ungrouped, alongLength)
     readonly property bool labels: layout.labels
     readonly property bool small: layout.small
     readonly property bool overflowing: layout.overflow
@@ -39,7 +46,7 @@ FocusScope {
     readonly property int buttonCount: repeater.count
     // the room the row takes, for the Start applet's centring
     readonly property int rowWidth: Math.min(buttonCount, visibleCount) * layout.pitch + (overflowing ? Logic.overflowPitch : 0)
-    readonly property int rowX: groupedWithStart ? 0 : Logic.rowStart(settings.alignment, rowWidth, width)
+    readonly property int rowX: groupedWithStart || vertical ? 0 : Logic.rowStart(settings.alignment, rowWidth, width)
     property int currentIndex: -1
     // a button being dragged to a new place: from where, to where for now
     property int dragFrom: -1
@@ -148,7 +155,8 @@ FocusScope {
     }
 
     activeFocusOnTab: true
-    implicitHeight: ShellTokens.taskbarHeight
+    implicitHeight: vertical ? rowWidth : ShellTokens.taskbarHeight
+    implicitWidth: vertical ? ShellTokens.taskbarHeight : 0
     Accessible.role: Accessible.ToolBar
     Accessible.name: i18nd("raye_shell_taskbar", "Running apps")
 
@@ -156,9 +164,15 @@ FocusScope {
         const last = Math.max(0, visibleCount - 1)
         switch (event.key) {
         case Qt.Key_Left:
+        case Qt.Key_Up:
+            if ((event.key === Qt.Key_Up) !== vertical)
+                return
             currentIndex = currentIndex <= 0 ? last : currentIndex - 1
             break
         case Qt.Key_Right:
+        case Qt.Key_Down:
+            if ((event.key === Qt.Key_Down) !== vertical)
+                return
             currentIndex = currentIndex >= last ? 0 : currentIndex + 1
             break
         case Qt.Key_Home:
@@ -203,9 +217,9 @@ FocusScope {
     // --- the buttons -------------------------------------------------------
     Item {
         id: row
-        x: taskBar.rowX
-        width: taskBar.rowWidth
-        height: parent.height
+        x: taskBar.vertical ? 0 : taskBar.rowX
+        width: taskBar.vertical ? parent.width : taskBar.rowWidth
+        height: taskBar.vertical ? taskBar.rowWidth : parent.height
         Behavior on x { NumberAnimation { duration: ShellTokens.durationNormal; easing: Motion.pointToPoint } }
 
         Repeater {
@@ -227,18 +241,26 @@ FocusScope {
                 // middle.
                 readonly property real shift: dragging ? dragOffset
                                                        : index === taskBar.landIndex ? taskBar.landOffset : 0
-                x: slot * taskBar.layout.pitch
-                transform: Translate { x: taskButton.shift }
+                // its size along the bar, and across it
+                readonly property real alongSize: taskBar.windows10 ? taskBar.layout.pitch - (taskBar.labels ? 2 : 0) : taskBar.layout.buttonWidth
+                readonly property real acrossSize: taskBar.windows10 ? taskBar.acrossLength : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
+                edge: taskBar.edge
+                x: taskBar.vertical ? Math.round((row.width - width) / 2) : slot * taskBar.layout.pitch
+                y: taskBar.vertical ? slot * taskBar.layout.pitch : Math.round((row.height - height) / 2)
+                transform: Translate { x: taskBar.vertical ? 0 : taskButton.shift; y: taskBar.vertical ? taskButton.shift : 0 }
                 z: dragging || index === taskBar.landIndex ? 1 : 0
-                anchors.verticalCenter: parent.verticalCenter
-                width: taskBar.windows10 ? taskBar.layout.pitch - (taskBar.labels ? 2 : 0) : taskBar.layout.buttonWidth
-                height: taskBar.windows10 ? taskBar.height : taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
+                width: taskBar.vertical ? acrossSize : alongSize
+                height: taskBar.vertical ? alongSize : acrossSize
                 // the panel window ends the reach: generous on purpose
-                reachX: Math.max(0, (taskBar.layout.pitch - width) / 2)
-                reachY: ShellTokens.taskbarHeight
+                reachX: taskBar.vertical ? ShellTokens.taskbarHeight : Math.max(0, (taskBar.layout.pitch - width) / 2)
+                reachY: taskBar.vertical ? Math.max(0, (taskBar.layout.pitch - height) / 2) : ShellTokens.taskbarHeight
                 visible: index < taskBar.visibleCount
                 Behavior on x {
-                    enabled: !taskBar.settling
+                    enabled: !taskBar.settling && !taskBar.vertical
+                    NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint }
+                }
+                Behavior on y {
+                    enabled: !taskBar.settling && taskBar.vertical
                     NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint }
                 }
 
@@ -281,6 +303,7 @@ FocusScope {
                         taskBar.controller.publishGeometry(index, taskButton)
                 }
                 onXChanged: Qt.callLater(publishGeometry)
+                onYChanged: Qt.callLater(publishGeometry)
                 onWidthChanged: Qt.callLater(publishGeometry)
                 onVisibleChanged: Qt.callLater(publishGeometry)
                 Component.onCompleted: Qt.callLater(publishGeometry)
@@ -314,14 +337,15 @@ FocusScope {
             objectName: "overflowButton"
             readonly property int hiddenCount: taskBar.buttonCount - taskBar.visibleCount
             visible: taskBar.overflowing && hiddenCount > 0
-            x: taskBar.visibleCount * taskBar.layout.pitch
-            anchors.verticalCenter: parent.verticalCenter
+            x: taskBar.vertical ? Math.round((row.width - width) / 2) : taskBar.visibleCount * taskBar.layout.pitch
+            y: taskBar.vertical ? taskBar.visibleCount * taskBar.layout.pitch : Math.round((row.height - height) / 2)
             width: taskBar.small ? ShellTokens.buttonSmallSize : ShellTokens.buttonSize
             height: width
-            reachLeft: Math.max(0, (taskBar.layout.pitch - width) / 2)
+            readonly property real alongReach: Math.max(0, (taskBar.layout.pitch - width) / 2)
+            reachLeft: taskBar.vertical ? ShellTokens.taskbarHeight : alongReach
             reachRight: reachLeft
-            reachTop: ShellTokens.taskbarHeight
-            reachBottom: ShellTokens.taskbarHeight
+            reachTop: taskBar.vertical ? alongReach : ShellTokens.taskbarHeight
+            reachBottom: reachTop
             selected: overflow.opened
             toolTipText: i18nd("raye_shell_taskbar", "Show more apps")
             onClicked: overflow.opened ? overflow.close() : overflow.open()
@@ -358,6 +382,7 @@ FocusScope {
             thumbnailLoader.active = true
             if (available && thumbnailLoader.item) {
                 thumbnailLoader.item.controller = taskBar.controller
+                thumbnailLoader.item.edge = taskBar.edge
                 thumbnailLoader.item.hover(b.index, b)
             }
         }

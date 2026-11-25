@@ -17,6 +17,11 @@ constexpr int Gap = 12;
 // always on the screen and clear of the taskbar.
 QPoint near(const QRect &screen, const QPoint &pointer, const QSize &panel, int taskbarHeight);
 
+// The screen without the taskbar, for a bar on `edge` ("bottom", "top",
+// "left", "right"; anything else is the bottom) `thickness` px thick.
+// near() and corner() then take it with a taskbar height of 0.
+QRect freeArea(const QRect &screen, const QString &edge, int thickness);
+
 // Bottom right of the screen, above the taskbar (no pointer position).
 QPoint corner(const QRect &screen, const QSize &panel, int taskbarHeight);
 }

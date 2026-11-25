@@ -409,6 +409,37 @@ private Q_SLOTS:
         QCOMPARE(v->item->implicitWidth(), 324.0);
     }
 
+    // a taskbar on a side of the screen: the buttons stacked from the top,
+    // search a button (no box fits across the bar), nothing cut
+    void rowOnASide()
+    {
+        auto v = view(u"row"_s);
+        QVERIFY(v);
+        v->item->setProperty("vertical", true);
+        v->item->setProperty("width", 48);
+        v->item->setProperty("height", v->item->implicitHeight());
+        QQuickItem *start = child(v->item, u"startButton"_s);
+        QQuickItem *search = child(v->item, u"searchIcon"_s);
+        QQuickItem *taskView = child(v->item, u"taskViewButton"_s);
+        QTRY_VERIFY(search->isVisible());
+        QVERIFY(!child(v->item, u"searchBox"_s)->isVisible());
+        // the column is laid out at the next polish
+        QTRY_COMPARE(search->mapToItem(v->item, QPointF(0, 0)).x(), start->mapToItem(v->item, QPointF(0, 0)).x());
+        const QPointF s = start->mapToItem(v->item, QPointF(0, 0));
+        const QPointF f = search->mapToItem(v->item, QPointF(0, 0));
+        const QPointF t = taskView->mapToItem(v->item, QPointF(0, 0));
+        QCOMPARE(t.x(), s.x());
+        QVERIFY(f.y() >= s.y() + start->height());
+        QVERIFY(t.y() >= f.y() + search->height());
+        for (QQuickItem *b : {start, search, taskView})
+            QVERIFY(b->mapToItem(v->item, QPointF(b->width(), 0)).x() <= 48);
+        QCOMPARE(v->item->implicitWidth(), 48.0);
+        QVERIFY(v->item->implicitHeight() >= 3 * 40);
+        // back on the bottom: one row again, with the box
+        v->item->setProperty("vertical", false);
+        QTRY_VERIFY(child(v->item, u"searchBox"_s)->isVisible());
+    }
+
     void rowStyles()
     {
         auto v = view(u"row"_s, {{u"searchMode"_s, u"icon"_s}, {u"taskView"_s, false}});

@@ -39,8 +39,10 @@ Item {
 
     // --- read by Osd.qml --------------------------------------------------
     // the window, centred, with the pill 24 px above the taskbar
-    readonly property int windowX: area.x + Math.round((area.width - width) / 2)
-    readonly property int windowY: area.y + area.height - ShellTokens.taskbarHeight
+    // (on the free part of the screen when the taskbar is on another edge)
+    readonly property var freeArea: BarEdge.free(ShellTokens.barEdge, area, ShellTokens.taskbarHeight)
+    readonly property int windowX: freeArea.x + Math.round((freeArea.width - width) / 2)
+    readonly property int windowY: freeArea.y + freeArea.height
         - bottomGap - height + shadowRoom
     // something on it takes clicks
     readonly property bool interactive: mediaShown && shownWindow
