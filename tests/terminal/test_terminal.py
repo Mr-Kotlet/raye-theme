@@ -360,3 +360,25 @@ def test_fetch_logo_uses_only_its_four_colours():
     assert 5 <= len(lines) <= 20
     widths = [len(re.sub(r"\$[0-9]", "", l)) for l in lines]
     assert max(widths) <= 48   # leaves room for the details in 120 columns
+
+
+def _desktop_line(session):
+    cfg = jsonc(FETCH_CONFIG)
+    mod = next(m for m in cfg["modules"] if isinstance(m, dict) and m.get("key") == "Desktop")
+    assert mod["type"] == "command"
+    env = {"PATH": os.environ["PATH"]}
+    if session is not None:
+        env["XDG_CURRENT_DESKTOP"] = session
+    r = subprocess.run(["sh", "-c", mod["text"]], capture_output=True, text=True, env=env)
+    return r.returncode, r.stdout.strip()
+
+
+@pytest.mark.parametrize("session,line", [("KDE", "Raye KDE"), ("Hyprland", "Raye Hyprland"),
+                                          ("KDE:Plasma", "Raye KDE")])
+def test_fetch_desktop_names_the_session(session, line):
+    assert _desktop_line(session) == (0, line)
+
+
+def test_fetch_desktop_is_left_out_of_a_session_with_no_desktop():
+    assert _desktop_line(None)[0] != 0
+    assert _desktop_line("GNOME")[0] != 0

@@ -10,7 +10,7 @@
 // one of its own logos or as a picture first.
 //
 // Desktop, theme and terminal show what the person sees on screen: the
-// desktop is Raye, the theme is the colour scheme's own name ("Raye
+// desktop is Raye KDE or Raye Hyprland, as the session says, the theme is the colour scheme's own name ("Raye
 // Night"). The window manager and the terminal's program name are left
 // out, and so are the GTK themes (Raye ships none, GTK apps take the
 // colour scheme). Outside a desktop session the desktop line does not show.
@@ -31,7 +31,10 @@
         "title", "separator",
         "os", "host", "kernel", "uptime", "packages", "shell",
         "display",
-        { "type": "de", "key": "Desktop", "format": "Raye" },
+        {
+            "type": "command", "key": "Desktop",
+            "text": "case \":$XDG_CURRENT_DESKTOP:\" in *:Hyprland:*) echo \"Raye Hyprland\" ;; *:KDE:*) echo \"Raye KDE\" ;; *) exit 1 ;; esac"
+        },
         {
             "type": "command", "key": "Theme",
             "text": "s=$(kreadconfig6 --group General --key ColorScheme 2>/dev/null) && [ -n \"$s\" ] || exit 1; for d in \"${XDG_DATA_HOME:-$HOME/.local/share}\" /usr/share; do f=$d/color-schemes/$s.colors; [ -r \"$f\" ] && exec kreadconfig6 --file \"$f\" --group General --key Name; done; echo \"$s\""
