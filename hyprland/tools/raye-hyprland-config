@@ -6,6 +6,11 @@
 #   raye-hyprland-config reload   apply it now (Hyprland also does on save)
 #   raye-hyprland-config reset    back to Raye's settings, a copy kept first
 #   raye-hyprland-config --template   the empty file, with its notes
+#
+# Other people's Hyprland setups ("dots"), tried safely:
+#   raye-hyprland-config dots install <git-url>   save yours, fetch, show, ask, install
+#   raye-hyprland-config dots restore [archive]   put back exactly what you had
+#   raye-hyprland-config dots list|status|use|off
 set -eu
 
 user=${XDG_CONFIG_HOME:-$HOME/.config}/raye-hyprland/user.conf
@@ -47,7 +52,170 @@ make_file() {
     mv "$user.new" "$user"
 }
 
+# ---- dots: a community Hyprland setup, with a way back ---------------------
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+data=${XDG_DATA_HOME:-$HOME/.local/share}/raye-hyprland
+backups=$data/backups
+marker=$cfg/raye-hyprland/dots-active
+# what a setup like that usually writes to
+tracked="hypr raye-hyprland quickshell waybar wlogout rofi wofi fuzzel swaylock mako dunst swaync eww ags kitty foot caelestia matugen cava fastfetch"
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'raye-hyprland-config: %s\n' "$*" >&2; exit 1; }
+
+dots_backup() {
+    mkdir -p "$backups"
+    stamp=$(date +%Y%m%d-%H%M%S)
+    archive=$backups/dots-$stamp.tar.gz
+    stage=$(mktemp -d)
+    present=
+    for d in $tracked; do
+        [ -e "$cfg/$d" ] && present="$present $d"
+    done
+    printf '%s\n' $present > "$stage/.raye-present"
+    # shellcheck disable=SC2086
+    tar -czf "$archive" -C "$stage" .raye-present -C "$cfg" $present
+    rm -rf "$stage"
+    printf '%s\n' "$archive"
+}
+
+dots_restore() {
+    archive=${1:-}
+    if [ -z "$archive" ]; then
+        archive=$(ls -1t "$backups"/dots-*.tar.gz 2>/dev/null | head -n 1 || true)
+    fi
+    [ -n "$archive" ] && [ -f "$archive" ] || die "no saved setup to restore (see: raye-hyprland-config dots list)"
+    tar -tzf "$archive" >/dev/null 2>&1 || die "$archive is not a readable archive"
+    aside=$backups/replaced-$(date +%Y%m%d-%H%M%S)
+    mkdir -p "$aside"
+    # what is there now is kept aside, never deleted
+    for d in $tracked; do
+        [ -e "$cfg/$d" ] && mv "$cfg/$d" "$aside/$d"
+    done
+    tar -xzf "$archive" -C "$cfg" --exclude=.raye-present
+    rm -f "$marker"
+    rm -f "$data/dots.state"
+    reload
+    say "Your Hyprland and shell settings are back as they were in"
+    say "  $archive"
+    say "What was there before is kept in $aside"
+}
+
+dots_install() {
+    url=${1:-}
+    shift || true
+    yes=0
+    [ "${1:-}" = "--yes" ] && yes=1
+    case "$url" in
+    "") die "usage: raye-hyprland-config dots install <git-url> [--yes]" ;;
+    -*) die "that is not a repository address" ;;
+    https://*|ssh://*|git@*:*|file://*) ;;
+    *) [ -d "$url" ] || die "give the address of a git repository (https://...)" ;;
+    esac
+    command -v git >/dev/null 2>&1 || die "git is not installed (sudo apt install git)"
+    name=$(basename "$url" .git | tr -c 'A-Za-z0-9._\n-' '_')
+    [ -n "$name" ] || name=dots
+    dest=$data/dots/$name
+
+    say "Downloading $url ..."
+    rm -rf "$dest"
+    mkdir -p "$data/dots"
+    GIT_TERMINAL_PROMPT=0 git clone --quiet --depth 1 -- "$url" "$dest" || die "could not download $url"
+    commit=$(git -C "$dest" rev-parse --short HEAD 2>/dev/null || echo unknown)
+
+    installer=
+    for f in install.sh setup.sh install setup install.fish setup.fish; do
+        [ -f "$dest/$f" ] && { installer=$f; break; }
+    done
+    [ -n "$installer" ] || {
+        say "This repository has no install script (install.sh, setup.sh ...)."
+        say "Its files are in $dest: read its README to install it by hand."
+        say "Nothing on your PC was changed."
+        return 1
+    }
+
+    say ""
+    say "  Repository : $url"
+    say "  Version    : $commit"
+    say "  Will run   : $dest/$installer  ($(wc -l < "$dest/$installer") lines)"
+    say ""
+    say "WARNING: this is someone else's code. Running it can install programs,"
+    say "replace your settings and change your system. Read it first:"
+    say "  $dest/$installer"
+    risky=$(grep -nE 'sudo|pacman|yay|paru|apt(-get)? |dnf |curl .*\|.*sh|wget .*\|.*sh|rm -rf|chmod|systemctl' "$dest/$installer" 2>/dev/null | head -n 15 || true)
+    if [ -n "$risky" ]; then
+        say "Lines in it that touch the system:"
+        printf '%s\n' "$risky" | sed 's/^/    /'
+    fi
+    say ""
+    say "Your current Hyprland and shell settings are saved first; you can go back"
+    say "with: raye-hyprland-config dots restore"
+
+    if [ "$yes" != 1 ]; then
+        printf 'Type yes to save your settings and run it: '
+        answer=
+        read -r answer || true
+        [ "$answer" = yes ] || { say "Cancelled. Nothing was changed."; return 1; }
+    fi
+
+    archive=$(dots_backup)
+    say "Your settings are saved in $archive"
+    {
+        printf 'url=%s\ncommit=%s\nbackup=%s\ndate=%s\n' "$url" "$commit" "$archive" "$(date -Iseconds)"
+    } > "$data/dots.state"
+
+    rc=0
+    case "$installer" in
+    *.fish) (cd "$dest" && fish "./$installer") || rc=$? ;;
+    *) (cd "$dest" && sh "./$installer") || rc=$? ;;
+    esac
+    if [ "$rc" -ne 0 ]; then
+        say ""
+        say "The install script stopped with an error ($rc). Your own settings are saved:"
+        say "  raye-hyprland-config dots restore"
+        return "$rc"
+    fi
+    if [ -e "$cfg/hypr/hyprland.conf" ]; then
+        mkdir -p "$cfg/raye-hyprland"
+        : > "$marker"
+        say ""
+        say "Done. Sign out and back in to use it."
+        say "If it does not work: choose KDE Plasma on the sign-in screen, or from a text"
+        say "console (Ctrl+Alt+F3) run: raye-hyprland-config dots restore"
+    else
+        say "Done. It did not leave a Hyprland configuration in ~/.config/hypr,"
+        say "so your session still uses Raye's settings."
+    fi
+}
+
+dots_status() {
+    if [ -e "$marker" ]; then say "Dots in use (~/.config/hypr). Back to Raye: raye-hyprland-config dots off"
+    else say "Raye's own Hyprland settings are in use."; fi
+    [ -e "$data/dots.state" ] && cat "$data/dots.state"
+    return 0
+}
+
+dots() {
+    sub=${1:-status}
+    [ $# -gt 0 ] && shift
+    case "$sub" in
+    install) dots_install "$@" ;;
+    restore) dots_restore "${1:-}" ;;
+    backup) dots_backup ;;
+    list) ls -1t "$backups"/dots-*.tar.gz 2>/dev/null || say "No saved setups yet." ;;
+    status) dots_status ;;
+    use) [ -e "$cfg/hypr/hyprland.conf" ] || die "there is no ~/.config/hypr/hyprland.conf"
+         mkdir -p "$cfg/raye-hyprland"; : > "$marker"; say "The dots will be used from the next sign-in." ;;
+    off) rm -f "$marker"; say "Raye's settings will be used from the next sign-in." ;;
+    *) die "usage: raye-hyprland-config dots install|restore|backup|list|status|use|off" ;;
+    esac
+}
+
 case "${1:-open}" in
+dots)
+    shift
+    dots "$@"
+    ;;
 --template)
     template
     ;;
@@ -59,6 +227,7 @@ reload)
     reload
     ;;
 reset)
+    rm -f "$marker"
     if [ -e "$user" ]; then
         cp -p "$user" "$user.$(date +%Y%m%d-%H%M%S).bak"
         rm -f "$user"
@@ -67,7 +236,7 @@ reset)
     reload
     ;;
 *)
-    echo "usage: raye-hyprland-config [open|reload|reset]" >&2
+    echo "usage: raye-hyprland-config [open|reload|reset|dots]" >&2
     exit 2
     ;;
 esac

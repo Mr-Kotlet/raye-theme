@@ -120,8 +120,23 @@ blank_vt() {
 # screen black almost a second longer when switching to Plasma. Only the
 # soft limit: raye-hyprland-start gives the apps their crash reports back.
 ulimit -S -c 0
+# A setup installed with "raye-hyprland-config dots install" lives in
+# ~/.config/hypr and is used while dots-active exists. If it dies at once,
+# the next sign-in is Raye's own again: the session stays usable.
+config=$conf/hyprland.conf
+dots_cfg=${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprland.conf
+using_dots=
+if [ -e "$conf/dots-active" ] && [ -e "$dots_cfg" ]; then
+    config=$dots_cfg
+    using_dots=1
+fi
 rc=0
-start-hyprland -- --config "$conf/hyprland.conf" || rc=$?
+began=$(date +%s)
+start-hyprland -- --config "$config" || rc=$?
+if [ -n "$using_dots" ] && { [ "$rc" -ne 0 ] || [ $(( $(date +%s) - began )) -lt 5 ]; }; then
+    mv -f "$conf/dots-active" "$conf/dots-active.failed" 2>/dev/null || true
+    printf 'The Hyprland setup in ~/.config/hypr stopped at once, so Raye'"'"'s settings are back.\nPut yours back with: raye-hyprland-config dots restore\n' > "$conf/dots-failed.txt"
+fi
 blank_vt
 systemctl --user stop raye-hyprland-session.target 2>/dev/null || true
 # the account's service manager outlives the session: a Plasma started next

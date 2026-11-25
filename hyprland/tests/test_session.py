@@ -783,3 +783,123 @@ def test_hypridle_finds_raye_settings():
     assert "usr/share/raye/hyprland/hypridle.conf" in links
     i = links.index("usr/share/raye/hyprland/hypridle.conf")
     assert links[i + 1] == "etc/xdg/hypr/hypridle.conf"
+
+
+# --- dots: someone else's Hyprland setup, tried with a way back -------------
+
+def make_dots_repo(tmp_path, installer="install.sh", body=None):
+    repo = tmp_path / "fake-dots"
+    repo.mkdir()
+    if installer:
+        (repo / installer).write_text(body if body is not None else
+            '#!/bin/sh\nmkdir -p "$HOME/.config/hypr"\necho "# their config" > "$HOME/.config/hypr/hyprland.conf"\n'
+            'echo ran >> "$HOME/ran"\n')
+    (repo / "README.md").write_text("dots\n")
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
+               GIT_COMMITTER_EMAIL="t@t")
+    subprocess.run(["git", "init", "-q", str(repo)], check=True, env=env)
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True, env=env)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", "x"], check=True, env=env)
+    return repo
+
+
+def dots_tool(home, *args, stdin=""):
+    env = dict(os.environ, HOME=str(home), XDG_CONFIG_HOME=str(home / ".config"),
+               XDG_DATA_HOME=str(home / ".local" / "share"), PATH="/usr/bin:/bin")
+    env.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+    return subprocess.run(["sh", str(CONFIG_TOOL), "dots", *args], env=env, input=stdin,
+                          capture_output=True, text=True, timeout=60)
+
+
+def my_old_setup(home):
+    hypr = home / ".config" / "hypr"
+    hypr.mkdir(parents=True)
+    (hypr / "hyprland.conf").write_text("# my old setup\n")
+    (home / ".config" / "waybar").mkdir()
+    (home / ".config" / "waybar" / "style.css").write_text("old")
+
+
+def test_dots_install_saves_runs_and_restore_puts_everything_back(tmp_path):
+    my_old_setup(tmp_path)
+    repo = make_dots_repo(tmp_path)
+    run = dots_tool(tmp_path, "install", str(repo), "--yes")
+    assert run.returncode == 0, run.stderr + run.stdout
+    assert "someone else's code" in run.stdout
+    assert (tmp_path / "ran").exists()
+    assert (tmp_path / ".config/hypr/hyprland.conf").read_text() == "# their config\n"
+    assert (tmp_path / ".config/raye-hyprland/dots-active").exists()
+    archives = list((tmp_path / ".local/share/raye-hyprland/backups").glob("dots-*.tar.gz"))
+    assert len(archives) == 1
+    # their script also wrote into a dir you did not have; restore removes what was not there
+    (tmp_path / ".config/kitty").mkdir()
+    (tmp_path / ".config/kitty/kitty.conf").write_text("theirs")
+    back = dots_tool(tmp_path, "restore")
+    assert back.returncode == 0, back.stderr
+    assert (tmp_path / ".config/hypr/hyprland.conf").read_text() == "# my old setup\n"
+    assert (tmp_path / ".config/waybar/style.css").read_text() == "old"
+    assert not (tmp_path / ".config/kitty").exists()
+    assert not (tmp_path / ".config/raye-hyprland/dots-active").exists()
+
+
+def test_dots_install_asks_first_and_changes_nothing_on_no(tmp_path):
+    my_old_setup(tmp_path)
+    repo = make_dots_repo(tmp_path)
+    run = dots_tool(tmp_path, "install", str(repo), stdin="no\n")
+    assert run.returncode != 0
+    assert not (tmp_path / "ran").exists()
+    assert (tmp_path / ".config/hypr/hyprland.conf").read_text() == "# my old setup\n"
+    assert not list((tmp_path / ".local/share/raye-hyprland").glob("backups/*"))
+    # no answer at all (no terminal) is a no too
+    assert dots_tool(tmp_path, "install", str(repo)).returncode != 0
+    assert not (tmp_path / "ran").exists()
+
+
+def test_dots_install_shows_what_the_script_touches(tmp_path):
+    repo = make_dots_repo(tmp_path, body="#!/bin/sh\nsudo pacman -S foo\n")
+    run = dots_tool(tmp_path, "install", str(repo), stdin="no\n")
+    assert "sudo pacman -S foo" in run.stdout
+
+
+def test_dots_without_an_install_script_runs_nothing(tmp_path):
+    repo = make_dots_repo(tmp_path, installer=None)
+    run = dots_tool(tmp_path, "install", str(repo), "--yes")
+    assert run.returncode != 0 and "no install script" in run.stdout
+
+
+def test_dots_failed_install_points_to_restore(tmp_path):
+    my_old_setup(tmp_path)
+    repo = make_dots_repo(tmp_path, body="#!/bin/sh\nexit 4\n")
+    run = dots_tool(tmp_path, "install", str(repo), "--yes")
+    assert run.returncode == 4 and "dots restore" in run.stdout
+    assert not (tmp_path / ".config/raye-hyprland/dots-active").exists()
+
+
+def test_dots_refuse_an_option_as_address(tmp_path):
+    assert dots_tool(tmp_path, "install", "--upload-pack=x").returncode != 0
+
+
+def test_reset_also_leaves_the_dots(tmp_path):
+    marker = tmp_path / ".config/raye-hyprland/dots-active"
+    marker.parent.mkdir(parents=True)
+    marker.write_text("")
+    run, _ = config_tool(tmp_path, "reset")
+    assert run.returncode == 0 and not marker.exists()
+
+
+def test_session_uses_the_dots_and_falls_back_when_they_die_at_once(tmp_path):
+    env, log = fake_session_tools(tmp_path)
+    conf = tmp_path / ".config" / "raye-hyprland"
+    conf.mkdir(parents=True)
+    (conf / "dots-active").write_text("")
+    (tmp_path / ".config/hypr").mkdir()
+    (tmp_path / ".config/hypr/hyprland.conf").write_text("# theirs\n")
+    bad = tmp_path / "bin" / "start-hyprland"
+    bad.write_text('#!/bin/sh\necho "start-hyprland $*" >> %s\nexit 1\n' % log)
+    subprocess.run(["sh", str(SESSION)], env=env, timeout=30)
+    assert f"--config {tmp_path}/.config/hypr/hyprland.conf" in log.read_text()
+    assert not (conf / "dots-active").exists() and (conf / "dots-active.failed").exists()
+    assert "dots restore" in (conf / "dots-failed.txt").read_text()
+    # next sign-in: Raye's own file
+    subprocess.run(["sh", str(SESSION)], env=env, timeout=30)
+    starts = [l for l in log.read_text().splitlines() if l.startswith("start-hyprland ")]
+    assert f"--config {conf}/hyprland.conf" in starts[-1]
