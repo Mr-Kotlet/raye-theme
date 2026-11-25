@@ -115,6 +115,11 @@ blank_vt() {
 
 # not exec: once Hyprland ends, the session's apps started through
 # raye-hyprland-session.target (XDG autostart) end with it
+# Hyprland 0.53 crashes on its way out (its DRM backend logs from a
+# destructor after its logger is gone): a core dump at every exit kept the
+# screen black almost a second longer when switching to Plasma. Only the
+# soft limit: raye-hyprland-start gives the apps their crash reports back.
+ulimit -S -c 0
 rc=0
 start-hyprland -- --config "$conf/hyprland.conf" || rc=$?
 blank_vt

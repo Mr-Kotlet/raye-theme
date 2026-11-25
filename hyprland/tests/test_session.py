@@ -709,3 +709,65 @@ def test_layer_surfaces_follow_their_own_screen():
         assert "x: screen ? screen.virtualX : 0" in text, name
         assert "y: screen ? screen.virtualY : 0" in text, name
         assert "LayerShell.Window.screen:" not in text, name
+
+
+# --- the switch from Settings (V1, measured in VM 130 on 2026-11-25) -------
+# Hyprland 0.53 crashes on its way out (a static destructor of its DRM
+# backend logs through a logger already gone): every exit, so every switch
+# from Hyprland to Plasma, wrote a 6 MB core dump first, and the screen
+# stayed black that much longer (0.8 s of the 2.2 s between the switch
+# picture and Plasma). The session starts Hyprland without core dumps.
+
+def test_hyprland_leaves_without_writing_a_core_dump(tmp_path):
+    env, log = fake_session_tools(tmp_path)
+    (tmp_path / "bin" / "start-hyprland").write_text(
+        "#!/bin/sh\necho \"start-hyprland core=$(ulimit -c)\" >> %s\nexit 0\n" % log)
+    # a PC where core dumps are on
+    subprocess.run(["sh", "-c", 'ulimit -c unlimited && exec sh "$0"', str(SESSION)], env=env, timeout=30, check=True)
+    calls = log.read_text().splitlines()
+    assert "start-hyprland core=0" in calls, calls
+
+
+# hypridle's own user unit starts with every Wayland desktop and, with no
+# ~/.config/hypr/hypridle.conf, throws and is restarted: five crashes and
+# five core dumps at each sign-in, Plasma's too (VM 130: 47 dumps). Raye
+# starts hypridle itself, with its own settings, in the Hyprland session.
+HYPRIDLE_DROPIN = TOP / "session" / "hypridle.service.d" / "raye.conf"
+
+
+def test_hypridle_unit_waits_for_a_file_of_ones_own():
+    text = HYPRIDLE_DROPIN.read_text()
+    assert re.search(r"^\[Unit\]", text, re.M)
+    assert "ConditionPathExists=%h/.config/hypr/hypridle.conf" in text
+    cm = (TOP / "CMakeLists.txt").read_text()
+    assert "session/hypridle.service.d/raye.conf" in cm
+    assert "hypridle.service.d" in (DEBIAN / "raye-hyprland.install").read_text()
+
+
+def test_start_runs_hypridle_with_raye_settings_unless_the_account_has_its_own(tmp_path):
+    calls = run_start(tmp_path, {})
+    assert any(c.startswith("hypridle -c ") for c in calls), calls
+    own = tmp_path / ".config" / "hypr"
+    own.mkdir(parents=True)
+    (own / "hypridle.conf").write_text("general {}\n")
+    (tmp_path / "calls").unlink()
+    (tmp_path / "bin").rename(tmp_path / "bin.old")
+    calls = run_start(tmp_path, {})
+    assert not any(c.startswith("hypridle") for c in calls), calls
+
+
+def test_apps_get_their_crash_reports_back(tmp_path):
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "calls"
+    for name in ("systemctl", "hypridle"):
+        (bindir / name).write_text("#!/bin/sh\nexit 0\n")
+        (bindir / name).chmod(0o755)
+    (bindir / "raye-hypr-shell").write_text("#!/bin/sh\necho \"shell core=$(ulimit -c)\" >> %s\n" % log)
+    (bindir / "raye-hypr-shell").chmod(0o755)
+    env = dict(os.environ, HOME=str(tmp_path), PATH="%s:%s" % (bindir, os.environ["PATH"]))
+    env.pop("PAM_KWALLET5_LOGIN", None)
+    # what the session leaves: no soft limit, the hard one as the PC has it
+    subprocess.run(["sh", "-c", 'ulimit -H -c unlimited && ulimit -S -c 0 && exec sh "$0"', str(START)],
+                   env=env, timeout=30, check=True)
+    assert log.read_text().splitlines() == ["shell core=unlimited"]
