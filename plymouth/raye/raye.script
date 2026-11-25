@@ -14,8 +14,14 @@
 
 # ---- words ----
 T_PASSWORD = "Enter the password for this disk";
-T_HINT = "Forgot it? Type your 48-digit recovery key instead.";
+T_HINT = "Forgot it? Type your recovery key instead, dashes included.";
 T_WRONG = "That password didn't work. Try again.";
+T_WRONG_A = "That password didn't work (";
+T_WRONG_B = " tries). Try again.";
+T_COUNT_A = "Characters typed: ";
+T_COUNT_B = "";
+T_SHOW = "Press F2 to show the password";
+T_HIDE = "Press F2 to hide the password";
 T_CAPS = "Caps Lock is on";
 T_KEYBOARD = "";
 T_TPM = "This PC's security settings changed";
@@ -4488,6 +4494,12 @@ global.answered = 0;
 global.wrong = 0;
 global.shake_t = -100;
 global.home_at = 0;
+# wrong passwords since the screen first asked; the typed text, kept only
+# to show it on request (F2) and only while it matches what plymouth counts
+global.tries = 0;
+global.reveal = 0;
+global.buf = "";
+global.last_count = 0;
 
 fun text_sprite(name, str, font, kind, y) {
     global.ask[name] = NULL;
@@ -4538,17 +4550,37 @@ fun lay_field(title, top) {
     if (!global.question) {
         if (text_sprite("keyboard", T_KEYBOARD, FONT_BODY, "secondary", y)) y = y + 24;
         text_sprite("hint", T_HINT, FONT_BODY, "secondary", y);
+        y = y + 24;
+        global.reveal_y = y;
+        global.reveal_text = "";
+        update_reveal_line();
     }
     global.ask_bottom = global.ask_bottom - top;
 }
 
-# the line under the field: the error wins over Caps Lock
+# the line that says F2 shows the password, or hides it again
+fun update_reveal_line() {
+    str = T_SHOW;
+    if (global.reveal) str = T_HIDE;
+    if (str != global.reveal_text) {
+        global.reveal_text = str;
+        text_sprite("reveal", str, FONT_BODY, "secondary", global.reveal_y);
+    }
+}
+
+# the line under the field: the error wins over Caps Lock, which wins
+# over the count of what is typed (a 48-digit key is a long way to type)
 fun update_note() {
     str = "";
     kind = "error";
-    if (global.wrong) str = T_WRONG;
-    else if (Plymouth.GetCapslockState()) {
+    if (global.wrong) {
+        str = T_WRONG;
+        if (global.tries > 1) str = T_WRONG_A + global.tries + T_WRONG_B;
+    } else if (Plymouth.GetCapslockState()) {
         str = T_CAPS;
+        kind = "secondary";
+    } else if (global.last_count > 0 && !global.question) {
+        str = T_COUNT_A + global.last_count + T_COUNT_B;
         kind = "secondary";
     }
     if (str != global.note_text) {
@@ -4575,6 +4607,25 @@ fun draw_bullets(count, entry) {
                 global.field_y + 20 - global.ask.entry_image.GetHeight() / 2, 11);
         return;
     }
+    # F2: the text itself, grouped in sixes when it is all digits (the
+    # way the recovery key is written), the last characters if it is long
+    if (global.reveal && String(global.buf).Length() == global.last_count && global.last_count > 0) {
+        show_text = grouped(global.buf);
+        if (show_text != global.reveal_shown) {
+            global.reveal_shown = show_text;
+            global.ask.entry = NULL;
+            for (i = 0; i < MAX_BULLETS; i++) global.bullet[i] = NULL;
+            global.ask.entry_image = text(show_text, FONT_BODY, "text");
+            global.ask.entry = Sprite(global.ask.entry_image);
+        }
+        global.ask.entry.SetPosition(global.field_x + 12 + off,
+            global.field_y + 20 - global.ask.entry_image.GetHeight() / 2, 11);
+        return;
+    }
+    if (global.ask.entry) {
+        global.ask.entry = NULL;
+        global.reveal_shown = "";
+    }
     for (i = 0; i < MAX_BULLETS; i++) {
         if (i < shown) {
             if (!global.bullet[i]) global.bullet[i] = Sprite(BULLET);
@@ -4586,12 +4637,60 @@ fun draw_bullets(count, entry) {
     }
 }
 
+# the typed text as it shows: digits only get a dash after every 6,
+# and a long text keeps its last SHOW_MAX characters
+SHOW_MAX = 26;
+fun grouped(str) {
+    s = String(str);
+    digits = 1;
+    for (i = 0; i < s.Length(); i++) {
+        found = 0;
+        for (j = 0; j < 10; j++)
+            if (s.CharAt(i) == "0123456789".CharAt(j)) found = 1;
+        if (!found) digits = 0;
+    }
+    out = "";
+    run = 0;
+    for (i = 0; i < s.Length(); i++) {
+        if (digits && run == 6) {
+            out = out + "-";
+            run = 0;
+        }
+        out = out + s.CharAt(i);
+        run++;
+    }
+    n = String(out).Length();
+    if (n > SHOW_MAX) out = "..." + String(out).SubString(n - SHOW_MAX + 3, n);
+    return out;
+}
+
+# plymouth counts the keys, the script is only told the text. The count
+# tells what to believe: when it went up, the key that comes next is the
+# character; when it went down, the end of the text goes. Anything else
+# (arrows, F keys, a count that does not match) leaves the bullets.
+fun key_typed(key) {
+    k = String(key);
+    if (k.Length() == 4 && k.SubString(1, 3) == "[[" && k.SubString(3, 4) == "B") {
+        if (global.asking && !global.question) {
+            global.reveal = !global.reveal;
+            global.reveal_shown = "";
+            update_reveal_line();
+        }
+        return;
+    }
+    if (k.Length() == 1 && global.last_count > String(global.buf).Length())
+        global.buf = global.buf + k;
+}
+
 fun show_field(title, count, entry) {
     global.home_at = 0;
     if (!global.asking) build_field(title);
     # the first key after a wrong password clears the error
     if (count > 0 && global.wrong) global.wrong = 0;
     global.typed = count > 0 || entry != "";
+    global.last_count = count;
+    if (count < String(global.buf).Length()) global.buf = String(global.buf).SubString(0, count);
+    if (count == 0) global.buf = "";
     draw_bullets(count, entry);
     update_note();
 }
@@ -4603,6 +4702,9 @@ fun hide_field() {
     global.question = 0;
     global.note_text = "";
     global.entry_text = "";
+    global.reveal_shown = "";
+    global.buf = "";
+    global.last_count = 0;
     global.ring_on = RING_ON;
     draw_status();
 }
@@ -4614,11 +4716,18 @@ fun eye_home() {
 
 fun display_password(prompt, count) {
     global.question = 0;
-    # asked again soon after the user typed and pressed Enter: it was
-    # wrong. Later, it is the next disk asking.
-    if (global.answered && global.home_at && !global.asking && count == 0) {
+    global.last_prompt = prompt;
+    # asked again after the user typed and pressed Enter: it was wrong.
+    # The same question is a wrong password however long the disk took to
+    # say so (each key slot costs a second or more of key derivation, and
+    # a slow PC takes several); another question, a second disk, only
+    # counts as one when it comes soon after.
+    if (global.answered && !global.asking && count == 0
+        && (global.home_at || prompt == global.answered_prompt)) {
         global.answered = 0;
         global.wrong = 1;
+        global.tries++;
+        global.buf = "";
         global.shake_t = global.t;
         global.pending = 0;
         show_field(T_PASSWORD, 0, "");
@@ -4640,6 +4749,9 @@ fun forget_password() {
     global.pending = 0;
     global.answered = 0;
     global.wrong = 0;
+    global.tries = 0;
+    global.reveal = 0;
+    global.buf = "";
     if (!global.asking) return;
     hide_field();
     eye_home();
@@ -4653,8 +4765,10 @@ fun display_question(prompt, entry) {
 
 fun display_normal() {
     # Enter after typing: remember it, a second ask means a wrong password
-    if (global.asking && global.typed) global.answered = 1;
-    else global.answered = 0;
+    if (global.asking && global.typed) {
+        global.answered = 1;
+        global.answered_prompt = global.last_prompt;
+    } else global.answered = 0;
     global.pending = 0;
     global.wrong = 0;
     if (!global.asking) return;
@@ -4662,9 +4776,13 @@ fun display_normal() {
     # one does not make it bounce; it goes home after 4 s
     if (global.answered) global.home_at = global.t + 4 * FPS;
     hide_field();
-    if (!global.answered) eye_home();
+    if (!global.answered) {
+        global.tries = 0;
+        eye_home();
+    }
 }
 Plymouth.SetDisplayPasswordFunction(display_password);
+Plymouth.SetKeyboardInputFunction(key_typed);
 Plymouth.SetDisplayQuestionFunction(display_question);
 Plymouth.SetDisplayNormalFunction(display_normal);
 
@@ -4698,10 +4816,10 @@ fun refresh() {
     if (screen_key() != global.screen_key_now)
         relayout();
 
-    if (global.home_at && t >= global.home_at && !global.asking) {
-        global.answered = 0;
+    # the eye goes home 4 s after the answer; what was answered is
+    # kept, a late "again" is still a wrong password
+    if (global.home_at && t >= global.home_at && !global.asking)
         eye_home();
-    }
     if (global.pending && (global.tpm_failed || t - global.pending_since >= WAIT))
         show_field(T_PASSWORD, 0, "");
 

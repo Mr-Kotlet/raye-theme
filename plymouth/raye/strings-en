@@ -1,8 +1,12 @@
 # Words of the Raye boot screen, English.
 # key=text. A {name} part is filled in when the screen is drawn.
 password_title=Enter the password for this disk
-recovery_hint=Forgot it? Type your 48-digit recovery key instead.
+recovery_hint=Forgot it? Type your recovery key instead, dashes included.
 wrong_password=That password didn't work. Try again.
+wrong_tries=That password didn't work ({n} tries). Try again.
+typed_count=Characters typed: {n}
+show_password=Press F2 to show the password
+hide_password=Press F2 to hide the password
 caps_lock=Caps Lock is on
 keyboard=Keyboard: {layout}
 tpm_title=This PC's security settings changed
