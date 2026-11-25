@@ -23,6 +23,11 @@ Window {
     property bool pointerOn: false
     readonly property bool popupOpen: !!shell && (shell.startOpen || shell.quickOpen || shell.centreOpen)
     readonly property bool hidden: Logic.barHidden(ShellSettings.autoHide, pointerOn, popupOpen)
+    // read as panel.<name> by the bar's rows: they belong to the window, not
+    // to the inner bar item
+    readonly property int rightWidth: right.width + ShellTokens.edgeMargin
+    readonly property int groupWidth: (startRow.item ? startRow.item.width : 0) + (taskBar.item ? taskBar.item.rowWidth : 0)
+    readonly property bool centred: ShellSettings.alignment !== "left" && !ShellSettings.windows10
 
     width: screen ? screen.width : 1280
     height: Logic.surfaceHeight(ShellTokens.taskbarHeight, hidden)
@@ -79,9 +84,6 @@ Window {
             grouped: !(taskBar.item && taskBar.item.labels)
         }
 
-        readonly property int rightWidth: right.width + ShellTokens.edgeMargin
-        readonly property int groupWidth: (startRow.item ? startRow.item.width : 0) + (taskBar.item ? taskBar.item.rowWidth : 0)
-        readonly property bool centred: ShellSettings.alignment !== "left" && !ShellSettings.windows10
 
         Row {
             id: group

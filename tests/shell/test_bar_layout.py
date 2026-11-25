@@ -43,3 +43,20 @@ def test_hyprland_panel_uses_the_keys():
     assert "Logic.exclusiveZone" in panel
     # the old fixed reservation is gone
     assert not re.search(r"exclusionZone:\s*height\b", panel)
+
+
+# Every `panel.<name>` the panel reads must be a property of the panel window
+# itself. The hide-on-its-own change moved rightWidth, groupWidth and centred
+# into the inner `bar` item: `panel.rightWidth` became undefined, the task row
+# got no width and the Hyprland taskbar lost every app button, and the group
+# was never centred (VM 130, 2026-11-25).
+WINDOW_PROPERTIES = {"width", "height", "screen", "visible", "color", "flags", "x", "y"}
+
+
+def test_hyprland_panel_reads_only_its_own_properties():
+    panel = read("hyprland", "shell", "qml", "Panel.qml")
+    code = "\n".join(line.split("//", 1)[0] for line in panel.splitlines())
+    used = set(re.findall(r"\bpanel\.([A-Za-z_]\w*)", code))
+    declared = set(re.findall(r"^    (?:readonly |required )*property \S+ (\w+)", code, re.M))
+    missing = sorted(used - declared - WINDOW_PROPERTIES)
+    assert not missing, "Panel.qml reads panel.%s, which the panel window does not declare" % ", panel.".join(missing)
