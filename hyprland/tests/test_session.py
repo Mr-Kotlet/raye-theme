@@ -771,3 +771,15 @@ def test_apps_get_their_crash_reports_back(tmp_path):
     subprocess.run(["sh", "-c", 'ulimit -H -c unlimited && ulimit -S -c 0 && exec sh "$0"', str(START)],
                    env=env, timeout=30, check=True)
     assert log.read_text().splitlines() == ["shell core=unlimited"]
+
+
+# hypridle 0.1.7 looks for its file in HOME, XDG_CONFIG_HOME,
+# XDG_CONFIG_DIRS and /etc/hypr before it reads -c, and gives up ("Could
+# not find config") when none is there: Raye's hypridle never ran, so
+# Hyprland never turned the screen off nor locked it when left alone
+# (VM 130, 2026-11-25). Raye's file is linked where it looks.
+def test_hypridle_finds_raye_settings():
+    links = (DEBIAN / "raye-hyprland.links").read_text().split()
+    assert "usr/share/raye/hyprland/hypridle.conf" in links
+    i = links.index("usr/share/raye/hyprland/hypridle.conf")
+    assert links[i + 1] == "etc/xdg/hypr/hypridle.conf"
