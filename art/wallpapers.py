@@ -228,44 +228,51 @@ def lumen(w, h, grain=1.4):
     return finish(img, grain, seed=51)
 
 
-def lid(d, cx, cy, a, b, upper, colour, width, part=(0.0, 1.0)):
-    """One lid of an almond eye: the arc of the circle through both
-    corners (cx +- a, cy) that rises b above (or falls b below) them.
-    part trims it, 0 = left corner, 1 = right corner."""
-    R = (a * a + b * b) / (2 * b)
-    oy = cy + (R - b) if upper else cy - (R - b)
-    half = math.degrees(math.asin(a / R))
-    mid = 270 if upper else 90
-    s, e = mid - half, mid + half
-    if not upper:
-        s, e = e, s
-        s, e = s - (s - e) * part[0], s - (s - e) * part[1]
-        s, e = e, s
-    else:
-        s, e = s + (e - s) * part[0], s + (e - s) * part[1]
-    d.arc((cx - R, oy - R, cx + R, oy + R), start=s, end=e, fill=colour, width=width)
+def logo_outline(height, line, base_colour, colour):
+    """The cut-triangle logo drawn as a thin line, height px tall: the edge
+    of each of its four pieces, the base piece in base_colour. Returns an
+    RGBA picture the size of the logo and its line."""
+    src = Image.open(os.path.join(ROOT, "art", "logo", "raye-logo-source.png")).convert("RGBA")
+    alpha = src.getchannel("A")
+    src = src.crop(alpha.point(lambda a: 255 if a > 8 else 0).getbbox())
+    k = height / src.height
+    size = (max(1, round(src.width * k)), max(1, round(height)))
+    mask = src.getchannel("A").resize(size, Image.LANCZOS).point(lambda a: 255 if a > 127 else 0)
+    # room around it for the line outside the outer edges
+    pad = max(1, line) + 2
+    framed = Image.new("L", (size[0] + 2 * pad, size[1] + 2 * pad), 0)
+    framed.paste(mask, (pad, pad))
+    mask = framed
+    # the line sits just outside each piece: the mask grown by `line`, less the mask
+    grown = mask
+    for _ in range(max(1, line)):
+        grown = grown.filter(ImageFilter.MaxFilter(3))
+    edge = np.asarray(grown, np.int16) - np.asarray(mask, np.int16) > 0
+    # the base piece: the one under the middle of the bottom edge
+    base = mask.copy()
+    ImageDraw.floodfill(base, (pad + size[0] // 2, pad + int(size[1] * 0.93)), 128)
+    base = np.asarray(base.filter(ImageFilter.MaxFilter(3)), np.uint8)
+    for _ in range(line):
+        base = np.asarray(Image.fromarray(base).filter(ImageFilter.MaxFilter(3)), np.uint8)
+    on_base = (base == 128) & edge
+    out = np.zeros((mask.height, mask.width, 4), np.uint8)
+    out[edge] = colour + (255,)
+    out[on_base] = base_colour + (255,)
+    return Image.fromarray(out, "RGBA")
 
 
 def night(w, h, grain=1.8):
-    """The default: graphite, the Raye eye drawn large and thin on the
-    right, most of its lower lid in violet."""
+    """The default: graphite, the Raye logo (the cut triangle) drawn large
+    and thin on the right, the edge of its base piece in violet."""
     img = vertical(w, h, [(0, rgb("#17161C")), (1, rgb("#0F0E12"))])
     ss = 2
-    big = img.resize((w * ss, h * ss), Image.BICUBIC)
-    d = ImageDraw.Draw(big)
+    big = img.resize((w * ss, h * ss), Image.BICUBIC).convert("RGBA")
     W, H = w * ss, h * ss
     lw = max(2, round(0.0026 * H))
-    cx, cy, a, b = 0.64 * W, 0.50 * H, 0.27 * W, 0.20 * H
-    grey, dim = rgb("#3A3941"), rgb("#26252C")
-    lid(d, cx, cy, a, b, True, grey, lw)
-    lid(d, cx, cy, a, b, False, grey, lw)
-    lid(d, cx, cy, a, b, False, rgb(VIOLET), lw, (0.12, 0.70))
-    lid(d, cx, cy, a * 1.18, b * 1.35, True, dim, max(1, lw // 2))
-    r = 0.12 * H
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=grey, width=lw)
-    r2 = 0.035 * H
-    d.ellipse((cx - r2, cy - r2, cx + r2, cy + r2), fill=rgb("#2A2930"))
-    img = big.resize((w, h), Image.LANCZOS)
+    cx, cy = 0.64 * W, 0.50 * H
+    mark = logo_outline(0.58 * H, lw, rgb(VIOLET), rgb("#3A3941"))
+    big.alpha_composite(mark, (round(cx - mark.width / 2), round(cy - mark.height / 2)))
+    img = big.convert("RGB").resize((w, h), Image.LANCZOS)
     return finish(vignette(img, 0.30), grain, seed=61)
 
 
