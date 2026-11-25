@@ -1,9 +1,9 @@
-// fastfetch, the Raye way: the eye in violet next to the usual details.
-// The colours are the terminal's own palette, not fixed values: magenta
-// (35) for the lids and the labels, bright magenta (95) for the iris and
-// the title, yellow (33) for the ring round the pupil, black (30) for
-// the pupil. Raye Night draws them light and Raye Day dark (black stays
-// dark in both), so the eye and the labels read well on both.
+// fastfetch, the Raye way: the Raye logo next to the usual details.
+// The colours are the terminal's own palette, not fixed values: the logo
+// goes from blue (34) through bright blue (94) and bright magenta (95) to
+// magenta (35), like its blue-to-violet gradient; magenta for the labels
+// and bright magenta for the title. Raye Night draws them light and Raye
+// Day dark, so the logo and the labels read well on both.
 // brightColor off: fastfetch would make every key bold and bright.
 //
 // The logo is a text file: "file" says so, so fastfetch never tries it as
@@ -19,7 +19,7 @@
     "logo": {
         "type": "file",
         "source": "/usr/share/raye/fetch/raye.txt",
-        "color": { "1": "35", "2": "95", "3": "33", "4": "30" },
+        "color": { "1": "34", "2": "94", "3": "95", "4": "35" },
         "padding": { "top": 1, "right": 3 }
     },
     "display": {

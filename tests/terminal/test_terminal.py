@@ -12,6 +12,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -338,11 +339,7 @@ def test_fetch_colours_follow_the_terminal_and_read_well(mode):
     _, logo, disp = fetch_colours()
     for key, code in logo.items():
         fg, bg = resolve(code, mode)
-        if key == "4":
-            # the pupil: dark in both modes, a hole at night, ink by day
-            assert luminance(fg) < 0.05, (mode, "pupil", code)
-            continue
-        # the eye is a picture: 3:1 like any graphic
+        # the logo is a picture: 3:1 like any graphic
         assert contrast(fg, bg) >= 3.0, (mode, "logo", key, code)
     for key in ("keys", "title"):
         fg, bg = resolve(disp[key], mode)
@@ -360,6 +357,18 @@ def test_fetch_logo_uses_only_its_four_colours():
     assert 5 <= len(lines) <= 20
     widths = [len(re.sub(r"\$[0-9]", "", l)) for l in lines]
     assert max(widths) <= 48   # leaves room for the details in 120 columns
+
+
+def test_fetch_logo_is_the_raye_logo():
+    # fetch/raye.txt is written by art/ascii.py from the logo's source
+    # picture: the old eye left there would not match
+    sys.path.insert(0, os.path.join(ROOT, "art"))
+    try:
+        import ascii as art
+    finally:
+        sys.path.pop(0)
+    with open(FETCH_LOGO, encoding="utf-8") as f:
+        assert f.read() == art.text()
 
 
 def _desktop_line(session):

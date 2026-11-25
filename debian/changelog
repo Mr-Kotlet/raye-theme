@@ -4,6 +4,7 @@ raye-theme (1.0~rc2) resolute; urgency=medium
     above its button.
   * The default wallpaper, the sign-in screen and the lock screen show the
     new Raye logo instead of the eye.
+  * fastfetch shows the new Raye logo instead of the eye.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 25 Nov 2026 19:30:00 +0000
 

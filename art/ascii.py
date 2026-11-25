@@ -1,62 +1,66 @@
 #!/usr/bin/env python3
 #
-# The eye as half-block text, for fastfetch and anything else that runs
-# in a terminal. Uses the same shapes as eye.py, sampled down to one
-# character per 1x2 pixels. $1 is the lid, $2 the iris (fastfetch fills
-# in the colours).
+# The Raye logo as half-block text, for fastfetch and anything else that
+# runs in a terminal. Drawn from art/logo/raye-logo-source.png, one
+# character per 1x2 pixels. $1 to $4 follow the logo's gradient, blue to
+# violet (fastfetch fills in the colours).
 #
 #   python3 art/ascii.py > fetch/raye.txt
 
 import os
 import sys
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import eye as logo  # noqa: E402
+import logo  # noqa: E402
 
-COLS, ROWS = 38, 9
-S = logo.S
-
-lid = ImageChops.subtract(logo.almond(), logo.almond(logo.STROKE + 2))
-iris = Image.new("L", lid.size, 0)
-d = ImageDraw.Draw(iris)
-d.ellipse(logo.box(logo.CX, logo.CY, logo.IRIS), fill=255)
-d.ellipse(logo.box(logo.CX, logo.CY, logo.PUPIL + 1), fill=0)
-
-# just the eye, with a bit of air around it
-x0, x1 = logo.CX - logo.A - 2, logo.CX + logo.A + 2
-h = (x1 - x0) * ROWS * 2 / COLS / 2
-y0, y1 = logo.CY - h, logo.CY + h
-box = tuple(int(v * S) for v in (x0, y0, x1, y1))
-size = (COLS, ROWS * 2)
-lid = lid.crop(box).resize(size, Image.BOX).load()
-iris = iris.crop(box).resize(size, Image.BOX).load()
+COLS = 36
+INK = 110            # alpha over which a pixel is part of the logo
 
 
-def cls(x, y):
-    if iris[x, y] > 110:
-        return 2
-    if lid[x, y] > 70:
-        return 1
-    return 0
+def picture(cols=COLS):
+    im = logo.ink()
+    rows2 = round(cols * im.height / im.width / 2) * 2
+    return im.resize((cols, rows2), Image.BOX)
 
 
-for row in range(ROWS):
-    line, colour = "", 0
-    for x in range(COLS):
-        top, bot = cls(x, row * 2), cls(x, row * 2 + 1)
-        c = max(top, bot)
-        if c == 0:
-            line += " "
-            continue
-        if c != colour:
-            line += f"${c}"
-            colour = c
-        if top and bot:
-            line += "█"
-        elif top:
-            line += "▀"
-        else:
-            line += "▄"
-    print(line.rstrip())
+def bands(im):
+    """Each inked pixel's place on the blue-to-violet gradient, 1 to 4:
+    the red channel is what grows from the logo's blue to its violet."""
+    px = im.load()
+    reds = [px[x, y][0] for x in range(im.width) for y in range(im.height) if px[x, y][3] > INK]
+    lo, hi = min(reds), max(reds)
+    out = {}
+    for x in range(im.width):
+        for y in range(im.height):
+            r, g, b, a = px[x, y]
+            if a > INK:
+                out[x, y] = 1 + min(3, int(4 * (r - lo) / max(1, hi - lo + 1)))
+    return out
+
+
+def text(cols=COLS):
+    im = picture(cols)
+    cls = bands(im)
+    lines = []
+    for row in range(im.height // 2):
+        line, colour = "", 0
+        for x in range(im.width):
+            top, bot = cls.get((x, row * 2), 0), cls.get((x, row * 2 + 1), 0)
+            c = top or bot
+            if c == 0:
+                line += " "
+                continue
+            if c != colour:
+                line += f"${c}"
+                colour = c
+            line += "█" if top and bot else ("▀" if top else "▄")
+        lines.append(line.rstrip())
+    while lines and not lines[-1]:
+        lines.pop()
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__":
+    sys.stdout.write(text())
