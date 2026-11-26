@@ -1,8 +1,12 @@
 # Words of the Raye boot screen, French.
 # key=text. A {name} part is filled in when the screen is drawn.
 password_title=Entrez le mot de passe de ce disque
-recovery_hint=Vous l'avez oublié ? Tapez plutôt votre clé de récupération à 48 chiffres.
+recovery_hint=Vous l'avez oublié ? Tapez plutôt votre clé de récupération, tirets compris.
 wrong_password=Ce mot de passe n'a pas fonctionné. Réessayez.
+wrong_tries=Ce mot de passe n'a pas fonctionné ({n} essais). Réessayez.
+typed_count=Caractères tapés : {n}
+show_password=Appuyez sur F2 pour afficher le mot de passe
+hide_password=Appuyez sur F2 pour masquer le mot de passe
 caps_lock=Verr. Maj. activé
 keyboard=Clavier : {layout}
 tpm_title=Les paramètres de sécurité de ce PC ont changé
