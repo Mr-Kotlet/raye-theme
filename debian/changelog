@@ -1,3 +1,22 @@
+raye-theme (1.0~rc3) resolute; urgency=medium
+
+  * The taskbar can sit at the bottom, top, left or right of the screen, on
+    Plasma and on Hyprland.
+  * Start, Quick settings, the notification centre, thumbnails, the overflow
+    menu, notifications, volume and brightness displays and the emoji panel
+    now open against whichever edge the taskbar is on.
+  * On a side, the taskbar stacks its buttons, shows the time on two lines
+    and the date without the year, so nothing is cut.
+  * The disk unlock screen counts your tries ("That password didn't work (2
+    tries)") and the characters you typed, so a 48-digit recovery key is
+    easy to follow.
+  * Press F2 on the disk unlock screen to show or hide what you typed; a
+    recovery key shows in groups of six.
+  * A second wrong password is now always reported as wrong, even when the
+    disk takes a few seconds to check it.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 03:00:00 +0000
+
 raye-theme (1.0~rc2) resolute; urgency=medium
 
   * The taskbar can now be centered in the Windows 10 style too; Start opens
