@@ -21,9 +21,41 @@ TestCase {
         }
     }
 
+    // Spanish, German, Brazilian Portuguese and Italian: every word, the
+    // same %1, and a sentence never left in English
+    function test_more_languages() {
+        var en = Object.keys(Strings.en).sort()
+        var langs = ["es", "de", "pt_BR", "it"]
+        for (var l = 0; l < langs.length; ++l) {
+            var table = Strings[langs[l]]
+            verify(table !== undefined, langs[l] + " exists")
+            compare(Object.keys(table).sort(), en, "the same words in " + langs[l])
+            for (var i = 0; i < en.length; ++i) {
+                var k = en[i]
+                verify(typeof table[k] === "string" && table[k].length > 0, langs[l] + "." + k)
+                compare(table[k].indexOf("%1") >= 0, Strings.en[k].indexOf("%1") >= 0, "%1 in " + langs[l] + "." + k)
+                if (Strings.en[k].split(" ").length >= 3)
+                    verify(table[k] !== Strings.en[k], langs[l] + "." + k + " left in English")
+            }
+        }
+    }
+
+    function test_language_of_locale() {
+        compare(Strings.languageOf("es_MX"), "es")
+        compare(Strings.languageOf("de_AT"), "de")
+        compare(Strings.languageOf("pt_PT"), "pt_BR")
+        compare(Strings.languageOf("it_IT"), "it")
+        compare(Strings.languageOf("fr_CA"), "fr")
+        compare(Strings.languageOf("ja_JP"), "en")
+        Strings.lang = "de"
+        compare(Strings.tr.password, "Kennwort")
+        Strings.lang = "it"
+        compare(Strings.tr.signIn, "Accedi")
+    }
+
     function test_no_foreign_names() {
         var bad = /\b(KDE|Plasma|Wine|Breeze|Kirigami|SDDM|PAM|polkit|Windows)\b/
-        var tables = [Strings.en, Strings.fr]
+        var tables = [Strings.en, Strings.fr, Strings.es, Strings.de, Strings.pt_BR, Strings.it]
         for (var t = 0; t < tables.length; ++t)
             for (var k in tables[t])
                 verify(!bad.test(tables[t][k]), k + ": " + tables[t][k])

@@ -103,8 +103,35 @@ def initramfs(tmp_path: Path, theme: bool = True) -> Path:
 
 # ---- words ----
 
+LANGS = ["en", "fr", "es", "de", "pt", "it"]
+
+
 def test_both_languages_have_the_same_keys():
     assert strings("en").keys() == strings("fr").keys()
+
+
+@pytest.mark.parametrize("lang", ["es", "de", "pt", "it"])
+def test_more_languages_have_every_key_and_placeholder(lang):
+    en, t = strings("en"), strings(lang)
+    assert t.keys() == en.keys()
+    for key, value in en.items():
+        assert t[key], key
+        assert sorted(re.findall(r"\{[a-z]+\}", t[key])) == sorted(re.findall(r"\{[a-z]+\}", value)), key
+        if len(value.split()) >= 3:
+            assert t[key] != value, f"{key} left in English"
+
+
+@pytest.mark.parametrize("locale,word", [("es_ES.UTF-8", "Escribe la contraseña de este disco"),
+                                         ("de_DE.UTF-8", "Geben Sie das Kennwort für diesen Datenträger ein"),
+                                         ("pt_BR.UTF-8", "Insira a senha deste disco"),
+                                         ("it_IT.UTF-8", "Immetti la password di questo disco")])
+def test_system_language_picks_its_words(system, fakebin, tmp_path, locale, word):
+    configure(system, locale)
+    dest = initramfs(tmp_path)
+    r = run_hook(system, dest, fakebin)
+    assert r.returncode == 0, r.stderr
+    script = (dest / THEME_PATH / "raye.script").read_text(encoding="utf-8")
+    assert f'"{word}"' in script
 
 
 def test_every_template_key_has_words():
@@ -127,7 +154,7 @@ def test_french_spacing_uses_no_break_spaces():
     assert " %" in fr["updates"]
 
 
-@pytest.mark.parametrize("lang", ["en", "fr"])
+@pytest.mark.parametrize("lang", LANGS)
 def test_words_name_no_other_system(lang):
     words = " ".join(strings(lang).values()).lower()
     for word in ("ubuntu", "debian", "linux", "windows", "luks", "cryptsetup",
@@ -143,7 +170,7 @@ def test_template_names_no_other_system():
 
 # ---- render ----
 
-@pytest.mark.parametrize("lang", ["en", "fr"])
+@pytest.mark.parametrize("lang", LANGS)
 def test_render_fills_every_key(system, fakebin, tmp_path, lang):
     r = run_hook(system, tmp_path, fakebin, "render", lang, "French (Canada)")
     assert r.returncode == 0, r.stderr
@@ -451,7 +478,7 @@ def test_firmware_screen_shows_no_frozen_number():
     """fwupd gives no progress while it writes, often for a minute: a
     number there sat at 90 % the whole time. The words and the ring say
     it is working."""
-    for lang in ("en", "fr"):
+    for lang in LANGS:
         t = strings(lang)
         assert "{" not in t["firmware"], lang
         assert t["firmware_note"] and t["firmware_note"] != t["updates_note"], lang

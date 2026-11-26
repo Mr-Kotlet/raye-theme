@@ -105,7 +105,16 @@ TestCase {
             verify(fr[ek[i]].length > 0, ek[i])
         }
         compare(Hints.text("play", "fr"), fr.play)
-        compare(Hints.text("play", "de"), en.play)
+        compare(Hints.text("play", "ja"), en.play)
+        var langs = ["es", "de", "pt_BR", "it"]
+        for (var l = 0; l < langs.length; ++l) {
+            var t = Hints.WORDS[langs[l]]
+            verify(t !== undefined, langs[l])
+            compare(Object.keys(t).sort(), ek, langs[l])
+            for (var j = 0; j < ek.length; ++j)
+                verify(t[ek[j]].length > 0 && (en[ek[j]].split(" ").length < 3 || t[ek[j]] !== en[ek[j]]), langs[l] + "." + ek[j])
+        }
+        compare(Hints.text("play", "de"), "Wiedergeben")
     }
 
     function test_noForbiddenWords() {
