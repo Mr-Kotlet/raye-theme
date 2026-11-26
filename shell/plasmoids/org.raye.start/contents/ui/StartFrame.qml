@@ -23,6 +23,9 @@ FocusScope {
     property int screenWidth: 1280
     property int screenHeight: 800
     property int panelHeight: ShellTokens.taskbarHeight
+    // the edge of the taskbar it opens from: the panel slides out of it
+    property string edge: ShellTokens.barEdge
+    readonly property var slideFrom: BarEdge.slide(edge, ShellTokens.startSlide)
     // "start" or "search"
     property string mode: "start"
     // the popup is showing: the content slides in, or away
@@ -178,7 +181,7 @@ FocusScope {
         State {
             name: "shown"
             when: frame.shown
-            PropertyChanges { content.y: 0; content.opacity: 1 }
+            PropertyChanges { content.x: 0; content.y: 0; content.opacity: 1 }
         },
         State {
             name: "presenting"
@@ -192,7 +195,7 @@ FocusScope {
         Transition {
             to: "shown"
             ParallelAnimation {
-                NumberAnimation { target: content; property: "y"; duration: ShellTokens.durationNormal; easing: Motion.entrance }
+                NumberAnimation { target: content; properties: "x,y"; duration: ShellTokens.durationNormal; easing: Motion.entrance }
                 NumberAnimation { target: content; property: "opacity"; duration: ShellTokens.durationFast }
             }
         },
@@ -201,7 +204,7 @@ FocusScope {
             to: ""
             SequentialAnimation {
                 ParallelAnimation {
-                    NumberAnimation { target: content; property: "y"; duration: ShellTokens.durationFast; easing: Motion.exit }
+                    NumberAnimation { target: content; properties: "x,y"; duration: ShellTokens.durationFast; easing: Motion.exit }
                     NumberAnimation { target: content; property: "opacity"; duration: ShellTokens.durationFast }
                 }
                 ScriptAction { script: frame.closed() }
@@ -214,7 +217,8 @@ FocusScope {
         objectName: "startContent"
         width: frame.width
         height: frame.height
-        y: ShellTokens.startSlide
+        x: frame.slideFrom.x
+        y: frame.slideFrom.y
         opacity: 0
 
         // the panel itself: its shadow and acrylic go with what is on them

@@ -43,7 +43,8 @@ set(_raye_shell_lib_qml
     RayeToggleTile.qml
     RayeTooltip.qml
     TooltipWarmth.qml
-    PanelMenu.qml)
+    PanelMenu.qml
+    BarEdge.js)
 set(_raye_shell_lib_qml_files "")
 foreach(_file IN LISTS _raye_shell_lib_qml)
     set_source_files_properties(qml/${_file} PROPERTIES QT_RESOURCE_ALIAS ${_file})

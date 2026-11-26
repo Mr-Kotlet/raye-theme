@@ -38,11 +38,17 @@ Item {
     // screen's edge and half way to the next button
     property real reachX: 0
     property real reachY: 0
+    // the screen edge the taskbar is on: the pill sits on that side of the
+    // button, and a drag moves the button along the bar (down a side)
+    property string edge: "bottom"
+    readonly property bool vertical: edge === "left" || edge === "right"
 
     readonly property string indicator: Logic.indicator({ isLauncher: isLauncher, isStartup: isStartup,
                                                           isActive: isActive, isMinimized: isMinimized })
     readonly property string badge: Logic.badgeText(count)
     readonly property bool attention: demandsAttention && flashing && !isActive
+    // the button's size along the bar
+    readonly property real alongSize: vertical ? height : width
     readonly property int iconSize: small ? ShellTokens.iconSmallSize : ShellTokens.iconSize
     readonly property bool hovered: mouse.containsMouse
     readonly property bool pressed: mouse.pressed && !dragging
@@ -177,9 +183,11 @@ Item {
     // --- the pill under the icon -------------------------------------------
     Item {
         id: pillHolder
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: button.windows10 ? 0 : button.small ? 1 : 2
+        readonly property int margin: button.windows10 ? 0 : button.small ? 1 : 2
+        x: button.edge === "left" ? margin : button.edge === "right" ? parent.width - width - margin
+                                                                    : Math.round((parent.width - width) / 2)
+        y: button.edge === "top" ? margin : button.edge === "bottom" ? parent.height - height - margin
+                                                                    : Math.round((parent.height - height) / 2)
         width: pill.width
         height: pill.height
 
@@ -187,23 +195,26 @@ Item {
             id: pill
             objectName: "pill"
             anchors.centerIn: parent
-            height: button.windows10 ? 2 : ShellTokens.pillHeight
-            radius: button.windows10 ? 0 : height / 2
-            width: button.windows10 ? (button.indicator === "focused" ? button.width : button.width - 12)
-                 : button.indicator === "focused" ? ShellTokens.pillLong : ShellTokens.pillShort
+            // along the button's edge, and across it
+            property real pillLength: button.windows10 ? (button.indicator === "focused" ? button.alongSize : button.alongSize - 12)
+                                    : button.indicator === "focused" ? ShellTokens.pillLong : ShellTokens.pillShort
+            readonly property real pillThickness: button.windows10 ? 2 : ShellTokens.pillHeight
+            width: button.vertical ? pillThickness : pillLength
+            height: button.vertical ? pillLength : pillThickness
+            radius: button.windows10 ? 0 : pillThickness / 2
             color: button.indicator === "focused" || button.windows10 ? ShellTokens.accent : ShellTokens.pillRunningOnTaskbar
             opacity: button.indicator === "none" ? 0 : 1
 
             // loading: the short pill breathes until the window shows (runs
             // only while the app starts)
-            SequentialAnimation on width {
+            SequentialAnimation on pillLength {
                 running: button.indicator === "starting" && !button.windows10 && ShellTokens.durationSlow > 0
                 loops: Animation.Infinite
                 alwaysRunToEnd: true
                 NumberAnimation { to: ShellTokens.pillShort + 6; duration: ShellTokens.durationSlow; easing.type: Easing.InOutQuad }
                 NumberAnimation { to: ShellTokens.pillShort; duration: ShellTokens.durationSlow; easing.type: Easing.InOutQuad }
             }
-            Behavior on width { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
+            Behavior on pillLength { NumberAnimation { duration: ShellTokens.durationFast; easing: Motion.pointToPoint } }
             Behavior on color { ColorAnimation { duration: ShellTokens.durationFast } }
             Behavior on opacity { NumberAnimation { duration: ShellTokens.durationFast } }
         }
@@ -226,6 +237,8 @@ Item {
         // button would take its own move away from the next one
         property real pressX: 0
         function rowX(event) {
+            if (button.vertical)
+                return button.parent ? mapToItem(button.parent, 0, event.y).y : event.y
             return button.parent ? mapToItem(button.parent, event.x, 0).x : event.x
         }
 

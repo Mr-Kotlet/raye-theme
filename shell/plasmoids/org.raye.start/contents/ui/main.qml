@@ -29,6 +29,9 @@ PlasmoidItem {
     toolTipSubText: ""
 
     readonly property var screenRect: Plasmoid.containment ? Plasmoid.containment.screenGeometry : Qt.rect(0, 0, 1280, 800)
+    // the screen edge the panel is on
+    readonly property string edge: BarEdge.of(Plasmoid.location, ShellSettings.position)
+    readonly property bool vertical: BarEdge.vertical(edge)
 
     readonly property var taskbarApplet: {
         const applets = Plasmoid.containment ? Plasmoid.containment.applets : []
@@ -100,10 +103,25 @@ PlasmoidItem {
         const row = root.compactRepresentationItem
         const panelTop = row ? row.mapToGlobal(0, 0).y : screenRect.y + screenRect.height - ShellTokens.taskbarHeight
         const panelHeight = row ? row.height : ShellTokens.taskbarHeight
+        frame.edge = root.edge
         frame.screenWidth = screenRect.width
         frame.screenHeight = screenRect.height
         frame.panelHeight = panelHeight
-        if (ShellSettings.windows10) {
+        if (root.edge !== "bottom") {
+            // on the top or a side: next to the Start button, off the bar
+            const thickness = row ? (root.vertical ? row.width : row.height) : ShellTokens.taskbarHeight
+            frame.screenWidth = screenRect.width - (root.vertical ? thickness : 0)
+            frame.panelHeight = root.vertical ? 0 : thickness
+            const b = row && row.startButton ? row.startButton : row
+            const g = b ? b.mapToGlobal(0, 0) : Qt.point(screenRect.x, screenRect.y)
+            const button = { x: g.x, y: g.y, width: b ? b.width : 0, height: b ? b.height : 0 }
+            const centred = !root.vertical && !ShellSettings.windows10 && ShellSettings.alignment !== "left"
+            const p = BarEdge.place(root.edge, screenRect, thickness, ShellSettings.windows10 ? 0 : popupMargin,
+                                    frame.width, frame.height, centred ? "centre" : "anchorStart", button,
+                                    ShellSettings.windows10 ? 0 : popupMargin)
+            popup.x = p.x - root.marginLeft
+            popup.y = p.y - popupMargin
+        } else if (ShellSettings.windows10) {
             const button = row && row.startButton ? row.startButton.mapToGlobal(0, 0).x : screenRect.x
             const p = Logic.popupPosition10(screenRect, panelTop, frame.width, frame.height,
                                             ShellSettings.alignment === "left" ? screenRect.x : button)
@@ -244,7 +262,8 @@ PlasmoidItem {
             return
         // the Windows 10 look starts at the very edge when left aligned;
         // centred, it is centred like the Windows 11 one
-        if (!root.taskbarApplet || (ShellSettings.windows10 && ShellSettings.alignment === "left")) {
+        // on a side the buttons stack from the top, as Windows 10 does
+        if (!root.taskbarApplet || root.vertical || (ShellSettings.windows10 && ShellSettings.alignment === "left")) {
             row.leadingSpace = 0
             return
         }
@@ -272,10 +291,15 @@ PlasmoidItem {
 
     compactRepresentation: StartRow {
         id: startRow
-        Layout.minimumWidth: implicitWidth
-        Layout.preferredWidth: implicitWidth
-        Layout.maximumWidth: implicitWidth
-        Layout.fillHeight: true
+        vertical: root.vertical
+        Layout.minimumWidth: vertical ? 0 : implicitWidth
+        Layout.preferredWidth: vertical ? -1 : implicitWidth
+        Layout.maximumWidth: vertical ? Number.POSITIVE_INFINITY : implicitWidth
+        Layout.fillHeight: !vertical
+        Layout.minimumHeight: vertical ? implicitHeight : 0
+        Layout.preferredHeight: vertical ? implicitHeight : -1
+        Layout.maximumHeight: vertical ? implicitHeight : Number.POSITIVE_INFINITY
+        Layout.fillWidth: vertical
 
         expanded: popup.visible
         mode: frame.mode

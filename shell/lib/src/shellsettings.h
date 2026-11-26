@@ -32,6 +32,8 @@ class ShellSettings : public QObject
     Q_PROPERTY(QString alignment READ alignment NOTIFY taskbarChanged)
     Q_PROPERTY(int iconSize READ iconSize NOTIFY taskbarChanged)
     Q_PROPERTY(int barHeight READ barHeight NOTIFY taskbarChanged)
+    // the screen edge the bar sits on: "bottom", "top", "left", "right"
+    Q_PROPERTY(QString position READ position NOTIFY taskbarChanged)
     Q_PROPERTY(QString searchMode READ searchMode NOTIFY taskbarChanged)
     Q_PROPERTY(bool taskView READ taskView NOTIFY taskbarChanged)
     Q_PROPERTY(bool widgets READ widgets NOTIFY taskbarChanged)
@@ -146,6 +148,7 @@ public:
     int toastSeconds() const;
     int iconSize() const;
     int barHeight() const;
+    QString position() const;
     bool lockBadges() const;
     bool volumeChime() const;
 

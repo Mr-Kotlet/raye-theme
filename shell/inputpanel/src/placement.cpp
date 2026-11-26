@@ -26,6 +26,18 @@ QPoint near(const QRect &screen, const QPoint &pointer, const QSize &panel, int 
     return {x, y};
 }
 
+QRect freeArea(const QRect &screen, const QString &edge, int thickness)
+{
+    const int t = std::max(0, thickness);
+    if (edge == QLatin1String("top"))
+        return screen.adjusted(0, t, 0, 0);
+    if (edge == QLatin1String("left"))
+        return screen.adjusted(t, 0, 0, 0);
+    if (edge == QLatin1String("right"))
+        return screen.adjusted(0, 0, -t, 0);
+    return screen.adjusted(0, 0, 0, -t);
+}
+
 QPoint corner(const QRect &screen, const QSize &panel, int taskbarHeight)
 {
     return {std::max(screen.left() + Gap, screen.right() + 1 - Gap - panel.width()),

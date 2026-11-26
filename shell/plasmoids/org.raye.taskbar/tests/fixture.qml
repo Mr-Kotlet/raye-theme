@@ -9,12 +9,15 @@ Window {
 
     property url uiDir
     property int barWidth: 1000
+    property int barHeight: 48
+    // the screen edge of the bar: on a side the window is a column
+    property string edge: "bottom"
     property Item bar: loader.item
     property var calls: []
     // the night taskbar, so pictures taken from here look like the real one
     color: "#140f20"
     width: barWidth
-    height: 48
+    height: barHeight
 
     function add(task) {
         tasks.append(task)
@@ -84,6 +87,7 @@ Window {
         source: fixture.uiDir + "TaskBar.qml"
         onLoaded: {
             item.settings = settings
+            item.edge = Qt.binding(() => fixture.edge)
             item.controller = controller
             item.model = tasks
         }

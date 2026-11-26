@@ -105,10 +105,13 @@ Flyout {
         active: false
         source: Views.url("org.raye.clock", "Centre.qml")
         // the cards' shadow margin sits outside the 12 px from the edges
+        // the far corner of the free screen; under a bar at the top
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.bottom: ShellTokens.barEdge === "top" ? undefined : parent.bottom
+        anchors.top: ShellTokens.barEdge === "top" ? parent.top : undefined
         anchors.rightMargin: 12 - (item ? item.margin : 0)
         anchors.bottomMargin: ShellTokens.flyoutGap - (item ? item.margin : 0)
+        anchors.topMargin: ShellTokens.flyoutGap - (item ? item.margin : 0)
         onLoaded: {
             item.model = notifications
             item.controller = controller

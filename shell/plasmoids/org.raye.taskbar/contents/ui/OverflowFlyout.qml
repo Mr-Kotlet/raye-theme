@@ -20,9 +20,17 @@ T.Popup {
     popupType: T.Popup.Window
     padding: 8
     parent: anchorItem
-    // centred over the button, the flyout gap above the taskbar
-    x: anchorItem ? Math.round((anchorItem.width - width) / 2) : 0
-    y: anchorItem ? -height - (ShellTokens.flyoutGap + (ShellTokens.taskbarHeight - anchorItem.height) / 2) : 0
+    // centred on the button, the flyout gap off the taskbar, on the side
+    // of the screen away from its edge
+    readonly property string edge: bar && bar.edge ? bar.edge : ShellTokens.barEdge
+    readonly property real offBar: anchorItem ? ShellTokens.flyoutGap + (ShellTokens.taskbarHeight
+                                       - (edge === "left" || edge === "right" ? anchorItem.width : anchorItem.height)) / 2 : 0
+    x: !anchorItem ? 0 : edge === "left" ? anchorItem.width + offBar
+                       : edge === "right" ? -width - offBar
+                       : Math.round((anchorItem.width - width) / 2)
+    y: !anchorItem ? 0 : edge === "top" ? anchorItem.height + offBar
+                       : edge === "bottom" || edge === "" ? -height - offBar
+                       : Math.round((anchorItem.height - height) / 2)
     implicitWidth: grid.implicitWidth + leftPadding + rightPadding
     implicitHeight: grid.implicitHeight + topPadding + bottomPadding
     closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutside

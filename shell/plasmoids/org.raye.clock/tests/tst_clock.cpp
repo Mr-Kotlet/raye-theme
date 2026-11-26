@@ -424,6 +424,41 @@ private Q_SLOTS:
         QCOMPARE(calls(v.get()), (QStringList{u"clicked"_s, u"clicked"_s}));
     }
 
+    // On a taskbar on a side of the screen: the time breaks before AM or
+    // PM and the date drops its year, so nothing is cut across a bar as
+    // narrow as a button
+    void sideClockLines()
+    {
+        QCOMPARE(call("timeLines", {21, 24, 7, false, false}).toVariant().toStringList(), (QStringList{u"9:24"_s, u"PM"_s}));
+        QCOMPARE(call("timeLines", {21, 24, 7, true, false}).toVariant().toStringList(), QStringList{u"21:24"_s});
+        QCOMPARE(call("timeLines", {9, 5, 3, false, true}).toVariant().toStringList(), (QStringList{u"9:05:03"_s, u"AM"_s}));
+        QCOMPARE(call("withoutYear", {u"M/d/yy"_s}).toString(), u"M/d"_s);
+        QCOMPARE(call("withoutYear", {u"dd/MM/yyyy"_s}).toString(), u"dd/MM"_s);
+        QCOMPARE(call("withoutYear", {u"dd.MM.yy"_s}).toString(), u"dd.MM"_s);
+        QCOMPARE(call("withoutYear", {u"yyyy-MM-dd"_s}).toString(), u"MM-dd"_s);
+        QCOMPARE(call("withoutYear", {u"d MMM"_s}).toString(), u"d MMM"_s);
+
+        auto v = view(u"clock"_s);
+        QVERIFY(v);
+        v->item->setProperty("vertical", true);
+        v->item->setProperty("twentyFour", false);
+        v->item->setProperty("width", 40);
+        QCOMPARE(child(v->item, u"time"_s)->property("text").toString(), u"2:05"_s);
+        QVERIFY(child(v->item, u"meridiem"_s)->isVisible());
+        QCOMPARE(child(v->item, u"meridiem"_s)->property("text").toString(), u"PM"_s);
+        QVERIFY(child(v->item, u"date"_s)->isVisible());
+        QVERIFY(!child(v->item, u"date"_s)->property("text").toString().contains(u"2026"_s));
+        // every line fits across the bar, the bell under them
+        for (const QString name : {u"time"_s, u"meridiem"_s, u"date"_s, u"bell"_s}) {
+            QQuickItem *line = child(v->item, name);
+            const QPointF left = line->mapToItem(v->item, QPointF(0, 0));
+            QVERIFY2(left.x() >= 0 && left.x() + line->width() <= 40.5, qPrintable(name));
+        }
+        QVERIFY(child(v->item, u"bell"_s)->mapToItem(v->item, QPointF(0, 0)).y()
+                > child(v->item, u"date"_s)->mapToItem(v->item, QPointF(0, 0)).y());
+        QVERIFY(v->item->implicitHeight() > 48);
+    }
+
     // --- Centre.qml -------------------------------------------------------
 
     void centreEmpty()

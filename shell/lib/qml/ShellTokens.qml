@@ -18,6 +18,10 @@ import org.raye.shell
 QtObject {
     // --- taskbar ----------------------------------------------------------
     readonly property int taskbarHeight: ShellSettings.barHeight
+    // the screen edge the bar sits on ([Taskbar] Position), and whether it
+    // stands on a side (its buttons stacked, its "height" then its width)
+    readonly property string barEdge: BarEdge.normal(ShellSettings.position)
+    readonly property bool barVertical: BarEdge.vertical(barEdge)
     // "Show smaller taskbar buttons"
     readonly property int taskbarSmallHeight: 32
     readonly property int buttonSize: Math.min(taskbarHeight - 8, 56)

@@ -28,6 +28,9 @@ FocusScope {
     property bool animated: true
 
     readonly property int margin: 12
+    // the screen edge of the taskbar: the cards slide out of it
+    property string edge: ShellTokens.barEdge
+    readonly property var slideFrom: BarEdge.slide(edge, ShellTokens.flyoutSlide)
     readonly property int gap: 12
     readonly property Item notificationsCard: notificationsCard
     readonly property Item calendarCard: calendarCard
@@ -90,7 +93,14 @@ FocusScope {
             }
         }
         transform: Translate {
-            y: centre.shown ? 0 : ShellTokens.flyoutSlide
+            x: centre.shown ? 0 : centre.slideFrom.x
+            y: centre.shown ? 0 : centre.slideFrom.y
+            Behavior on x {
+                NumberAnimation {
+                    duration: centre.shown ? ShellTokens.durationNormal : ShellTokens.durationFast
+                    easing: centre.shown ? Motion.entrance : Motion.exit
+                }
+            }
             Behavior on y {
                 NumberAnimation {
                     duration: centre.shown ? ShellTokens.durationNormal : ShellTokens.durationFast

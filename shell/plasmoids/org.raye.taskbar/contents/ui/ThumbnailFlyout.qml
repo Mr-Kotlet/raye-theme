@@ -21,6 +21,8 @@ Item {
 
     readonly property bool available: true
     property var controller
+    // the screen edge the taskbar is on
+    property string edge: ShellTokens.barEdge
     // the button the cards belong to, and its row in the tasks model
     property Item button: null
     property int index: -1
@@ -85,6 +87,15 @@ Item {
         const p = button.mapToGlobal(0, 0)
         const width = cards.implicitWidth + 2 * frame.padding
         const height = cards.implicitHeight + 2 * frame.padding
+        // a taskbar on another edge: centred on the button, off that edge
+        if (BarEdge.normal(edge) !== "bottom" && w && w.screen) {
+            const at = BarEdge.place(edge, Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height),
+                                     ShellTokens.taskbarHeight, ShellTokens.flyoutGap, width, height, "anchor",
+                                     { x: p.x, y: p.y, width: button.width, height: button.height }, 8)
+            flyout.x = at.x
+            flyout.y = at.y
+            return
+        }
         let x = Math.round(p.x + (button.width - width) / 2)
         if (w && w.screen)
             x = Math.max(w.screen.virtualX + 8, Math.min(x, w.screen.virtualX + w.screen.width - width - 8))

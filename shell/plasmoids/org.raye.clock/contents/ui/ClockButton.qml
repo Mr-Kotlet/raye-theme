@@ -28,13 +28,21 @@ T.AbstractButton {
     property real reachTop: 0
     property real reachRight: 0
     property real reachBottom: 0
+    // on a taskbar on a side of the screen: everything stacked and centred,
+    // the time broken before AM or PM, the date without its year
+    property bool vertical: ShellTokens.barVertical
+    readonly property var timeLines: Logic.timeLines(now.getHours(), now.getMinutes(), now.getSeconds(), twentyFour, showSeconds)
+    readonly property string shortDateText: now.toLocaleDateString(Qt.locale(), Logic.withoutYear(Qt.locale().dateFormat(Locale.ShortFormat)))
+    // the widest a line may be across the bar
+    // (read only on a side, where the button's width does not follow its text)
+    readonly property real lineRoom: vertical ? Math.max(16, (width > 0 ? width : ShellTokens.buttonSize) - 8) : 0
 
     readonly property string timeText: Logic.timeText(now.getHours(), now.getMinutes(), now.getSeconds(), twentyFour, showSeconds)
     readonly property string dateText: now.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
     readonly property string countText: Logic.countText(unreadCount)
 
-    implicitWidth: row.implicitWidth + 2 * 8
-    implicitHeight: ShellTokens.buttonSize
+    implicitWidth: vertical ? ShellTokens.buttonSize : row.implicitWidth + 2 * 8
+    implicitHeight: vertical ? row.implicitHeight + 2 * 8 : ShellTokens.buttonSize
     hoverEnabled: true
     focusPolicy: Qt.TabFocus
     containmentMask: EdgeReach {
@@ -59,45 +67,69 @@ T.AbstractButton {
     }
 
     contentItem: Item {
-        Row {
+        Grid {
             id: row
             anchors.centerIn: parent
-            spacing: 8
+            // one column on a side, else one row (never both set, so no step between)
+            columns: clock.vertical ? 1 : 100
+            verticalItemAlignment: Grid.AlignVCenter
+            horizontalItemAlignment: Grid.AlignHCenter
+            spacing: clock.vertical ? 4 : 8
 
             Column {
-                anchors.verticalCenter: parent.verticalCenter
                 // room between the two lines, and it gives way before
                 // the stack outgrows the button: see Logic.lineGap
-                spacing: Logic.lineGap(timeLabel.implicitHeight,
+                // (stacked on a side, the button grows with its lines instead)
+                spacing: clock.vertical ? Logic.LINE_GAP : Logic.lineGap(timeLabel.implicitHeight,
                                        dateLabel.visible ? dateLabel.implicitHeight : 0,
                                        clock.height > 0 ? clock.height : clock.implicitHeight)
                 Text {
                     id: timeLabel
                     objectName: "time"
-                    anchors.right: parent.right
-                    text: clock.timeText
+                    anchors.right: clock.vertical ? undefined : parent.right
+                    anchors.horizontalCenter: clock.vertical ? parent.horizontalCenter : undefined
+                    text: clock.vertical ? clock.timeLines[0] : clock.timeText
                     color: ShellTokens.taskbarText
                     font.family: "Inter"
                     font.pixelSize: 12
                     font.features: { "tnum": 1 }
+                    // never cut across a narrow bar: the type gives way first
+                    width: clock.vertical ? Math.min(implicitWidth, clock.lineRoom) : implicitWidth
+                    fontSizeMode: clock.vertical ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: 8
+                    horizontalAlignment: Text.AlignHCenter
+                }
+                Text {
+                    id: meridiemLabel
+                    objectName: "meridiem"
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: clock.vertical && clock.timeLines.length > 1
+                    text: clock.timeLines.length > 1 ? clock.timeLines[1] : ""
+                    color: ShellTokens.taskbarText
+                    font.family: "Inter"
+                    font.pixelSize: 12
                 }
                 Text {
                     id: dateLabel
                     objectName: "date"
-                    anchors.right: parent.right
+                    anchors.right: clock.vertical ? undefined : parent.right
+                    anchors.horizontalCenter: clock.vertical ? parent.horizontalCenter : undefined
                     visible: clock.showDate
-                    text: clock.dateText
+                    text: clock.vertical ? clock.shortDateText : clock.dateText
                     color: ShellTokens.taskbarText
                     font.family: "Inter"
                     font.pixelSize: 12
                     font.features: { "tnum": 1 }
+                    width: clock.vertical ? Math.min(implicitWidth, clock.lineRoom) : implicitWidth
+                    fontSizeMode: clock.vertical ? Text.HorizontalFit : Text.FixedSize
+                    minimumPixelSize: 8
+                    horizontalAlignment: Text.AlignHCenter
                 }
             }
 
             // the bell, its count or its "z", and the Focus ring around it
             Item {
                 id: bellHolder
-                anchors.verticalCenter: parent.verticalCenter
                 width: 20
                 height: 20
 

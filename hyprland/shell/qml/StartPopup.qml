@@ -47,7 +47,27 @@ Flyout {
             item.requestClose.connect(popup.close)
             item.closed.connect(() => popup.visible = false)
         }
+        // on the top or a side: next to the Start button, off the bar
+        readonly property var edgePlace: {
+            const edge = ShellTokens.barEdge
+            if (edge === "bottom" || !frame.item)
+                return null
+            const b = popup.anchorButton
+            const g = b ? b.mapToGlobal(0, 0) : Qt.point(0, 0)
+            const t = ShellTokens.taskbarHeight
+            // this window starts where the bar ends
+            const ox = (popup.screen ? popup.screen.virtualX : 0) + (edge === "left" ? t : 0)
+            const oy = (popup.screen ? popup.screen.virtualY : 0) + (edge === "top" ? t : 0)
+            const button = { x: g.x - ox, y: g.y - oy, width: b ? b.width : 0, height: b ? b.height : 0 }
+            const centred = edge === "top" && !ShellSettings.windows10 && ShellSettings.alignment !== "left"
+            const gap = ShellSettings.windows10 ? 0 : ShellTokens.flyoutGap
+            return BarEdge.place(edge, { x: 0, y: 0, width: popup.width, height: popup.height }, 0, gap,
+                                 frame.item.width, frame.item.height, centred ? "centre" : "anchorStart", button,
+                                 ShellSettings.windows10 ? 0 : ShellTokens.edgeMargin)
+        }
         x: {
+            if (edgePlace)
+                return edgePlace.x
             const w = frame.item ? frame.item.width : 0
             if (ShellSettings.windows10 || ShellSettings.alignment === "left") {
                 const b = popup.anchorButton
@@ -55,7 +75,8 @@ Flyout {
             }
             return Math.round((popup.width - w) / 2)
         }
-        y: popup.height - (frame.item ? frame.item.height : 0) - (ShellSettings.windows10 ? 0 : ShellTokens.flyoutGap)
+        y: edgePlace ? edgePlace.y
+                     : popup.height - (frame.item ? frame.item.height : 0) - (ShellSettings.windows10 ? 0 : ShellTokens.flyoutGap)
     }
 
     function show(mode, button) {
@@ -64,9 +85,12 @@ Flyout {
         const f = frame.item
         if (!f)
             return
-        f.screenWidth = screen ? screen.width : 1280
+        // the panel is sized for the screen beside or under the bar
+        const side = ShellTokens.barVertical
+        f.edge = ShellTokens.barEdge
+        f.screenWidth = (screen ? screen.width : 1280) - (side ? ShellTokens.taskbarHeight : 0)
         f.screenHeight = screen ? screen.height : 800
-        f.panelHeight = ShellTokens.taskbarHeight
+        f.panelHeight = side ? 0 : ShellTokens.taskbarHeight
         f.reset(mode, "")
         f.present()
         visible = true
