@@ -8,7 +8,7 @@
 //              used: track, artist, identity, artUrl, playbackStatus,
 //              canControl, canGoPrevious, canGoNext, container (with
 //              Previous(), PlayPause(), Next()).
-//      lang    "en" or "fr" for the button names
+//      lang    the sign-in language, for the button names
 // Out: shown   true while a track is playing or paused
 //      used()  a button was pressed (the lock screen counts it as input)
 import QtQuick

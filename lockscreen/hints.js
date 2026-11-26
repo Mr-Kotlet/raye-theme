@@ -82,6 +82,42 @@ var WORDS = {
         play: "Lecture",
         pause: "Pause",
         noTitle: "Sans titre"
+    },
+    es: {
+        fingerprint: "Coloca el dedo en el lector de huellas digitales",
+        fingerprintRetry: "No se reconoció ese dedo. Inténtalo de nuevo.",
+        previousTrack: "Pista anterior",
+        nextTrack: "Pista siguiente",
+        play: "Reproducir",
+        pause: "Pausar",
+        noTitle: "Sin título"
+    },
+    de: {
+        fingerprint: "Legen Sie Ihren Finger auf den Fingerabdruckleser",
+        fingerprintRetry: "Dieser Finger wurde nicht erkannt. Versuchen Sie es erneut.",
+        previousTrack: "Vorheriger Titel",
+        nextTrack: "Nächster Titel",
+        play: "Wiedergeben",
+        pause: "Anhalten",
+        noTitle: "Kein Titel"
+    },
+    pt_BR: {
+        fingerprint: "Toque o leitor de impressão digital com o dedo",
+        fingerprintRetry: "Esse dedo não foi reconhecido. Tente novamente.",
+        previousTrack: "Faixa anterior",
+        nextTrack: "Próxima faixa",
+        play: "Reproduzir",
+        pause: "Pausar",
+        noTitle: "Sem título"
+    },
+    it: {
+        fingerprint: "Appoggia il dito sul lettore di impronte digitali",
+        fingerprintRetry: "Il dito non è stato riconosciuto. Riprova.",
+        previousTrack: "Brano precedente",
+        nextTrack: "Brano successivo",
+        play: "Riproduci",
+        pause: "Pausa",
+        noTitle: "Senza titolo"
     }
 }
 

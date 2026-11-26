@@ -9,8 +9,9 @@ import org.raye.signin
 Basic.TextField {
     id: field
 
-    readonly property string placeholderWord: Strings.language === "fr" ? "Nom d'utilisateur"
-                                                                         : "User name"
+    readonly property string placeholderWord: ({ fr: "Nom d'utilisateur", es: "Nombre de usuario",
+                                                 de: "Benutzername", pt_BR: "Nome de usuário",
+                                                 it: "Nome utente" })[Strings.language] || "User name"
 
     implicitWidth: Math.round(300 * RayePalette.textScale)
     implicitHeight: Math.round(36 * RayePalette.textScale)

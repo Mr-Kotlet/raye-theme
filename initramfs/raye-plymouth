@@ -2,7 +2,8 @@
 # Raye boot screen in the initramfs. The plymouth hook copies the theme
 # first; this one then:
 #   - writes raye.script from raye.script.in with the words of the system
-#     language (strings-en, strings-fr) and the keyboard layout line,
+#     language (strings-en, strings-fr, strings-es, strings-de,
+#     strings-pt for Brazilian Portuguese, strings-it) and the keyboard layout line,
 #   - copies Inter, so the script draws real text,
 #   - drops tpm.png when the TPM opens the disk (the script cannot read
 #     files, but it can tell whether a picture loads), and a boot script
@@ -10,7 +11,7 @@
 #   - adds a boot script that copies the theme to /run, where plymouthd
 #     looks first: the shutdown screen then speaks the same language.
 #
-#   raye-plymouth render <en|fr> [keyboard name]
+#   raye-plymouth render <en|fr|es|de|pt|it> [keyboard name]
 # prints the script for one language (the English one is shipped as the
 # fallback raye.script; the tests use it too).
 PREREQ="plymouth"
@@ -110,6 +111,10 @@ if [ -r "$root/etc/default/locale" ]; then
     syslang=$(sed -n 's/^LANG="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' "$root/etc/default/locale" | head -n 1)
     case "$syslang" in
     fr*) lang=fr ;;
+    es*) lang=es ;;
+    de*) lang=de ;;
+    pt*) lang=pt ;;
+    it*) lang=it ;;
     esac
 fi
 

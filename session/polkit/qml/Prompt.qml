@@ -15,7 +15,7 @@ Item {
     readonly property var request: prompt ? prompt.request : null
 
     readonly property bool verified: prompt && prompt.publisher !== ""
-    readonly property var t: Strings.language === "fr" ? fr : en
+    readonly property var t: Object.assign({}, en, ({ fr: fr, es: es, de: de, pt_BR: pt_BR, it: it })[Strings.language] || {})
 
     // words only this prompt uses; the rest comes from the sign-in module
     readonly property var en: ({
@@ -31,6 +31,34 @@ Item {
         program: "Emplacement du programme",
         command: "Commande",
         account: "Compte"
+    })
+    readonly property var es: ({
+        action: "Acción",
+        description: "Descripción",
+        program: "Ubicación del programa",
+        command: "Comando",
+        account: "Cuenta"
+    })
+    readonly property var de: ({
+        action: "Aktion",
+        description: "Beschreibung",
+        program: "Programmpfad",
+        command: "Befehl",
+        account: "Konto"
+    })
+    readonly property var pt_BR: ({
+        action: "Ação",
+        description: "Descrição",
+        program: "Local do programa",
+        command: "Comando",
+        account: "Conta"
+    })
+    readonly property var it: ({
+        action: "Azione",
+        description: "Descrizione",
+        program: "Percorso del programma",
+        command: "Comando",
+        account: "Account"
     })
 
     function yes() {

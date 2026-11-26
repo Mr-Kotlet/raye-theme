@@ -15,9 +15,9 @@ T.Switch {
 
     property bool showStateText: true
     // "On" and "Off" in the language of the system
-    readonly property bool french: Qt.locale().name.startsWith("fr")
-    property string onText: french ? "Activé" : "On"
-    property string offText: french ? "Désactivé" : "Off"
+    readonly property string language: Qt.locale().name.split("_")[0]
+    property string onText: ({ fr: "Activé", es: "Activado", de: "Ein", pt: "Ativado", it: "Attivato" })[language] || "On"
+    property string offText: ({ fr: "Désactivé", es: "Desactivado", de: "Aus", pt: "Desativado", it: "Disattivato" })[language] || "Off"
 
     readonly property bool knobHover: hovered && !down
     readonly property real knobWidth: down ? Tokens.sizeToggleKnobPressedWidth
