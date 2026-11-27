@@ -13,6 +13,7 @@ import org.kde.taskmanager as TaskManager
 import org.raye.shell
 
 import "taskbarlogic.js" as Logic
+import "sharedorder.js" as Shared
 
 PlasmoidItem {
     id: root
@@ -97,14 +98,29 @@ PlasmoidItem {
                 ShellSettings.taskbarPinned = ids
         }
 
-        onCountChanged: taskController.revision++
+        onCountChanged: { taskController.revision++; orderTimer.restart() }
         onDataChanged: taskController.revision++
-        onModelReset: taskController.revision++
+        onModelReset: { taskController.revision++; orderTimer.restart() }
+        onRowsMoved: taskController.revision++
     }
+
+    // Every screen's taskbar shows its buttons in the same order: the pins
+    // in the pinned order, then the other apps in the order the taskbars
+    // share (sharedorder.js). A taskbar made later, or one that missed a
+    // drag made on another screen, puts its buttons back in that order.
+    Timer {
+        id: orderTimer
+        interval: 50
+        onTriggered: taskController.followOrder()
+    }
+    function onSharedOrder() { orderTimer.restart() }
+    Component.onCompleted: Shared.subscribe(root.onSharedOrder)
+    Component.onDestruction: Shared.unsubscribe(root.onSharedOrder)
 
     Connections {
         target: ShellSettings
         function onTaskbarChanged() {
+            orderTimer.restart()
             const urls = tasksModel.wantedLaunchers()
             if (!Logic.sameList(urls, Logic.launchersForPinned(Logic.pinnedForLaunchers(tasksModel.launcherList))))
                 tasksModel.launcherList = urls
@@ -206,8 +222,35 @@ PlasmoidItem {
         }
 
         function move(from, to) {
-            if (tasksModel.move(from, to))
-                tasksModel.syncLaunchers()
+            if (!tasksModel.move(from, to))
+                return
+            tasksModel.syncLaunchers()
+            // the other screens follow: pins through rayeshellrc, the
+            // other apps through the shared order
+            const pins = ShellSettings.taskbarPinned.map(p => Logic.appKey(p, ""))
+            Shared.reorder(keys().filter(k => k !== "" && pins.indexOf(k) < 0))
+        }
+
+        function rowKey(i) {
+            return Logic.appKey(data(i, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon),
+                                data(i, TaskManager.AbstractTasksModel.AppId))
+        }
+        function keys() {
+            const out = []
+            for (let i = 0; i < tasksModel.count; ++i)
+                out.push(rowKey(i))
+            return out
+        }
+
+        // never while a button is being dragged: the drag decides then
+        function followOrder() {
+            if (!tasksModel.ready || (root.fullRepresentationItem && root.fullRepresentationItem.dragFrom >= 0))
+                return
+            const k = keys()
+            const wanted = Logic.wantedOrder(k, ShellSettings.taskbarPinned, Shared.learn(k))
+            const moves = Logic.movesFor(wanted)
+            for (let m = 0; m + 1 < moves.length; m += 2)
+                tasksModel.move(moves[m], moves[m + 1])
         }
 
         function isPinned(i) {

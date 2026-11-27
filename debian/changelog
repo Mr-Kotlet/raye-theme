@@ -1,3 +1,11 @@
+raye-theme (1.0.1) resolute; urgency=high
+
+  * With several screens, every taskbar shows the apps in the same order:
+    the pinned apps in your order, then the open ones in one order shared
+    by all the screens. Moving an app on one screen moves it on the others.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 02:18:24 +0000
+
 raye-theme (1.0~rc3) resolute; urgency=medium
 
   * The taskbar can sit at the bottom, top, left or right of the screen, on
