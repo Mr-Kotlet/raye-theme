@@ -86,12 +86,15 @@ PlasmoidItem {
             ready = true
         }
         property bool ready: false
+        // true while followOrder() moves the buttons
+        property bool followingOrder: false
 
         // a pin added or removed here (the jump list, a drag) goes back
         // to rayeshellrc; one changed in Raye Settings comes in below
         onLauncherListChanged: {
-            // a taskbar without the pins never writes them
-            if (!ready || !showPins)
+            // a taskbar without the pins never writes them, nor one that
+            // is only putting its buttons in the order the pins already say
+            if (!ready || !showPins || followingOrder)
                 return
             const ids = Logic.pinnedForLaunchers(launcherList)
             if (!Logic.sameList(ids, ShellSettings.taskbarPinned))
@@ -242,15 +245,29 @@ PlasmoidItem {
             return out
         }
 
-        // never while a button is being dragged: the drag decides then
+        // never while a button is being dragged: the drag decides then.
+        // One move at a time, each followed by syncLaunchers() as after a
+        // drag (the model keeps its launchers and the windows of pinned
+        // apps together that way), and the order worked out again from what
+        // the model shows after it: several moves at once on a stale order
+        // left a taskbar with an app twice and two missing (1.0.1). Never
+        // more moves than buttons, so it cannot run on.
         function followOrder() {
-            if (!tasksModel.ready || (root.fullRepresentationItem && root.fullRepresentationItem.dragFrom >= 0))
+            if (!tasksModel.ready || tasksModel.followingOrder
+                    || (root.fullRepresentationItem && root.fullRepresentationItem.dragFrom >= 0))
                 return
-            const k = keys()
-            const wanted = Logic.wantedOrder(k, ShellSettings.taskbarPinned, Shared.learn(k))
-            const moves = Logic.movesFor(wanted)
-            for (let m = 0; m + 1 < moves.length; m += 2)
-                tasksModel.move(moves[m], moves[m + 1])
+            tasksModel.followingOrder = true
+            try {
+                for (let n = tasksModel.count; n > 0; --n) {
+                    const k = keys()
+                    const moves = Logic.movesFor(Logic.wantedOrder(k, ShellSettings.taskbarPinned, Shared.learn(k)))
+                    if (moves.length < 2 || !tasksModel.move(moves[0], moves[1]))
+                        break
+                    tasksModel.syncLaunchers()
+                }
+            } finally {
+                tasksModel.followingOrder = false
+            }
         }
 
         function isPinned(i) {
