@@ -1,9 +1,9 @@
 raye-theme (1.0.2) resolute; urgency=high
 
-  * Fix for 1.0.1 with several screens: a taskbar could show an app twice
-    and lose two others when the pinned apps moved on another screen. The
-    taskbars now move one button at a time and check again after each, so
-    every screen shows the same apps in the same order.
+  * The taskbar is back to the one of 1.0. The 1.0.1 change that lined up
+    the taskbars of several screens could show an app twice, lose others
+    and leave a desktop hard to use. Lining them up comes back in 1.1,
+    done another way.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 05:17:42 +0000
 

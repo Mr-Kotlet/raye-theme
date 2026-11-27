@@ -13,7 +13,6 @@ import org.kde.taskmanager as TaskManager
 import org.raye.shell
 
 import "taskbarlogic.js" as Logic
-import "sharedorder.js" as Shared
 
 PlasmoidItem {
     id: root
@@ -86,44 +85,26 @@ PlasmoidItem {
             ready = true
         }
         property bool ready: false
-        // true while followOrder() moves the buttons
-        property bool followingOrder: false
 
         // a pin added or removed here (the jump list, a drag) goes back
         // to rayeshellrc; one changed in Raye Settings comes in below
         onLauncherListChanged: {
-            // a taskbar without the pins never writes them, nor one that
-            // is only putting its buttons in the order the pins already say
-            if (!ready || !showPins || followingOrder)
+            // a taskbar without the pins never writes them
+            if (!ready || !showPins)
                 return
             const ids = Logic.pinnedForLaunchers(launcherList)
             if (!Logic.sameList(ids, ShellSettings.taskbarPinned))
                 ShellSettings.taskbarPinned = ids
         }
 
-        onCountChanged: { taskController.revision++; orderTimer.restart() }
+        onCountChanged: taskController.revision++
         onDataChanged: taskController.revision++
-        onModelReset: { taskController.revision++; orderTimer.restart() }
-        onRowsMoved: taskController.revision++
+        onModelReset: taskController.revision++
     }
-
-    // Every screen's taskbar shows its buttons in the same order: the pins
-    // in the pinned order, then the other apps in the order the taskbars
-    // share (sharedorder.js). A taskbar made later, or one that missed a
-    // drag made on another screen, puts its buttons back in that order.
-    Timer {
-        id: orderTimer
-        interval: 50
-        onTriggered: taskController.followOrder()
-    }
-    function onSharedOrder() { orderTimer.restart() }
-    Component.onCompleted: Shared.subscribe(root.onSharedOrder)
-    Component.onDestruction: Shared.unsubscribe(root.onSharedOrder)
 
     Connections {
         target: ShellSettings
         function onTaskbarChanged() {
-            orderTimer.restart()
             const urls = tasksModel.wantedLaunchers()
             if (!Logic.sameList(urls, Logic.launchersForPinned(Logic.pinnedForLaunchers(tasksModel.launcherList))))
                 tasksModel.launcherList = urls
@@ -225,49 +206,8 @@ PlasmoidItem {
         }
 
         function move(from, to) {
-            if (!tasksModel.move(from, to))
-                return
-            tasksModel.syncLaunchers()
-            // the other screens follow: pins through rayeshellrc, the
-            // other apps through the shared order
-            const pins = ShellSettings.taskbarPinned.map(p => Logic.appKey(p, ""))
-            Shared.reorder(keys().filter(k => k !== "" && pins.indexOf(k) < 0))
-        }
-
-        function rowKey(i) {
-            return Logic.appKey(data(i, TaskManager.AbstractTasksModel.LauncherUrlWithoutIcon),
-                                data(i, TaskManager.AbstractTasksModel.AppId))
-        }
-        function keys() {
-            const out = []
-            for (let i = 0; i < tasksModel.count; ++i)
-                out.push(rowKey(i))
-            return out
-        }
-
-        // never while a button is being dragged: the drag decides then.
-        // One move at a time, each followed by syncLaunchers() as after a
-        // drag (the model keeps its launchers and the windows of pinned
-        // apps together that way), and the order worked out again from what
-        // the model shows after it: several moves at once on a stale order
-        // left a taskbar with an app twice and two missing (1.0.1). Never
-        // more moves than buttons, so it cannot run on.
-        function followOrder() {
-            if (!tasksModel.ready || tasksModel.followingOrder
-                    || (root.fullRepresentationItem && root.fullRepresentationItem.dragFrom >= 0))
-                return
-            tasksModel.followingOrder = true
-            try {
-                for (let n = tasksModel.count; n > 0; --n) {
-                    const k = keys()
-                    const moves = Logic.movesFor(Logic.wantedOrder(k, ShellSettings.taskbarPinned, Shared.learn(k)))
-                    if (moves.length < 2 || !tasksModel.move(moves[0], moves[1]))
-                        break
-                    tasksModel.syncLaunchers()
-                }
-            } finally {
-                tasksModel.followingOrder = false
-            }
+            if (tasksModel.move(from, to))
+                tasksModel.syncLaunchers()
         }
 
         function isPinned(i) {

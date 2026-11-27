@@ -273,41 +273,6 @@ private Q_SLOTS:
         QVERIFY(!call("showPins", {u"open"_s, false}).toBool());
     }
 
-    void sameOrderOnEveryScreen()
-    {
-        // a second screen's taskbar saw the windows in another order: it
-        // puts the pins first in the pinned order, then the others in the
-        // order shared by all the taskbars
-        const QStringList keys{u"com.brave.browser"_s, u"com.spotify.client"_s, u"firefox"_s,
-                               u"konsole"_s, u"org.kde.dolphin"_s};
-        const QStringList pins{u"firefox.desktop"_s, u"org.kde.dolphin.desktop"_s,
-                               u"com.spotify.Client.desktop"_s};
-        const QStringList shared{u"konsole"_s, u"com.brave.browser"_s};
-        const QStringList wanted = strings(call("wantedOrder", {list(keys), list(pins), list(shared)}));
-        QCOMPARE(wanted, (QStringList{u"2"_s, u"4"_s, u"1"_s, u"3"_s, u"0"_s}));
-
-        // the moves the tasks model makes, one row at a time, give that order
-        QJSValue w = m_js.newArray(wanted.size());
-        for (int i = 0; i < wanted.size(); ++i)
-            w.setProperty(i, wanted.at(i).toInt());
-        const QStringList moves = strings(call("movesFor", {w}));
-        QStringList rows = keys;
-        for (int m = 0; m + 1 < moves.size(); m += 2)
-            rows.move(moves.at(m).toInt(), moves.at(m + 1).toInt());
-        QCOMPARE(rows, (QStringList{u"firefox"_s, u"org.kde.dolphin"_s, u"com.spotify.client"_s,
-                                    u"konsole"_s, u"com.brave.browser"_s}));
-
-        // already in order: nothing moves; an app the shared order does not
-        // know yet goes last, two windows of one app keep their order
-        QJSValue same = m_js.newArray(3);
-        for (int i = 0; i < 3; ++i)
-            same.setProperty(i, i);
-        QCOMPARE(call("movesFor", {same}).property(u"length"_s).toInt(), 0);
-        const QStringList twice{u"new.app"_s, u"konsole"_s, u"firefox"_s, u"konsole"_s};
-        QCOMPARE(strings(call("wantedOrder", {list(twice), list(pins), list(shared)})),
-                 (QStringList{u"2"_s, u"1"_s, u"3"_s, u"0"_s}));
-    }
-
     void stockPinsMoveOver()
     {
         // the owner's taskbar of today: stock launchers, in order
