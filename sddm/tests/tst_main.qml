@@ -408,20 +408,41 @@ TestCase {
     }
 
     function test_secondaryScreen() {
-        var main = make({ primary: false, keysHere: false, pointerHere: false })
+        // the pointer chose another screen: this one shows the picture
+        var main = make({ primary: false, keysHere: false, pointerHere: false, pointerLeft: true })
         var lock = findChild(main, "lockView")
         verify(!lock || !lock.visible)
         var column = findChild(main, "signInColumn")
         verify(!column || !column.visible)
         verify(part(main, "secondaryBackdrop").visible)
+    }
+
+    // SDDM's main screen can be one nobody sees: before the user chose,
+    // every screen shows the lock view, never the bare picture
+    // (bug report of 2026-11-27: black screen, typing blind signed in)
+    function test_everyScreenShowsTheLockBeforeAChoice() {
+        var main = make({ primary: false, keysHere: false, pointerHere: false })
+        verify(main.owner)
+        verify(part(main, "lockView").visible)
+        verify(!part(main, "secondaryBackdrop").visible)
+    }
+
+    // a key that reaches a screen showing only the picture: the keys are
+    // here, so the sign-in comes here, with the key typed in it
+    function test_aKeyOnAPictureOnlyScreenBringsTheSignIn() {
+        var main = make({ primary: false, keysHere: false, pointerHere: false, pointerLeft: true })
+        verify(!main.owner)
         keyClick(Qt.Key_A)
+        verify(main.owner)
+        compare(main.view, "signin")
+        compare(part(main, "signInColumn").passwordField.text, "a")
         compare(main.greeter.calls.length, 0)
     }
 
     // two screens: the sign-in goes where the pointer is, so the password
     // can be typed on the monitor too
     function test_pointerBringsTheSignIn() {
-        var main = make({ primary: false, keysHere: false, pointerHere: false })
+        var main = make({ primary: false, keysHere: false, pointerHere: false, pointerLeft: true })
         verify(!main.owner)
         main.pointerHere = true
         verify(main.owner)
@@ -481,7 +502,7 @@ TestCase {
     }
 
     function test_noIdleTimersOnAScreenWithoutTheSignIn() {
-        var main = make({ primary: false, keysHere: false, pointerHere: false })
+        var main = make({ primary: false, keysHere: false, pointerHere: false, pointerLeft: true })
         main.showSignIn("x")
         compare(main.view, "lock")
     }

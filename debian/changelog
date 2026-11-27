@@ -1,3 +1,13 @@
+raye-theme (1.0.3) resolute; urgency=high
+
+  * Sign-in screen: some PCs showed only a dark picture while the sign-in
+    worked blind on another screen nobody sees (a monitor that is off, or
+    a second view on the same output). Every screen now shows the lock
+    view until you pick one, and a key typed on a screen brings the
+    sign-in there.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 20:48:25 +0000
+
 raye-theme (1.0.2) resolute; urgency=high
 
   * The taskbar is back to the one of 1.0. The 1.0.1 change that lined up

@@ -40,13 +40,21 @@ FocusScope {
     property bool keysHere: Window.active
     // this screen shows the sign-in; a sign-in under way stays where it
     // is, whatever the pointer does
-    readonly property bool owner: pointerHere || keysHere || view === "welcome" || adapter.busy
-                                  || (primary && !keysSeen && !pointerLeft)
+    // Until the user picked a screen, every screen shows the lock view:
+    // SDDM's "main screen" can be one nobody sees (a monitor that is off,
+    // a second view on the same output), and a screen with only the
+    // picture looked like a sign-in that never came while typing blind
+    // still signed in (bug report of 2026-11-27).
+    readonly property bool owner: pointerHere || keysHere || keysCame || view === "welcome" || adapter.busy
+                                  || (!keysSeen && !pointerLeft)
     // this view had the keys once, or the pointer came and went: the main
     // screen lets go of the sign-in then. Until one of them, it keeps it,
     // so there is always a field on some screen.
     property bool keysSeen: false
     property bool pointerLeft: false
+    // a key reached this view while it showed only the picture: the keys
+    // are here, whatever Window.active says, so the sign-in comes here
+    property bool keysCame: false
     // how many times the view asked for the keys (tests)
     property int keyRequests: 0
 
@@ -91,10 +99,12 @@ FocusScope {
             keysSeen = true
     }
     onPointerHereChanged: {
-        if (pointerHere)
+        if (pointerHere) {
             claimKeys()
-        else
+        } else {
             pointerLeft = true
+            keysCame = false
+        }
     }
     onOwnerChanged: {
         if (owner) {
@@ -407,6 +417,13 @@ FocusScope {
 
     // any key no item took (on the black screen: every key)
     Keys.onPressed: event => {
+        if (!owner) {
+            keysCame = true
+            keysSeen = true
+            showSignIn(event.text)
+            event.accepted = true
+            return
+        }
         if (view === "black") {
             showLock()
             event.accepted = true
