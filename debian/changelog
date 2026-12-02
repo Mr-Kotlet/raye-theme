@@ -1,3 +1,10 @@
+raye-theme (1.0.4) resolute; urgency=high
+
+  * Start menu: after Show Alternatives and back, Start comes back right
+    before the taskbar at the next sign-in.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 02 Dec 2026 16:02:32 +0000
+
 raye-theme (1.0.3) resolute; urgency=high
 
   * Sign-in screen: some PCs showed only a dark picture while the sign-in
