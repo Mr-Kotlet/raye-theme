@@ -389,6 +389,10 @@ function pillBeforeClock(panel, pill, clock) {
     if (at < 0)
         return;
     ids.splice(at, 0, String(pill.id));
+    saveOrder(panel, ids);
+}
+
+function saveOrder(panel, ids) {
     panel.currentConfigGroup = ["General"];
     var old = String(panel.readConfig("AppletOrder", "") || "");
     panel.currentConfigGroup = [];
@@ -399,6 +403,23 @@ function pillBeforeClock(panel, pill, clock) {
     // the bar reads its own copy of the setting, not the file
     if (panel.reloadConfig)
         panel.reloadConfig();
+}
+
+// "Show Alternatives" on Start and back can leave Start after the taskbar,
+// or gone: it goes back right before it, unless another menu took its place.
+function startBeforeTaskbar(panel) {
+    var bar = firstWidget(panel, "org.raye.taskbar");
+    if (!bar || firstWidget(panel, "org.kde.plasma.kickoff") || firstWidget(panel, "org.kde.plasma.kicker"))
+        return;
+    var start = firstWidget(panel, "org.raye.start") || panel.addWidget("org.raye.start");
+    if (!start)
+        return;
+    var ids = itemsOf(panel).map(function (w) { return String(w.id); });
+    if (ids[ids.indexOf(String(bar.id)) - 1] == String(start.id))
+        return;
+    ids = ids.filter(function (id) { return id != String(start.id); });
+    ids.splice(ids.indexOf(String(bar.id)), 0, String(start.id));
+    saveOrder(panel, ids);
 }
 
 // whether a widget on screen comes after the given place on its bar
@@ -483,6 +504,7 @@ function sync() {
 
     // before the copies are matched: it is not one of the items they copy
     useRayeQuickSettings(main);
+    startBeforeTaskbar(main);
 
     var mainScreen = screenOf(main);
     if (mainScreen < 0)

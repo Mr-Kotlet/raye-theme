@@ -290,7 +290,7 @@ private Q_SLOTS:
         // the owner's taskbar: centred, Firefox pinned as "default browser"
         QCOMPARE(runSwitch(u"var m = __mainTaskbar();"_s, u"read"_s, u"__printed.join('')"_s),
                  u"raye-taskbar-pins: org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop\nraye-taskbar-alignment: center\n"
-                 "raye-taskbar-start: " + QString::number(3) + u"\n"_s);
+                 "raye-taskbar-start: "_s + QString::number(3) + u"\n"_s);
         // Start first: left aligned
         QCOMPARE(runSwitch(u"var m = __mainTaskbar(); m.set('General','AppletOrder', [m.applets[1].id, m.applets[2].id, m.applets[0].id].join(';'));"_s,
                            u"read"_s, u"__printed.join('').split('\\n')[1]"_s),
@@ -445,6 +445,19 @@ private Q_SLOTS:
         QCOMPARE(run(scene, u"m.widgets('org.raye.clock').length + ' ' + m.widgets('org.raye.quicksettings').length"_s), u"1 1"_s);
         // the bar re-reads the setting it lays itself out from
         QCOMPARE(run(scene, u"__log.filter(function (l) { return l == m.id + '|reload'; }).length"_s), u"1"_s);
+    }
+
+    // "Show Alternatives" on Start and back can leave Start after the
+    // taskbar, or gone: it goes back right before it, unless another menu
+    // took its place.
+    void startGoesBackBeforeTheTaskbar()
+    {
+        const QString after = QS_SCENE + u"var a = m.applets; m.set('General','AppletOrder', [a[1], a[0]].concat(a.slice(2)).map(function (w) { return w.id; }).join(';'));"_s;
+        QCOMPARE(run(after, u"__shown(m).split(',').slice(0, 2).join(',')"_s), u"org.raye.start,org.raye.taskbar"_s);
+        const QString gone = QS_SCENE + u"m.widgets('org.raye.start')[0].remove(); __settle();"_s;
+        QCOMPARE(run(gone, u"__shown(m).split(',').slice(0, 2).join(',')"_s), u"org.raye.start,org.raye.taskbar"_s);
+        const QString kde = gone + u"m.addWidget('org.kde.plasma.kickoff');"_s;
+        QCOMPARE(run(kde, u"m.widgets('org.raye.start').length"_s), u"0"_s);
     }
 
     // A launcher icon behind the clock stays the same widget: Plasma
