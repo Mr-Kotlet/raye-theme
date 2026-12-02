@@ -49,6 +49,10 @@ Item {
         var image = w.configuration.Image
         return typeof image === "string" ? image : ""
     }
+    readonly property bool showClock: typeof config === "undefined" || !config
+                                      || config.showClock !== false
+    readonly property bool showDate: typeof config === "undefined" || !config
+                                     || config.showDate !== false
     readonly property bool showMedia: typeof config === "undefined" || !config
                                       || config.showMediaControls !== false
 
@@ -91,6 +95,8 @@ Item {
         locked: root.locked
         canSuspend: root.suspendToRamSupported
         canHibernate: root.suspendToDiskSupported
+        showClock: root.showClock
+        showDate: root.showDate
         showMedia: root.showMedia
         adapter: lockAdapter
         // the greeter draws one of these per screen: they all show one

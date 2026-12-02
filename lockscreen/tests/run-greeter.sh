@@ -47,7 +47,7 @@ mkdir -p "$shell/contents/lockscreen" "$tmp/qml/org/raye"
 cp "$here/testshell/metadata.json" "$shell/"
 # plain copies, no links: the greeter's package loader must see real files
 cp -R "$stock/." "$shell/contents/lockscreen/"
-for f in "$lock"/*.qml "$lock"/*.js; do
+for f in "$lock"/*.qml "$lock"/*.js "$lock/config.xml"; do
     cp "$f" "$shell/contents/lockscreen/"
 done
 if [ -d "$lock/badges" ]; then

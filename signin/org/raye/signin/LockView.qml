@@ -28,6 +28,8 @@ FocusScope {
     property alias picture: backdrop.source
     property date now: new Date()
     // false: `now` is left as given (tests, the gallery)
+    property bool showClock: true
+    property bool showDate: true
     property bool clockRunning: true
     property var locale: Strings.locale
     property bool shown: true
@@ -182,6 +184,7 @@ FocusScope {
     ShadowText {
         id: clock
         objectName: "clock"
+        visible: view.showClock
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(view.height * 0.11 - clockMetrics.ascent
                       - clockMetrics.tightBoundingRect("0").y)
@@ -198,6 +201,7 @@ FocusScope {
     ShadowText {
         id: date
         objectName: "date"
+        visible: view.showDate
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(clock.y + clock.baselineOffset
                       + Math.max(4, clockMetrics.tightBoundingRect(clock.text).bottom) + 18

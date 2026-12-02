@@ -14,6 +14,12 @@ TestCase {
     when: windowShown
     visible: true
 
+    property var config
+
+    function cleanup() {
+        config = undefined
+    }
+
     function initTestCase() {
         Setup.assets(RayePalette)
         Strings.lang = "en"
@@ -64,6 +70,29 @@ TestCase {
         verify(view)
         // it fades in from black, like after Win+L
         tryVerify(function () { return view.opacity === 1 })
+    }
+
+    function test_content_data() {
+        return [
+            { tag: "no_config", settings: undefined, clock: true, date: true, media: true },
+            { tag: "missing_keys", settings: {}, clock: true, date: true, media: true },
+            { tag: "all_off", settings: { showClock: false, showDate: false, showMediaControls: false },
+              clock: false, date: false, media: false },
+            { tag: "date_only", settings: { showClock: false, showMediaControls: false },
+              clock: false, date: true, media: false },
+            { tag: "clock_only", settings: { showDate: false, showMediaControls: false },
+              clock: true, date: false, media: false }
+        ]
+    }
+
+    function test_content(data) {
+        config = data.settings
+        var o = make()
+        var view = findChild(o, "lockView")
+        tryVerify(function () { return view.opacity === 1 })
+        compare(findChild(view, "clock").visible, data.clock)
+        compare(findChild(view, "date").visible, data.date)
+        tryCompare(findChild(o, "mediaCard"), "visible", data.media)
     }
 
     function test_sleepAndHibernateGoToTheGreeter() {

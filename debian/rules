@@ -144,7 +144,7 @@ override_dh_auto_install:
 		install -m644 "$$f" $$d/; \
 	done
 	set -e; d=debian/tmp/$(LOCKSCREEN); mkdir -p $$d; \
-	for f in lockscreen/*.qml lockscreen/*.js; do \
+	for f in lockscreen/*.qml lockscreen/*.js lockscreen/config.xml; do \
 		install -m644 "$$f" $$d/; \
 	done
 	set -e; for n in 16 22 24 32 48 64 96 128 256 512; do \
@@ -192,8 +192,8 @@ override_dh_link:
 		dh_link -praye-shell $(OSD_RAYE)/$$f $(OSD_STOCK)/$$f; \
 	done
 
-# Same for the lock screen: its LockScreen.qml takes the stock one's name.
-RAYE_LOCK = $(if $(wildcard debian/raye-shell/$(LOCKSCREEN)/LockScreen.qml),LockScreen.qml)
+# Same for the lock screen and the greeter's configuration schema.
+RAYE_LOCK = $(strip $(foreach f,LockScreen.qml config.xml,$(if $(wildcard debian/raye-shell/$(LOCKSCREEN)/$(f)),$(f))))
 
 override_dh_installdeb:
 	dh_installdeb -DRAYE_OSD="$(RAYE_OSD)" -DRAYE_LOCK="$(RAYE_LOCK)"

@@ -82,6 +82,8 @@ TestCase {
 
     function test_clock_and_date() {
         var v = make()
+        verify(findChild(v, "clock").visible)
+        verify(findChild(v, "date").visible)
         compare(findChild(v, "clock").text, "9:05 PM")
         compare(findChild(v, "date").text, "Thursday, October 29")
         v.locale = Qt.locale("fr_FR")

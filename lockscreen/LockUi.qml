@@ -39,6 +39,8 @@ FocusScope {
     property bool locked: true
     property bool canSuspend: false
     property bool canHibernate: false
+    property bool showClock: true
+    property bool showDate: true
     property bool showMedia: true
     property var adapter: null
     // the sign-in state shared with the other screens' views (a LockShare);
@@ -534,6 +536,8 @@ FocusScope {
         fadeIn: true
         focus: !ui.shared.signingIn
         picture: ui.picture
+        showClock: ui.showClock
+        showDate: ui.showDate
         networkIcon: Hints.networkIcon(ui.adapter ? ui.adapter.networkIconName : "")
         batteryIcon: ui.adapter ? Hints.batteryIcon(ui.adapter.hasBattery, ui.adapter.batteryPercent,
                                                     ui.adapter.pluggedIn) : ""
