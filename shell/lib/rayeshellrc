@@ -50,6 +50,7 @@ Hidden=
 [Start]
 # default, pins, recommendations
 Layout=default
+IconSize=normal
 RecentApps=true
 MostUsed=false
 Recommended=true

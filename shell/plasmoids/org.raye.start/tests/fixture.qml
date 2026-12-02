@@ -48,6 +48,11 @@ Window {
         else
             settings[key] = value
     }
+    function addPins() {
+        for (let i = 0; i < 4; ++i)
+            backend.pinnedModel.append({ display: "App " + i, decoration: "applications-other",
+                                         favoriteId: "app" + i + ".desktop" })
+    }
     function record(what) {
         fixture.calls = fixture.calls.concat([what])
     }

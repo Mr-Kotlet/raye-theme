@@ -130,6 +130,28 @@ private Q_SLOTS:
         QCOMPARE(odd.look(), u"windows11"_s);
     }
 
+    void startIconSize()
+    {
+        ShellSettings defaults(config());
+        QCOMPARE(defaults.property("startIconSize").toString(), u"normal"_s);
+        ShellSettings large(config("[Start]\nIconSize=large\n"));
+        QCOMPARE(large.property("startIconSize").toString(), u"large"_s);
+        ShellSettings empty(config("[Start]\nIconSize=\n"));
+        QCOMPARE(empty.property("startIconSize").toString(), u"normal"_s);
+
+        auto c = config("[Start]\nIconSize=unknown\n");
+        ShellSettings s(c);
+        QCOMPARE(s.property("startIconSize").toString(), u"normal"_s);
+        if (!QDBusConnection::sessionBus().isConnected())
+            QSKIP("no session bus (run under dbus-run-session)");
+        QSignalSpy changed(&s, &ShellSettings::startChanged);
+        KConfig writer(c->name(), KConfig::SimpleConfig);
+        writer.group(u"Start"_s).writeEntry("IconSize", u"large"_s, KConfig::Notify);
+        writer.sync();
+        QTRY_VERIFY(!changed.isEmpty());
+        QCOMPARE(s.property("startIconSize").toString(), u"large"_s);
+    }
+
     void tilesAreKept()
     {
         auto c = config("[Start]\nTileColumns=7\n");

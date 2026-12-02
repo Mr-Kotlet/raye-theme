@@ -8,6 +8,16 @@
 var columns = 6             // Pinned: 6 tiles per row
 var cellWidth = 96
 var cellHeight = 84
+var normalIconSize = 32
+var largeIconSize = 48
+
+function iconSize(size) {
+    return size === "large" ? largeIconSize : normalIconSize
+}
+
+function tileHeight(size) {
+    return cellHeight + iconSize(size) - normalIconSize
+}
 
 
 // Raye's default pins: the same list as [Start] Pinned in

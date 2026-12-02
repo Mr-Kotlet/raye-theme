@@ -1,10 +1,12 @@
-// A pinned app: 32 px icon, the name under it on two lines at most, a
+// An app icon, its name on two lines at most, and a
 // backplate with 4 px corners when the pointer is on it or the keys are.
 // The grid around it does the clicks, the drag and the menu.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.raye.ui
 import org.raye.shell
+
+import "../menulogic.js" as Menu
 
 Item {
     id: tile
@@ -15,6 +17,8 @@ Item {
     property bool current: false
     property bool pressed: false
     property bool dragged: false
+
+    implicitHeight: Menu.tileHeight(ShellSettings.startIconSize)
 
     Rectangle {
         anchors { fill: parent; margins: 2 }
@@ -35,8 +39,9 @@ Item {
     Kirigami.Icon {
         id: glyph
         anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 14 }
-        width: 32
-        height: 32
+        objectName: "appTileIcon"
+        width: Menu.iconSize(ShellSettings.startIconSize)
+        height: width
         source: tile.icon
         scale: tile.pressed ? 0.9 : 1
         Behavior on scale { NumberAnimation { duration: ShellTokens.durationFaster; easing: Motion.pointToPoint } }

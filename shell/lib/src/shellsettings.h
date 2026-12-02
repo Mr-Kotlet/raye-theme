@@ -55,6 +55,7 @@ class ShellSettings : public QObject
     Q_PROPERTY(QStringList trayHidden READ trayHidden NOTIFY trayChanged)
     // [Start]
     Q_PROPERTY(QString startLayout READ startLayout NOTIFY startChanged)
+    Q_PROPERTY(QString startIconSize READ startIconSize NOTIFY startChanged)
     Q_PROPERTY(bool startRecentApps READ startRecentApps NOTIFY startChanged)
     Q_PROPERTY(bool startMostUsed READ startMostUsed NOTIFY startChanged)
     Q_PROPERTY(bool startRecommended READ startRecommended NOTIFY startChanged)
@@ -119,6 +120,7 @@ public:
     QStringList trayHidden() const;
 
     QString startLayout() const;
+    QString startIconSize() const;
     bool startRecentApps() const;
     bool startMostUsed() const;
     bool startRecommended() const;

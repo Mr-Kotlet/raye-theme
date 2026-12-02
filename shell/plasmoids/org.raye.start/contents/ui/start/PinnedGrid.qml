@@ -22,7 +22,7 @@ FocusScope {
     property int currentIndex: 0
     property bool keysUsed: false
     readonly property real cellWidth: Math.floor(width / Menu.columns)
-    readonly property real cellHeight: Menu.cellHeight
+    readonly property real cellHeight: Menu.tileHeight(ShellSettings.startIconSize)
 
     // while a tile is dragged: which, and over which place
     property int dragFrom: -1

@@ -227,7 +227,7 @@ FocusScope {
                     required property var model
                     visible: index < 6
                     width: visible ? 96 : 0
-                    height: 84
+                    height: implicitHeight
                     name: model.display || ""
                     icon: model.decoration || ""
                     hovered: topMouse.containsMouse

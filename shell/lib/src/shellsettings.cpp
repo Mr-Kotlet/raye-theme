@@ -57,6 +57,7 @@ constexpr Key Table[] = {
     {"Tray", "Shown", Kind::Strings, ""},
     {"Tray", "Hidden", Kind::Strings, ""},
     {"Start", "Layout", Kind::Choice, "default", "default,pins,recommendations|morepins=pins,morerecommended=recommendations"},
+    {"Start", "IconSize", Kind::Choice, "normal", "normal,large"},
     {"Start", "RecentApps", Kind::Bool, "true"},
     {"Start", "MostUsed", Kind::Bool, "false"},
     {"Start", "Recommended", Kind::Bool, "true"},
@@ -351,6 +352,7 @@ RAYE_BOOL(trayHiddenMenu, "Tray", "HiddenMenu")
 RAYE_LIST(trayShown, "Tray", "Shown")
 RAYE_LIST(trayHidden, "Tray", "Hidden")
 RAYE_STRING(startLayout, "Start", "Layout")
+RAYE_STRING(startIconSize, "Start", "IconSize")
 RAYE_BOOL(startRecentApps, "Start", "RecentApps")
 RAYE_BOOL(startMostUsed, "Start", "MostUsed")
 RAYE_BOOL(startRecommended, "Start", "Recommended")

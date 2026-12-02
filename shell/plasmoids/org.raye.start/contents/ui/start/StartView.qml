@@ -27,10 +27,11 @@ FocusScope {
     property string page: "pinned"
     property bool allWanted: false
     readonly property string layout: ShellSettings.startLayout
-    readonly property int pinnedRows: Menu.pinnedRows(height, layout)
+    readonly property int extraTileHeight: grid.cellHeight - Menu.cellHeight
+    readonly property int pinnedRows: Menu.pinnedRows(height - 4 * extraTileHeight, layout)
     // recent files, new apps and most used each have their own key; the
     // section goes when all three are off
-    readonly property int recommendedCount: Menu.recommendedCount(height, layout,
+    readonly property int recommendedCount: Menu.recommendedCount(height - pinnedRows * extraTileHeight, layout,
         ShellSettings.startRecommended || ShellSettings.startRecentApps || ShellSettings.startMostUsed)
     readonly property int sidePadding: 32
 

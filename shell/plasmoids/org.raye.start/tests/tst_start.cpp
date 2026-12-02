@@ -1030,6 +1030,33 @@ private Q_SLOTS:
         return v->fixture->property("backend").value<QObject *>()->property("calls").toStringList();
     }
 
+    void startIconsResizeWhileOpen()
+    {
+        StartConfig config(u"[Appearance]\nLook=windows11\n[Start]\nIconSize=normal\n"_s);
+        auto v = view(u"frame"_s, {{u"withBackend"_s, true}});
+        QVERIFY(v);
+        QVERIFY(QMetaObject::invokeMethod(v->fixture.get(), "addPins"));
+        QTRY_COMPARE(visibleNamed(v->item, u"pinnedTile"_s).size(), 7);
+        const auto tiles = visibleNamed(v->item, u"pinnedTile"_s);
+        auto *icon = child(tiles.first(), u"appTileIcon"_s);
+        QVERIFY(icon);
+        QCOMPARE(icon->width(), 32.0);
+        QCOMPARE(tiles.at(6)->y(), 84.0);
+
+        QFile file(config.path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        QVERIFY(file.write("[Appearance]\nLook=windows11\n[Start]\nIconSize=large\n") > 0);
+        file.close();
+        auto *settings = v->engine->singletonInstance<QObject *>("org.raye.shell", "ShellSettings");
+        QVERIFY(settings);
+        QVERIFY(QMetaObject::invokeMethod(settings, "reload"));
+        QTRY_COMPARE(icon->width(), 48.0);
+        QCOMPARE(icon->height(), icon->width());
+        QVERIFY(tiles.first()->height() > 84.0);
+        QCOMPARE(tiles.at(1)->x(), tiles.first()->width());
+        QCOMPARE(tiles.at(6)->y(), tiles.first()->height());
+    }
+
     // Start with a stand-in backend: pins, Recommended, All apps, the menus
     void startContent()
     {

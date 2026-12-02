@@ -20,7 +20,7 @@ GridView {
     clip: true
     model: apps
     cellWidth: Math.floor((width - 12) / Menu.columns)
-    cellHeight: Menu.cellHeight
+    cellHeight: Menu.tileHeight(ShellSettings.startIconSize)
     boundsBehavior: Flickable.StopAtBounds
     keyNavigationEnabled: false
     currentIndex: 0
