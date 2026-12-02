@@ -25,4 +25,4 @@ as `debian/copyright` lists.
 ## Links
 
 - Website: https://rayelinux.com
-- Discord: https://discord.gg/TrxhUkabyB (questions, bug reports, news)
+- Discord: https://discord.gg/rayelinux (questions, bug reports, news)
