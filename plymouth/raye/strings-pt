@@ -27,3 +27,16 @@ firmware_of=de
 upgrade=Atualizando o Raye  {n}%
 remove_usb=Você já pode remover o pen drive
 fsck=Verificando e reparando a unidade ({label})
+
+kernel_title=Raye Linux: uma última etapa, o kernel do Raye
+kernel_label=Seu código:
+kernel_intro=Depois da reinicialização, uma tela azul aparece por 10 segundos:
+kernel_step1=1. Pressione qualquer tecla.
+kernel_step2=2. Escolha "Enroll MOK", depois "Continue" e depois "Yes".
+kernel_step3=3. Digite o código acima e pressione Enter.
+kernel_step4=4. Escolha "Reboot".
+kernel_missed=Se você perder, nada quebra: o Raye inicia como de costume.
+kernel_restart=Pressione qualquer tecla para reiniciar agora.
+kernel_wait=Sem tecla, o Raye continua em {minutes} minutos e pergunta de novo na próxima inicialização.
+kernel_installed=Raye Linux: mudando para o kernel do Raye.
+kernel_restarting=Reiniciando...

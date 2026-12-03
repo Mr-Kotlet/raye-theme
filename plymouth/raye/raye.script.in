@@ -46,6 +46,20 @@ T_REMOVE_USB = "@remove_usb@";
 T_FSCK_A = "@fsck_a@";
 T_FSCK_B = "@fsck_b@";
 
+T_KERNEL_TITLE = "@kernel_title@";
+T_KERNEL_LABEL = "@kernel_label@";
+T_KERNEL_INTRO = "@kernel_intro@";
+T_KERNEL_STEP1 = "@kernel_step1@";
+T_KERNEL_STEP2 = "@kernel_step2@";
+T_KERNEL_STEP3 = "@kernel_step3@";
+T_KERNEL_STEP4 = "@kernel_step4@";
+T_KERNEL_MISSED = "@kernel_missed@";
+T_KERNEL_RESTART = "@kernel_restart@";
+T_KERNEL_WAIT_A = "@kernel_wait_a@";
+T_KERNEL_WAIT_B = "@kernel_wait_b@";
+T_KERNEL_INSTALLED = "@kernel_installed@";
+T_KERNEL_RESTARTING = "@kernel_restarting@";
+
 # ---- look (theme tokens) ----
 FONT_TITLE = "Inter Semi-Bold 20px";
 FONT_LARGE = "Inter 18px";
@@ -4158,7 +4172,7 @@ fun place_ring() {
 }
 
 fun draw_ring(t) {
-    on = global.ring_on && !global.handoff;
+    on = global.ring_on && !global.handoff && !global.kernel.count;
     if (global.ring_shown != on) {
         global.ring_shown = on;
         global.ring_track.SetOpacity(on);
@@ -4189,7 +4203,7 @@ fun ink_bottom(str, img) {
 # what is under the almond: the ring, then the status words
 fun block_height() {
     bottom = 2 * global.eye_half;
-    with_ring = global.ring_on && !global.handoff;
+    with_ring = global.ring_on && !global.handoff && !global.kernel.count;
     if (with_ring) bottom = bottom + global.gap_ring + 2 * global.ring_ink;
     if (global.status.line_image) {
         y = bottom + GAP_LINE;
@@ -4204,6 +4218,10 @@ fun block_height() {
     if (global.status.note_image) {
         global.status.note_dy = y;
         bottom = y + ink_bottom(global.status_note, global.status.note_image);
+    }
+    if (global.kernel.count) {
+        global.kernel.dy = bottom + global.gap_ring;
+        bottom = global.kernel.dy + global.kernel.height;
     }
     return bottom;
 }
@@ -4228,6 +4246,11 @@ fun place_block() {
     if (global.status.note)
         global.status.note.SetPosition(Math.Int(cx - global.status.note_image.GetWidth() / 2),
             Math.Int(top + global.status.note_dy), 5);
+    for (i = 0; global.kernel.count && i < global.kernel.count; i++) {
+        row = global.kernel.rows[i];
+        row.sprite.SetPosition(Math.Int(cx - row.image.GetWidth() / 2),
+            Math.Int(top + global.kernel.dy + row.y), 5);
+    }
 }
 
 # glide there, from wherever the block is now
@@ -4278,6 +4301,7 @@ layout();
 # ---- status line under the ring (shutdown, updates, messages) ----
 # kept while the password field is up, drawn again when it goes
 fun set_status(line, note) {
+    global.kernel = NULL;
     global.status_line = line;
     global.status_note = note;
     draw_status();
@@ -4399,6 +4423,44 @@ Plymouth.SetSystemUpdateFunction(system_update);
 fun starts(str, prefix) {
     return String(str).SubString(0, String(prefix).Length()) == prefix;
 }
+fun kernel_row(str, font, kind, gap) {
+    i = global.kernel.count;
+    img = text(str, font, kind);
+    global.kernel.rows[i].image = img;
+    global.kernel.rows[i].sprite = Sprite(img);
+    global.kernel.rows[i].y = global.kernel.next_y;
+    global.kernel.height = global.kernel.next_y + ink_bottom(str, img);
+    global.kernel.next_y = global.kernel.next_y + img.GetHeight() + gap;
+    global.kernel.count++;
+}
+
+fun show_kernel(code, minutes) {
+    set_status("", "");
+    global.showing_message = 1;
+    global.finishing = 0;
+    global.kernel.count = 0;
+    global.kernel.next_y = 0;
+    if (code == "") {
+        kernel_row(T_KERNEL_INSTALLED, FONT_TITLE, "text", 8);
+        kernel_row(T_KERNEL_RESTARTING, FONT_BODY, "secondary", 0);
+    } else {
+        kernel_row(T_KERNEL_TITLE, FONT_TITLE, "text", 12);
+        kernel_row(T_KERNEL_LABEL, FONT_BODY, "secondary", 2);
+        kernel_row(code, "Inter Semi-Bold 48px", "text", 16);
+        kernel_row(T_KERNEL_INTRO, FONT_BODY, "secondary", 4);
+        kernel_row(T_KERNEL_STEP1, FONT_BODY, "text", 4);
+        kernel_row(T_KERNEL_STEP2, FONT_BODY, "text", 4);
+        kernel_row(T_KERNEL_STEP3, FONT_BODY, "text", 4);
+        kernel_row(T_KERNEL_STEP4, FONT_BODY, "text", 12);
+        kernel_row(T_KERNEL_MISSED, FONT_BODY, "secondary", 12);
+        kernel_row(T_KERNEL_RESTART, FONT_LARGE, "text", 4);
+        kernel_row(T_KERNEL_WAIT_A + minutes + T_KERNEL_WAIT_B, FONT_BODY, "secondary", 0);
+    }
+    move_block();
+    place_block();
+    draw_ring(global.t);
+}
+
 fun message(str) {
     if (str == "raye:remove-usb") {
         global.showing_message = 1;
@@ -4426,6 +4488,13 @@ fun message(str) {
         global.slow = 0;
         global.fw_step = "";
         mode_status();
+    } else if (starts(str, "raye:kernel-code:")) {
+        s = String(str);
+        code = s.CharAt(17);
+        for (i = 18; i < 23; i++) code = code + " " + s.CharAt(i);
+        show_kernel(code, s.SubString(24, s.Length()));
+    } else if (str == "raye:kernel-installed") {
+        show_kernel("", "");
     } else if (starts(str, "raye:firmware-step:")) {
         global.fw_step = String(str).SubString(19, String(str).Length());
         if (!global.showing_message) mode_status();

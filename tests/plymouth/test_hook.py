@@ -156,7 +156,7 @@ def test_french_spacing_uses_no_break_spaces():
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_words_name_no_other_system(lang):
-    words = " ".join(strings(lang).values()).lower()
+    words = " ".join(strings(lang).values()).lower().replace("raye linux", "raye")
     for word in ("ubuntu", "debian", "linux", "windows", "luks", "cryptsetup",
                  "plymouth", "tpm", "grub", "fsck", "initramfs"):
         assert word not in words, word

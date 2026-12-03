@@ -148,3 +148,38 @@ def test_the_slow_note_tells_what_and_how_long():
         assert words["slow_step_note"].strip()
     en = (THEME / "strings-en").read_text()
     assert "slow_step_note=Preparing the new version of the system." in en
+
+
+@pytest.mark.parametrize("size", [(1280, 800), (3840, 2160)])
+def test_kernel_messages(script, size):
+    rendered, words = script
+    keys = ("title", "label", "intro", "step1", "step2", "step3", "step4",
+            "missed", "restart", "wait", "installed", "restarting")
+    assert all(words[f"kernel_{key}"].strip() for key in keys)
+    assert "{minutes}" in words["kernel_wait"]
+    assert all(label in words["kernel_step2"] for label in ("Enroll MOK", "Continue", "Yes"))
+    assert "Reboot" in words["kernel_step4"]
+    assert "Raye Linux 1.0" not in words["kernel_title"] + words["kernel_installed"]
+
+    p = Plymouth(rendered.replace("RING_ON = 0;", "RING_ON = 1;"), THEME, [size], mode="boot")
+    p.message("raye:kernel-code:042137:12")
+    p.frames(20)
+    rows = p.globals["kernel"]["rows"]
+    assert len(rows) == 11
+    assert rows[2]["image"].pil.height > rows[0]["image"].pil.height
+    for row in rows.values():
+        sprite = row["sprite"]
+        width, height = sprite.img.pil.size
+        assert 0 < sprite.x < sprite.x + width < size[0]
+        assert 0 < sprite.y < sprite.y + height < size[1]
+    assert p.globals["ring"].opacity == 0
+
+    p.message("raye:kernel-installed")
+    p.frames(20)
+    assert p.globals["kernel"]["count"] == 2
+    assert p.globals["ring"].opacity == 0
+
+    p.message("raye:clear")
+    p.frames(20)
+    assert p.globals["kernel"] is None
+    assert p.globals["ring"].opacity == 1

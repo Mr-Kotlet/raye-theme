@@ -114,8 +114,8 @@ def test_script_hides_ring_on_handoff_and_quit():
     assert 'str == "raye:handoff"' in text
     assert "Plymouth.SetQuitFunction(quit);" in text
     assert re.search(r"fun quit\(\) \{\s*hand_off\(\);", text)
-    # the ring is drawn hidden once handed off, whatever the password field did
-    assert re.search(r"on = global\.ring_on && !global\.handoff;", text)
+    # handoff and the kernel screens both hide the ring
+    assert "on = global.ring_on && !global.handoff && !global.kernel.count;" in text
 
 
 @pytest.fixture

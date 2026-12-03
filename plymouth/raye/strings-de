@@ -27,3 +27,16 @@ firmware_of=von
 upgrade=Raye wird aktualisiert  {n} %
 remove_usb=Sie können den USB-Stick jetzt entfernen
 fsck=Laufwerk ({label}) wird überprüft und repariert
+
+kernel_title=Raye Linux: ein letzter Schritt, der Raye-Kernel
+kernel_label=Ihr Code:
+kernel_intro=Nach dem Neustart wird 10 Sekunden lang ein blauer Bildschirm angezeigt:
+kernel_step1=1. Drücken Sie eine beliebige Taste.
+kernel_step2=2. Wählen Sie "Enroll MOK", dann "Continue", dann "Yes".
+kernel_step3=3. Geben Sie den Code oben ein, und drücken Sie die Eingabetaste.
+kernel_step4=4. Wählen Sie "Reboot".
+kernel_missed=Wenn Sie ihn verpassen, geht nichts kaputt: Raye startet wie gewohnt.
+kernel_restart=Drücken Sie eine beliebige Taste, um jetzt neu zu starten.
+kernel_wait=Ohne Taste fährt Raye in {minutes} Minuten fort und fragt beim nächsten Start erneut.
+kernel_installed=Raye Linux: Wechsel zum Raye-Kernel.
+kernel_restarting=Neustart...

@@ -27,3 +27,16 @@ firmware_of=sur
 upgrade=Mise à niveau de Raye  {n} %
 remove_usb=Vous pouvez retirer la clé USB maintenant
 fsck=Analyse et réparation du lecteur ({label})
+
+kernel_title=Raye Linux : une dernière étape, le noyau Raye
+kernel_label=Votre code :
+kernel_intro=Après le redémarrage, un écran bleu s'affiche 10 secondes :
+kernel_step1=1. Appuyez sur une touche.
+kernel_step2=2. Choisissez « Enroll MOK », puis « Continue », puis « Yes ».
+kernel_step3=3. Tapez le code ci-dessus et appuyez sur Entrée.
+kernel_step4=4. Choisissez « Reboot ».
+kernel_missed=Si vous le manquez, rien ne casse : Raye démarre normalement.
+kernel_restart=Appuyez sur une touche pour redémarrer maintenant.
+kernel_wait=Sans touche, Raye continue dans {minutes} minutes et vous le redemandera au prochain démarrage.
+kernel_installed=Raye Linux : passage au noyau Raye.
+kernel_restarting=Redémarrage...
