@@ -725,6 +725,40 @@ def moon(on: bool) -> Glyph:
 
 # ------------------------------------------------------------- the set
 
+def headphones(mic: bool = False) -> Glyph:
+    g = Glyph().line("M2.5 9V7A5.5 5.5 0 0 1 13.5 7V9")
+    g.line(rrect(1.5, 8.5, 3, 4, 1)).line(rrect(11.5, 8.5, 3, 4, 1))
+    if mic:
+        g.line("M13.5 12.5V13A1.5 1.5 0 0 1 12 14.5H9.5")
+    return g
+
+
+DEVICES = {
+    "audio-headset": lambda: headphones(mic=True),
+    "audio-headphones": headphones,
+    "audio-card": lambda: Glyph().line(rrect(4.5, 1.5, 7, 13, 1))
+    .fill(circle(8, 5, 0.75)).line(circle(8, 10.5, 1.75)),
+    "input-mouse": lambda: Glyph().line(rrect(4.5, 1.5, 7, 13, 3.5)).line("M8 4.5V6.5"),
+    "input-keyboard": lambda: Glyph().line(rrect(1.5, 3.5, 13, 9, 1))
+    .line("M4.5 6.5H5M7.75 6.5H8.25M11 6.5H11.5M5.5 9.5H10.5"),
+    "input-gaming": lambda: Glyph()
+    .line("M5 4.5H11A3 3 0 0 1 14 7L14.75 10.5A1.5 1.5 0 0 1 12.25 12L10 10H6"
+          "L3.75 12A1.5 1.5 0 0 1 1.25 10.5L2 7A3 3 0 0 1 5 4.5Z")
+    .line("M3.75 7.5H6.75M5.25 6V9").fill(circle(10, 8, 0.65)).fill(circle(12, 6.75, 0.65)),
+    "phone": lambda: Glyph().line(rrect(4.5, 1.5, 7, 13, 1.5)).line("M7 12H9"),
+    "computer": lambda: Glyph().line(rrect(3.5, 2.5, 9, 8, 1))
+    .line("M3.5 10.5L1.5 13.5H14.5L12.5 10.5"),
+    "video-display": lambda: Glyph().line(rrect(1.5, 2.5, 13, 8, 1)).line("M8 10.5V13.5M5.5 13.5H10.5"),
+    "input-tablet": lambda: Glyph().line(rrect(2.5, 1.5, 11, 13, 1.5)).fill(circle(8, 12.5, 0.65)),
+    "printer": lambda: Glyph().line("M4.5 5.5V1.5H11.5V5.5M4.5 11.5H1.5V5.5H14.5V11.5H11.5")
+    .line(rrect(4.5, 9.5, 7, 5, 0.5)).fill(circle(12, 7.5, 0.6)),
+    "camera-photo": lambda: Glyph()
+    .line("M2.5 4.5H5L6 2.5H10L11 4.5H13.5A1 1 0 0 1 14.5 5.5V12.5"
+          "A1 1 0 0 1 13.5 13.5H2.5A1 1 0 0 1 1.5 12.5V5.5A1 1 0 0 1 2.5 4.5Z")
+    .line(circle(8, 8.75, 2.25)),
+}
+
+
 STATUS: dict[str, object] = {}
 for lvl, arcs in (("00", 0), ("20", 1), ("40", 1), ("60", 2), ("80", 3), ("100", 3)):
     STATUS[f"network-wireless-connected-{lvl}"] = (lambda a: lambda: wifi(a))(arcs)
@@ -842,6 +876,7 @@ ALIASES = {
     "redshift-status-day": "brightness-high",
 }
 _PAIRS, ALIASES = with_twins(STATUS, ALIASES)
+_PAIRS.update({name + "-symbolic": drawing(build, gtk=True) for name, build in DEVICES.items()})
 
 ICONS = IconSet(
     icons={"status": {name: pair[0] for name, pair in _PAIRS.items()}},

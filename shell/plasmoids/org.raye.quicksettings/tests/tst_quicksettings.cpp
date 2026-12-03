@@ -138,6 +138,19 @@ private Q_SLOTS:
         QFile::remove(QDir::home().filePath(u".config/rayeshellrc"_s));
     }
 
+    void bluetoothDeviceIcons()
+    {
+        QCOMPARE(call("bluetoothDeviceIcon", {u"audio-headset"_s}).toString(),
+                 u"audio-headset-symbolic"_s);
+        QCOMPARE(call("bluetoothDeviceIcon", {u"audio-headphones"_s}).toString(),
+                 u"audio-headphones-symbolic"_s);
+        for (const auto &name : {QJSValue(), QJSValue(u""_s), QJSValue(u"modem"_s),
+                                 QJSValue(u"constructor"_s)}) {
+            QCOMPARE(call("bluetoothDeviceIcon", {name}).toString(),
+                     u"network-bluetooth-symbolic"_s);
+        }
+    }
+
     // --- the tile itself, with the mouse ---------------------------------
 
     static QPoint at(QQuickItem *t, qreal x, qreal y)

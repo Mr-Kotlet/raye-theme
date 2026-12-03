@@ -49,7 +49,15 @@ MIMETYPES = {
     "application-x-iso9660-image", "application-x-deb", "font-x-generic",
     "unknown", "inode-directory",
 }
-WANTED = {"places": PLACES, "devices": DEVICES, "mimetypes": MIMETYPES}
+BLUETOOTH_DEVICES = {
+    "audio-headset", "audio-headphones", "audio-card", "input-mouse",
+    "input-keyboard", "input-gaming", "phone", "computer", "video-display",
+    "input-tablet", "printer", "camera-photo",
+}
+WANTED = {
+    "places": PLACES, "devices": DEVICES, "mimetypes": MIMETYPES,
+    "status": {name + "-symbolic" for name in BLUETOOTH_DEVICES},
+}
 
 
 def theme_dir(theme: str) -> str:

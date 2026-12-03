@@ -704,7 +704,7 @@ FocusScope {
                             required property var modelData
                             required property int index
                             objectName: "bluetooth-" + index
-                            iconName: (modelData.icon || "network-bluetooth") + "-symbolic"
+                            iconName: Logic.bluetoothDeviceIcon(modelData.icon)
                             name: modelData.name
                             status: modelData.connected ? i18nd("raye_shell_quicksettings", "Connected")
                                                         : i18nd("raye_shell_quicksettings", "Paired")

@@ -141,6 +141,17 @@ function tileIcon(id) {
     return icons[id] || "";
 }
 
+var BLUETOOTH_DEVICE_ICONS = [
+    "audio-headset", "audio-headphones", "audio-card", "input-mouse",
+    "input-keyboard", "input-gaming", "phone", "computer", "video-display",
+    "input-tablet", "printer", "camera-photo",
+];
+
+function bluetoothDeviceIcon(name) {
+    return BLUETOOTH_DEVICE_ICONS.indexOf(name) >= 0
+        ? name + "-symbolic" : "network-bluetooth-symbolic";
+}
+
 function volumeIcon(percent, muted) {
     if (muted || percent <= 0)
         return "audio-volume-muted-symbolic";
