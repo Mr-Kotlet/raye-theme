@@ -26,6 +26,7 @@ Item {
     readonly property bool opened: window.visible
     // the height of the rows on their surface, which the window takes
     readonly property real contentHeight: frame.implicitHeight
+    readonly property real contentWidth: frame.implicitWidth
     property int currentIndex: -1
     // rows already set up (width, highlight, closing on a click)
     property var known: []
@@ -182,16 +183,22 @@ Item {
                 // the widest row as it would like to be
                 property real widest: 0
 
-                onChildrenChanged: {
+                // a row's label is measured after the row is added
+                function measure() {
                     let w = 0
                     for (let i = 0; i < children.length; ++i)
                         w = Math.max(w, children[i].implicitWidth)
                     widest = w
+                }
+
+                onChildrenChanged: {
+                    measure()
                     for (let i = 0; i < children.length; ++i) {
                         const r = children[i]
                         if (panelMenu.known.indexOf(r) >= 0)
                             continue
                         panelMenu.known.push(r)
+                        r.implicitWidthChanged.connect(column.measure)
                         r.width = Qt.binding(() => column.width)
                         if (r instanceof T.MenuItem) {
                             r.highlighted = Qt.binding(() => column.children[panelMenu.currentIndex] === r)

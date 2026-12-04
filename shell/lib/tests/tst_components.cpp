@@ -202,6 +202,34 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(menu, "close");
     }
 
+    // A row whose label changes after it is added (a translation, a font
+    // loaded late) widens the menu instead of being cut
+    void panelMenuWidensForLateText()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  width: 400; height: 300; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  property alias row: r\n"
+                              "  Item { id: anchor; y: 250; width: 40; height: 40 }\n"
+                              "  function show() { m.open(anchor, 20) }\n"
+                              "  PanelMenu { id: m; RayeMenuItem { id: r; text: 'A' } }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        auto *row = o->property("row").value<QObject *>();
+        QVERIFY(menu && row);
+        QMetaObject::invokeMethod(o.get(), "show");
+        QTest::qWait(50);
+        const qreal before = menu->property("contentWidth").toReal();
+        row->setProperty("text", u"Network and internet settings, a long label"_s);
+        QTRY_VERIFY(menu->property("contentWidth").toReal() > before);
+        QTRY_VERIFY(menu->property("contentWidth").toReal() >= row->property("implicitWidth").toReal());
+        QMetaObject::invokeMethod(menu, "close");
+    }
+
     void tokens()
     {
         QQmlEngine engine;
