@@ -41,6 +41,7 @@ private Q_SLOTS:
 private:
     void refresh();
     void added(const QString &udi);
+    void mountVolume(const QString &volumeUdi);
     void tornDown(const QString &driveUdi, bool ok);
     void powerOff(const RayeDevices::Device &device);
     const RayeDevices::Device *deviceOf(const QString &udi) const;
@@ -53,6 +54,7 @@ private:
     QHash<QString, bool> m_failed;
     // drives a plug-in toast was shown for (once each)
     QSet<QString> m_greeted;
+    QSet<QString> m_mounting;
     // plug-in toasts waiting for a click: notification id -> volume
     QHash<uint, QString> m_toasts;
 };
