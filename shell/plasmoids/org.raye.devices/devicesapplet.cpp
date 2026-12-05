@@ -152,6 +152,23 @@ void RayeDevicesApplet::added(const QString &udi)
            first->udi);
 }
 
+void RayeDevicesApplet::mountVolume(const QString &volumeUdi)
+{
+    if (m_mounting.contains(volumeUdi))
+        return;
+    Solid::Device dev(volumeUdi);
+    auto *access = dev.as<Solid::StorageAccess>();
+    if (!access || access->isAccessible())
+        return;
+    m_mounting.insert(volumeUdi);
+    connect(access, &Solid::StorageAccess::setupDone, this,
+            [this, volumeUdi](Solid::ErrorType, const QVariant &, const QString &) {
+                m_mounting.remove(volumeUdi);
+                refresh();
+            }, Qt::SingleShotConnection);
+    access->setup();
+}
+
 void RayeDevicesApplet::notificationAction(uint id, const QString &action)
 {
     const QString udi = m_toasts.take(id);
