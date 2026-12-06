@@ -72,6 +72,7 @@ Item {
         screenRect = w && w.screen ? Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height)
                                    : Qt.rect(0, 0, 0, 0)
         // the window keeps the size of a longer menu shown before
+        column.measure()
         window.width = frame.width
         window.height = frame.height
         place()
@@ -141,7 +142,12 @@ Item {
             implicitHeight: Math.ceil(column.implicitHeight) + 2 * padding
             width: implicitWidth
             height: implicitHeight
-            onWidthChanged: if (window.visible) panelMenu.place()
+            onWidthChanged: {
+                if (window.visible) {
+                    window.width = width
+                    panelMenu.place()
+                }
+            }
             onHeightChanged: {
                 if (window.visible) {
                     window.height = height

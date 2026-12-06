@@ -227,6 +227,9 @@ private Q_SLOTS:
         row->setProperty("text", u"Network and internet settings, a long label"_s);
         QTRY_VERIFY(menu->property("contentWidth").toReal() > before);
         QTRY_VERIFY(menu->property("contentWidth").toReal() >= row->property("implicitWidth").toReal());
+        auto *dialog = menu->findChild<QWindow *>();
+        QVERIFY(dialog);
+        QTRY_VERIFY(dialog->width() >= int(menu->property("contentWidth").toReal()));
         QMetaObject::invokeMethod(menu, "close");
     }
 
