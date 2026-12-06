@@ -390,9 +390,9 @@ PlasmoidItem {
                 anchors.bottomMargin: -clockButton.reachBottom
                 anchors.rightMargin: -clockButton.reachRight
                 acceptedButtons: Qt.RightButton
-                onClicked: mouse => {
+                onClicked: {
                     clockMenuLoader.active = true
-                    clockMenuLoader.item.open(clockButton, mouse.x)
+                    clockMenuLoader.item.open(clockButton, clockButton.width / 2)
                 }
             }
         }
