@@ -58,9 +58,17 @@ void RayeDevicesApplet::init()
                                               SLOT(notificationAction(uint, QString)));
     }
     refresh();
-    // the devices that are there at login were plugged in before: no toast
-    for (const Device &d : std::as_const(m_devices))
+    // the devices that are there at login were plugged in before: no toast,
+    // but mount their volumes so they are ready in Files
+    for (const Device &d : std::as_const(m_devices)) {
         m_greeted.insert(d.udi);
+        if (s_greeter == this) {
+            for (const Volume &v : d.volumes) {
+                if (!v.mounted)
+                    mountVolume(v.udi);
+            }
+        }
+    }
 }
 
 static Kind kindOf(const Solid::StorageDrive *drive)
@@ -127,26 +135,43 @@ const Device *RayeDevicesApplet::deviceOf(const QString &udi) const
 void RayeDevicesApplet::added(const QString &udi)
 {
     refresh();
-    const Device *d = deviceOf(udi);
-    if (!d || s_greeter != this || m_greeted.contains(d->udi))
+    const Device *found = deviceOf(udi);
+    if (!found || s_greeter != this)
         return;
+    const Device d = *found;
+    if (m_greeted.contains(d.udi)) {
+        for (const Volume &v : d.volumes) {
+            if (!v.mounted)
+                mountVolume(v.udi);
+        }
+        return;
+    }
     // a drive's volumes come one after the other: greet the drive once
-    m_greeted.insert(d->udi);
-    const Volume *first = d->volumes.isEmpty() ? nullptr : &d->volumes.first();
+    m_greeted.insert(d.udi);
+    const Volume *first = d.volumes.isEmpty() ? nullptr : &d.volumes.first();
     if (!first)
         return;
     const KConfigGroup group = KSharedConfig::openConfig(u"rayeshellrc"_s)->group(u"AutoPlay"_s);
-    if (!group.readEntry("Enabled", true))
-        return;
+    const bool autoPlayOn = group.readEntry("Enabled", true);
     const QString drive = group.readEntry("RemovableDrive", QString());
-    const QString choice = autoPlay(d->kind == Kind::MemoryCard ? group.readEntry("MemoryCard", drive) : drive);
-    if (choice == u"nothing"_s)
-        return;
+    const QString choice = autoPlayOn
+        ? autoPlay(d.kind == Kind::MemoryCard ? group.readEntry("MemoryCard", drive) : drive)
+        : u"nothing"_s;
     if (choice == u"open"_s) {
         open(first->udi);
+        for (const Volume &v : d.volumes) {
+            if (!v.mounted && v.udi != first->udi)
+                mountVolume(v.udi);
+        }
         return;
     }
-    notify(plugTitle(*d), plugBody(),
+    for (const Volume &v : d.volumes) {
+        if (!v.mounted)
+            mountVolume(v.udi);
+    }
+    if (choice == u"nothing"_s)
+        return;
+    notify(plugTitle(d), plugBody(),
            {u"default"_s, QString(), u"open"_s, i18nc("@action:button notification", "Open folder to view files"),
             u"nothing"_s, i18nc("@action:button notification", "Take no action")},
            first->udi);
@@ -196,7 +221,8 @@ void RayeDevicesApplet::open(const QString &volumeUdi)
                     show(access->filePath());
                 refresh();
             }, Qt::SingleShotConnection);
-    access->setup();
+    if (!m_mounting.contains(volumeUdi))
+        access->setup();
 }
 
 void RayeDevicesApplet::eject(const QString &driveUdi)
