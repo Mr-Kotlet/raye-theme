@@ -1,22 +1,31 @@
+raye-theme (1.0.9) resolute; urgency=medium
+
+  * Auto-mount removable USB drives on plug-in and at login.
+  * Fix taskbar context menu window width clipping long labels.
+  * Fix taskbar clock line height in Arabic locales and add nvidia-settings icon.
+
+ -- techoraye <contact.techoraye@pm.me>  Sun, 06 Dec 2026 03:35:00 -0500
+
+
 raye-theme (1.0.8) resolute; urgency=medium
 
   * Taskbar menus are wide enough for their labels.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 04 Dec 2026 15:29:40 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 04 Dec 2026 15:29:40 +0000
 
 raye-theme (1.0.7) resolute; urgency=medium
 
   * Bluetooth: headsets, earbuds, mice, keyboards and other devices show
     their own icon in quick settings instead of a blank page.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 04 Dec 2026 01:30:51 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 04 Dec 2026 01:30:51 +0000
 
 raye-theme (1.0.6) resolute; urgency=medium
 
   * The Secure Boot code at start-up now shows on a Raye screen instead of
     plain text.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 03 Dec 2026 18:13:17 +0000
+ -- techoraye <contact.techoraye@pm.me>  Thu, 03 Dec 2026 18:13:17 +0000
 
 raye-theme (1.0.5) resolute; urgency=medium
 
@@ -25,14 +34,14 @@ raye-theme (1.0.5) resolute; urgency=medium
   * Lock screen: the clock, the date and the media card can each be turned
     off in Settings > Personalization > Lock screen.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 02 Dec 2026 21:13:51 +0000
+ -- techoraye <contact.techoraye@pm.me>  Wed, 02 Dec 2026 21:13:51 +0000
 
 raye-theme (1.0.4) resolute; urgency=high
 
   * Start menu: after Show Alternatives and back, Start comes back right
     before the taskbar at the next sign-in.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 02 Dec 2026 16:02:32 +0000
+ -- techoraye <contact.techoraye@pm.me>  Wed, 02 Dec 2026 16:02:32 +0000
 
 raye-theme (1.0.3) resolute; urgency=high
 
@@ -42,7 +51,7 @@ raye-theme (1.0.3) resolute; urgency=high
     view until you pick one, and a key typed on a screen brings the
     sign-in there.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 20:48:25 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 27 Nov 2026 20:48:25 +0000
 
 raye-theme (1.0.2) resolute; urgency=high
 
@@ -51,7 +60,7 @@ raye-theme (1.0.2) resolute; urgency=high
     and leave a desktop hard to use. Lining them up comes back in 1.1,
     done another way.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 05:17:42 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 27 Nov 2026 05:17:42 +0000
 
 raye-theme (1.0.1) resolute; urgency=high
 
@@ -59,7 +68,7 @@ raye-theme (1.0.1) resolute; urgency=high
     the pinned apps in your order, then the open ones in one order shared
     by all the screens. Moving an app on one screen moves it on the others.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 27 Nov 2026 02:18:24 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 27 Nov 2026 02:18:24 +0000
 
 raye-theme (1.0~rc3) resolute; urgency=medium
 
@@ -80,7 +89,7 @@ raye-theme (1.0~rc3) resolute; urgency=medium
   * Raye's shell, sign-in screen, lock screen and boot screen are now
     available in Spanish, German, Brazilian Portuguese and Italian.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 26 Nov 2026 03:00:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Thu, 26 Nov 2026 03:00:00 +0000
 
 raye-theme (1.0~rc2) resolute; urgency=medium
 
@@ -90,7 +99,7 @@ raye-theme (1.0~rc2) resolute; urgency=medium
     new Raye logo instead of the eye.
   * fastfetch shows the new Raye logo instead of the eye.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 25 Nov 2026 19:30:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Wed, 25 Nov 2026 19:30:00 +0000
 
 raye-theme (1.0~rc1) resolute; urgency=medium
 
@@ -128,7 +137,7 @@ raye-theme (1.0~rc1) resolute; urgency=medium
   * If a Hyprland setup you installed stops at once, the next sign-in uses
     Raye's settings again.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 25 Nov 2026 12:00:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Wed, 25 Nov 2026 12:00:00 +0000
 
 raye-theme (1.0~beta2.3) resolute; urgency=medium
 
@@ -138,14 +147,14 @@ raye-theme (1.0~beta2.3) resolute; urgency=medium
   * Hyprland skips the apps KDE settings say not to start at sign-in, like
     KGpg, the same as Plasma.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sat, 21 Nov 2026 05:17:06 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sat, 21 Nov 2026 05:17:06 +0000
 
 raye-theme (1.0~beta2.2) resolute; urgency=medium
 
   * Hyprland with two screens: each screen gets its own taskbar and
     wallpaper, instead of both taskbars stacked on the first screen.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sat, 21 Nov 2026 04:50:22 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sat, 21 Nov 2026 04:50:22 +0000
 
 raye-theme (1.0~beta2.1) resolute; urgency=medium
 
@@ -164,7 +173,7 @@ raye-theme (1.0~beta2.1) resolute; urgency=medium
   * Going back to Plasma from Hyprland leaves nothing of Hyprland behind
     for the apps Plasma starts.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sat, 21 Nov 2026 12:00:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sat, 21 Nov 2026 12:00:00 +0000
 
 raye-theme (1.0~beta2) resolute; urgency=medium
 
@@ -204,21 +213,21 @@ raye-theme (1.0~beta2) resolute; urgency=medium
     version of the system being prepared) instead of holding a number with
     no word.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 19 Nov 2026 10:00:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Thu, 19 Nov 2026 10:00:00 +0000
 
 raye-theme (1.0~beta1) resolute; urgency=medium
 
   * Web apps installed from a browser show their own icon and name on the
     taskbar.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 19 Nov 2026 06:00:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Thu, 19 Nov 2026 06:00:00 +0000
 
 raye-theme (0.5.13~beta1) resolute; urgency=medium
 
   * Taskbar: a button let go past either end of the row no longer jumps out
     to the pointer and slides back; it lands from where it was shown.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 17:02:08 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 17:02:08 +0000
 
 raye-theme (0.5.12~beta1) resolute; urgency=medium
 
@@ -226,7 +235,7 @@ raye-theme (0.5.12~beta1) resolute; urgency=medium
     after an install. Shown again in updates mode, the theme now waits for
     Raye Update's words instead of starting over at 0%.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 16:04:19 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 16:04:19 +0000
 
 raye-theme (0.5.11~beta1) resolute; urgency=medium
 
@@ -236,7 +245,7 @@ raye-theme (0.5.11~beta1) resolute; urgency=medium
   * Minimizing a window shrinks it into its taskbar button (the taskbar
     tells the window manager where each button is).
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 15:05:49 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 15:05:49 +0000
 
 raye-theme (0.5.10~beta1) resolute; urgency=high
 
@@ -244,20 +253,20 @@ raye-theme (0.5.10~beta1) resolute; urgency=high
     and Options, and the other windows an open app shows next, keep their
     own size.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 14:12:15 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 14:12:15 +0000
 
 raye-theme (0.5.9~beta1) resolute; urgency=high
 
   * Only real app windows open maximized (a KWin script): fixed-size
     windows stay centred and the taskbar's menus open in their place again.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 13:54:56 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 13:54:56 +0000
 
 raye-theme (0.5.8~beta1) resolute; urgency=medium
 
   * Apps open maximized; they can still be restored or resized.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 13:03:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 13:03:00 +0000
 
 raye-theme (0.5.7~beta1) resolute; urgency=medium
 
@@ -270,7 +279,7 @@ raye-theme (0.5.7~beta1) resolute; urgency=medium
     300 ms, and only rebuilt when what it shows changes.
   * Quick settings: an eye button shows the typed Wi-Fi key to check it.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Mon, 16 Nov 2026 00:41:01 +0000
+ -- techoraye <contact.techoraye@pm.me>  Mon, 16 Nov 2026 00:41:01 +0000
 
 raye-theme (0.5.6~beta1) resolute; urgency=medium
 
@@ -279,7 +288,7 @@ raye-theme (0.5.6~beta1) resolute; urgency=medium
   * In light mode the taskbar is light and its text dark: the search box,
     the clock and the date can be read again.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sun, 15 Nov 2026 00:29:17 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sun, 15 Nov 2026 00:29:17 +0000
 
 raye-theme (0.5.2~beta1) resolute; urgency=medium
 
@@ -287,7 +296,7 @@ raye-theme (0.5.2~beta1) resolute; urgency=medium
     that installs them, and never puts the update words back once the
     install is over.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 13 Nov 2026 20:46:35 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 13 Nov 2026 20:46:35 +0000
 
 raye-theme (0.5.1~beta1) resolute; urgency=medium
 
@@ -295,7 +304,7 @@ raye-theme (0.5.1~beta1) resolute; urgency=medium
   * The notification centre opens straight at its place on either screen,
     with the whole calendar, and many notifications no longer crash it.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 13 Nov 2026 16:45:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 13 Nov 2026 16:45:00 +0000
 
 raye-theme (0.5~beta1) resolute; urgency=medium
 
@@ -343,7 +352,7 @@ raye-theme (0.5~beta1) resolute; urgency=medium
   * Opening Start again right after closing it no longer uses the
     closing motion.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 12 Nov 2026 20:42:05 +0000
+ -- techoraye <contact.techoraye@pm.me>  Thu, 12 Nov 2026 20:42:05 +0000
 
 raye-theme (0.3~beta1) resolute; urgency=medium
 
@@ -385,14 +394,14 @@ raye-theme (0.3~beta1) resolute; urgency=medium
   * Background helpers no longer load the graphics driver at sign-in,
     about 130 MB less memory at idle. The KDE donation reminder is off.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 11 Nov 2026 13:00:33 +0000
+ -- techoraye <contact.techoraye@pm.me>  Wed, 11 Nov 2026 13:00:33 +0000
 
 raye-theme (0.2~beta2) resolute; urgency=medium
 
   * A Raye ring turns next to the pointer while an app starts.
   * Dragging a window to the top of the screen shows where it will snap.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sun, 08 Nov 2026 14:30:10 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sun, 08 Nov 2026 14:30:10 +0000
 
 raye-theme (0.2~beta1) resolute; urgency=medium
 
@@ -411,7 +420,7 @@ raye-theme (0.2~beta1) resolute; urgency=medium
   * Apps saved from a browser keep a real icon, and a file of no known type
     is a blank page instead of a question mark.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Sun, 08 Nov 2026 11:07:43 +0000
+ -- techoraye <contact.techoraye@pm.me>  Sun, 08 Nov 2026 11:07:43 +0000
 
 raye-theme (0.1~dev7) resolute; urgency=medium
 
@@ -426,7 +435,7 @@ raye-theme (0.1~dev7) resolute; urgency=medium
     new account runs, and the wheel block sits last and inside a try, so a
     failure there can never cost someone their taskbar.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 04 Nov 2026 11:10:00 -0500
+ -- techoraye <contact.techoraye@pm.me>  Wed, 04 Nov 2026 11:10:00 -0500
 
 raye-theme (0.1~dev6) resolute; urgency=medium
 
@@ -436,7 +445,7 @@ raye-theme (0.1~dev6) resolute; urgency=medium
   * New packages raye-style, raye-shell, raye-icon-theme, raye-cursor-theme,
     raye-sound-theme, sddm-theme-raye and raye-polkit-agent.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Fri, 30 Oct 2026 08:20:00 +0000
+ -- techoraye <contact.techoraye@pm.me>  Fri, 30 Oct 2026 08:20:00 +0000
 
 raye-theme (0.1~dev5) resolute; urgency=medium
 
@@ -449,7 +458,7 @@ raye-theme (0.1~dev5) resolute; urgency=medium
     pill under each open app (violet for the active one), no more long
     dashed line.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 29 Oct 2026 00:16:00 -0400
+ -- techoraye <contact.techoraye@pm.me>  Thu, 29 Oct 2026 00:16:00 -0400
 
 raye-theme (0.1~dev4) resolute; urgency=medium
 
@@ -465,14 +474,14 @@ raye-theme (0.1~dev4) resolute; urgency=medium
     open apps (violet for the active one) instead of a block, rounded
     hover. Start menu shows pinned apps as a grid.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 28 Oct 2026 19:58:50 -0400
+ -- techoraye <contact.techoraye@pm.me>  Wed, 28 Oct 2026 19:58:50 -0400
 
 raye-theme (0.1~dev3) resolute; urgency=medium
 
   * Login screen background is the Raye wallpaper (the override file
     was installed under the wrong name).
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 28 Oct 2026 18:34:58 -0400
+ -- techoraye <contact.techoraye@pm.me>  Wed, 28 Oct 2026 18:34:58 -0400
 
 raye-theme (0.1~dev2) resolute; urgency=medium
 
@@ -481,11 +490,11 @@ raye-theme (0.1~dev2) resolute; urgency=medium
   * 48 px taskbar, quieter tray, Windows shortcuts.
   * No Discover launcher on the taskbar.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 28 Oct 2026 16:51:19 -0400
+ -- techoraye <contact.techoraye@pm.me>  Wed, 28 Oct 2026 16:51:19 -0400
 
 raye-theme (0.1~dev1) resolute; urgency=medium
 
   * First Raye look: night wallpaper, the eye as Start button and logo,
     a centred taskbar, the boot screen and the login splash.
 
- -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 28 Oct 2026 13:45:00 -0400
+ -- techoraye <contact.techoraye@pm.me>  Wed, 28 Oct 2026 13:45:00 -0400
