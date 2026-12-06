@@ -93,6 +93,8 @@ T.AbstractButton {
                     font.family: "Inter"
                     font.pixelSize: 12
                     font.features: { "tnum": 1 }
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 16
                     // never cut across a narrow bar: the type gives way first
                     width: clock.vertical ? Math.min(implicitWidth, clock.lineRoom) : implicitWidth
                     fontSizeMode: clock.vertical ? Text.HorizontalFit : Text.FixedSize
@@ -120,6 +122,8 @@ T.AbstractButton {
                     font.family: "Inter"
                     font.pixelSize: 12
                     font.features: { "tnum": 1 }
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 16
                     width: clock.vertical ? Math.min(implicitWidth, clock.lineRoom) : implicitWidth
                     fontSizeMode: clock.vertical ? Text.HorizontalFit : Text.FixedSize
                     minimumPixelSize: 8

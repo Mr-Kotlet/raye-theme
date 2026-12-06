@@ -395,6 +395,16 @@ def _run(g: Grid, n: int, ink: str) -> None:
     g.fill(poly((9.5, 9.5), (16, 13.2), (9.5, 17)))
 
 
+def _gpu(g: Grid, n: int, ink: str) -> None:
+    g.fill(rrect(2, 5, 20, 13, 2.5))
+    g.fill(rrect(5, 18.5, 11, 2, 0.8))
+    g.fill(circle(15.5, 11.5, 4.0), ink)
+    if n > 16:
+        g.fill(circle(15.5, 11.5, 1.5))
+        g.fill(rrect(4.5, 8.2, 4.5, 1.8, 0.9), ink)
+        g.fill(rrect(4.5, 13.0, 4.5, 1.8, 0.9), ink)
+
+
 EVERYDAY = {
     "system-file-manager": ("violet", _files, 0.7),
     "utilities-terminal": ("graphite", _terminal, 0.64),
@@ -425,6 +435,7 @@ EVERYDAY = {
     "raye-phone": ("green", _phone, 0.74),
     "raye-restore": ("amber", _restore, 0.66),
     "system-run": ("graphite", _run, 0.7),
+    "nvidia-settings": ("green", _gpu, 0.72),
 }
 TONE_OF = {name: spec[0] for name, spec in EVERYDAY.items()}
 
