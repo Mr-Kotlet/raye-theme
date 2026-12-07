@@ -1,0 +1,6 @@
+# Pin Raye Community next to Raye Settings on the taskbar for existing
+# accounts once after the update: see raye-taskbar-community-pin.sh
+Version=6
+
+Id=raye-taskbar-community-pin-1
+Script=raye-taskbar-community-pin.sh

@@ -40,7 +40,7 @@ Combine=always
 SmallButtons=never
 RecentSearches=true
 EndTask=false
-Pinned=org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop
+Pinned=org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop
 
 [Tray]
 HiddenMenu=true
