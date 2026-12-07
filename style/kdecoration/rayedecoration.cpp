@@ -410,6 +410,7 @@ void Decoration::recalculateBorders()
     // an invisible 8 px resize band outside the window (Windows)
     const qreal extSize = KDecoration3::snapToPixelGrid(8 * unit(), window()->nextScale());
     qreal extSides = 0;
+    qreal extTop = 0;
     qreal extBottom = 0;
     if (hasNoBorders()) {
         if (!isMaximizedHorizontally()) {
@@ -417,18 +418,28 @@ void Decoration::recalculateBorders()
         }
         if (!isMaximizedVertically()) {
             extBottom = extSize;
+            if (hideTitleBar()) {
+                extTop = extSize;
+            }
         }
 
     } else if (hasNoSideBorders() && !isMaximizedHorizontally()) {
         extSides = extSize;
     }
 
-    setResizeOnlyBorders(QMarginsF(extSides, 0, extSides, extBottom));
+    setResizeOnlyBorders(QMarginsF(extSides, extTop, extSides, extBottom));
 
-    // bottom corners round like the top ones; KWin clips the window to them
+    // bottom corners round like the top ones; KWin clips the window to them.
+    // When the decoration title bar is hidden (e.g. Files drawing its own tab
+    // bar), the client surface extends to the top edge, so KWin must round the
+    // top corners too or the square client covers the rounded outline arc.
     const auto c(corners());
+    const bool roundTop(hideTitleBar() && hasNoBorders() && m_internalSettings->roundedCorners());
     const bool roundBottom(hasNoBorders() && m_internalSettings->roundedCorners());
-    setBorderRadius(KDecoration3::BorderRadius(0, 0, roundBottom ? c.bottomRight : 0, roundBottom ? c.bottomLeft : 0));
+    setBorderRadius(KDecoration3::BorderRadius(roundTop ? c.topLeft : 0,
+                                               roundTop ? c.topRight : 0,
+                                               roundBottom ? c.bottomRight : 0,
+                                               roundBottom ? c.bottomLeft : 0));
 
     if (isMaximized() || !outlinesEnabled()) {
         setBorderOutline(KDecoration3::BorderOutline());

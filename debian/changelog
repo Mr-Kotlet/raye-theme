@@ -1,3 +1,16 @@
+raye-theme (1.0.11) resolute; urgency=medium
+
+  * Hide Plasma "Configure…" and "Show Alternatives…" menu items on Raye
+    taskbar applets (including Start, Search, and Task View).
+  * Round top client corners and provide an outside top resize band on windows
+    using HideTitleBar (such as Raye Files) so top corners match the window
+    outline and clip the red Close hover cleanly.
+  * Center taskbar context menus above their button, clamp them inside all
+    screen borders, and close them when opening KDE tray context menus.
+  * Add DankMaterialShell support on Hyprland and cleaner sign-in screen.
+
+ -- techoraye <contact.techoraye@pm.me>  Mon, 07 Dec 2026 01:00:00 +0000
+
 raye-theme (1.0.9) resolute; urgency=medium
 
   * Auto-mount removable USB drives on plug-in and at login.

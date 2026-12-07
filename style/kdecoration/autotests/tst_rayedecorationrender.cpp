@@ -51,6 +51,7 @@ struct WindowState {
     bool maximized = false;
     qreal scale = 1.0;
     QString caption = QStringLiteral("Document - Notepad");
+    QString windowClass = QStringLiteral("notepad");
 };
 
 class Window : public KDecoration3::DecoratedWindowPrivateV4
@@ -123,7 +124,7 @@ public:
             return QColor();
         }
     }
-    QString windowClass() const override { return QStringLiteral("notepad"); }
+    QString windowClass() const override { return m_state->windowClass; }
     bool hasApplicationMenu() const override { return false; }
     bool isApplicationMenuActive() const override { return false; }
     void showApplicationMenu(int) override { }
@@ -403,6 +404,44 @@ private Q_SLOTS:
         QCOMPARE(m_decoration->borderRadius().bottomLeft(), 0.0);
         QCOMPARE(m_decoration->resizeOnlyBorders().left(), 0.0);
         shoot(QStringLiteral("night-100-maximized"));
+    }
+
+    // Windows whose title bar is hidden via a Windeco Exception (such as Files /
+    // org.kde.dolphin) draw their own top row up to y=0, so KWin must clip the
+    // top corners to match the rounded outline and keep an outside top resize band.
+    void hiddenTitleBarRoundsTopCorners()
+    {
+        const QString dir = qEnvironmentVariable("XDG_CONFIG_HOME");
+        QVERIFY(!dir.isEmpty());
+        QDir().mkpath(dir);
+        QFile f(dir + QStringLiteral("/rayerc"));
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write("[Windeco Exception 0]\nEnabled=true\nExceptionPattern=org\\\\.kde\\\\.dolphin\nExceptionType=0\nHideTitleBar=true\nMask=0\n");
+        f.close();
+
+        WindowState state;
+        state.windowClass = QStringLiteral("org.kde.dolphin");
+        build(state);
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
+
+        QCOMPARE(m_decoration->borderTop(), 0.0);
+        QCOMPARE(m_decoration->borderRadius().topLeft(), 8.0);
+        QCOMPARE(m_decoration->borderRadius().topRight(), 8.0);
+        QCOMPARE(m_decoration->borderRadius().bottomLeft(), 8.0);
+        QCOMPARE(m_decoration->borderRadius().bottomRight(), 8.0);
+        QCOMPARE(m_decoration->borderOutline().radius().topRight(), 8.0);
+        QCOMPARE(m_decoration->resizeOnlyBorders().top(), 8.0);
+
+        state.maximized = true;
+        build(state);
+        QCOMPARE(m_decoration->borderRadius().topLeft(), 0.0);
+        QCOMPARE(m_decoration->borderRadius().topRight(), 0.0);
+        QCOMPARE(m_decoration->resizeOnlyBorders().top(), 0.0);
+
+        QFile::remove(f.fileName());
+        Q_EMIT m_settings->reconfigured();
+        QTest::qWait(50);
     }
 
     void closeTurnsRed()

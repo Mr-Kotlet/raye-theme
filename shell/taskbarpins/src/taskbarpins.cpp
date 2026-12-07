@@ -27,12 +27,17 @@ K_PLUGIN_CLASS_WITH_JSON(TaskbarPins, "metadata.json")
 
 static const QStringList s_taskManagers = {u"org.kde.plasma.icontasks"_s, u"org.kde.plasma.taskmanager"_s};
 // applets of the taskbar whose Plasma settings stay out of their menus
-// (the Raye ones have none to show)
+// (including Raye's own taskbar applets such as Start, so Plasma never
+// shows "Configure 'Start'…" or "Show Alternatives…" on the taskbar)
 static const QStringList s_noSettings = {u"org.kde.plasma.icontasks"_s, u"org.kde.plasma.taskmanager"_s,
                                          u"org.kde.plasma.systemtray"_s, u"org.kde.plasma.digitalclock"_s,
-                                         u"org.kde.plasma.kickoff"_s, u"org.kde.plasma.showdesktop"_s};
+                                         u"org.kde.plasma.kickoff"_s, u"org.kde.plasma.showdesktop"_s,
+                                         u"org.raye.start"_s, u"org.raye.taskbar"_s,
+                                         u"org.raye.clock"_s, u"org.raye.quicksettings"_s,
+                                         u"org.raye.devices"_s};
 static const char s_lastPins[] = "_rayeLastLaunchers";
 static const char s_watched[] = "_rayeWatched";
+static const char s_noSettingsWatched[] = "_rayeNoSettingsWatched";
 static const char s_queued[] = "_rayeQueued";
 static const char s_reading[] = "_rayeReading";
 
@@ -214,14 +219,20 @@ static QStringList launchersOf(Plasma::Applet *a)
     return item ? item->property().toStringList() : QStringList();
 }
 
-// "Configure Icons-Only Task Manager…": Plasma shows it again when the
-// widgets get locked or unlocked, so it is hidden again then
+// "Configure Icons-Only Task Manager…", "Configure 'Start'…", "Show Alternatives…":
+// Plasma shows them again when widgets lock/unlock or when an applet builds its
+// actions lazily, so hide both the actions and their localized menu entries.
 void TaskbarPins::hideSettingsEntries(Plasma::Applet *applet)
 {
-    if (QAction *configure = applet->internalAction(u"configure"_s))
-        configure->setVisible(false);
-    if (QAction *alternatives = applet->internalAction(u"alternatives"_s))
-        alternatives->setVisible(false);
+    for (const QString &name : {u"configure"_s, u"alternatives"_s}) {
+        QAction *action = applet->internalAction(name);
+        if (!action)
+            continue;
+        action->setVisible(false);
+        const QString text = action->text().remove(QLatin1Char('&'));
+        if (!text.isEmpty() && !MenuWords::hidden().contains(text))
+            MenuWords::hidden().append(text);
+    }
 }
 
 void TaskbarPins::watch(Plasma::Applet *applet)
@@ -246,8 +257,12 @@ void TaskbarPins::watch(Plasma::Applet *applet)
             }
         }
     }
-    if (s_noSettings.contains(applet->pluginMetaData().pluginId()) && !applet->property(s_watched).toBool()) {
+    if (s_noSettings.contains(applet->pluginMetaData().pluginId()) && !applet->property(s_noSettingsWatched).toBool()) {
+        applet->setProperty(s_noSettingsWatched, true);
         hideSettingsEntries(applet);
+        QTimer::singleShot(0, applet, [this, applet] {
+            hideSettingsEntries(applet);
+        });
         connect(applet, &Plasma::Applet::immutabilityChanged, applet, [this, applet] {
             hideSettingsEntries(applet);
         });
