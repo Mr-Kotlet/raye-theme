@@ -495,9 +495,11 @@ Item {
         objectName: "snapFlyout"
         property var window: null
         location: PlasmaCore.Types.Floating
-        flags: Qt.Popup | Qt.X11BypassWindowManagerHint
+        flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         hideOnWindowDeactivate: true
         visible: false
+        onActiveChanged: if (!active && visible) visible = false
+        Component.onDestruction: visible = false
 
         function open(w, anchor, numbered) {
             window = w;
@@ -765,9 +767,11 @@ Item {
         property var zone: null
         property var candidates: []
         location: PlasmaCore.Types.Floating
-        flags: Qt.Popup | Qt.X11BypassWindowManagerHint
+        flags: Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
         hideOnWindowDeactivate: true
         visible: false
+        onActiveChanged: if (!active && visible) visible = false
+        Component.onDestruction: visible = false
 
         function start(w, l, filledZones, a, o, g) {
             window = w;
