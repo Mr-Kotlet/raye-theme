@@ -299,7 +299,9 @@ FocusScope {
                 // the window manager learns where this button is, for the
                 // minimize animation into it
                 function publishGeometry() {
-                    if (taskBar.controller && typeof taskBar.controller.publishGeometry === "function")
+                    if (typeof taskBar === "undefined" || !taskBar || !taskBar.controller)
+                        return
+                    if (typeof taskBar.controller.publishGeometry === "function")
                         taskBar.controller.publishGeometry(index, taskButton)
                 }
                 onXChanged: Qt.callLater(publishGeometry)

@@ -33,6 +33,8 @@ Item {
 
     signal closed()
 
+    Component.onDestruction: window.visible = false
+
     function addItem(item) {
         item.parent = column
     }
@@ -138,6 +140,7 @@ Item {
         hideOnWindowDeactivate: true
         visible: false
         onVisibleChanged: if (!visible) panelMenu.closed()
+        onActiveChanged: if (!active && visible) panelMenu.close()
 
         mainItem: FocusScope {
             id: frame
