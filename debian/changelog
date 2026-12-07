@@ -1,3 +1,12 @@
+raye-theme (1.0.12) resolute; urgency=medium
+
+  * Add Ukrainian translations for Raye shell components and style.
+  * Declare the Plasma Wayland protocols build dependency.
+  * Declare the Plasma Activities build dependency.
+  * Declare and generate the French test locale in clean build chroots.
+
+ -- Raye Linux <raye-linux@users.noreply.github.com>  Mon, 07 Dec 2026 09:16:15 +0000
+
 raye-theme (1.0.11) resolute; urgency=medium
 
   * Hide Plasma "Configure…" and "Show Alternatives…" menu items on Raye
