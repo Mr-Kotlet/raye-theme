@@ -82,6 +82,7 @@ void SettingsProvider::reconfigure()
         Q_EMIT lookChanged();
     }
 
+    m_config->reparseConfiguration();
     ExceptionList exceptions;
     exceptions.readConfig(m_config);
     m_exceptions = exceptions.get();
