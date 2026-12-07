@@ -52,7 +52,7 @@ constexpr Key Table[] = {
     {"Taskbar", "RecentSearches", Kind::Bool, "true"},
     {"Taskbar", "EndTask", Kind::Bool, "false"},
     {"Taskbar", "Pinned", Kind::DesktopIds,
-     "org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop"},
+     "org.kde.dolphin.desktop,firefox.desktop,org.raye.store.desktop,org.raye.settings.desktop,raye-community.desktop"},
     {"Tray", "HiddenMenu", Kind::Bool, "true"},
     {"Tray", "Shown", Kind::Strings, ""},
     {"Tray", "Hidden", Kind::Strings, ""},

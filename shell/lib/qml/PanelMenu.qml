@@ -63,7 +63,8 @@ Item {
 
     function open(item, at) {
         currentIndex = -1
-        const p = item.mapToGlobal(at, 0)
+        const xAt = at === undefined ? item.width / 2 : at
+        const p = item.mapToGlobal(xAt, 0)
         bottomCentre = Qt.point(p.x, p.y - (ShellTokens.taskbarHeight - item.height) / 2 - ShellTokens.flyoutGap)
         const top = item.mapToGlobal(0, 0)
         anchorRect = BarEdge.vertical(edge) ? { x: top.x, y: top.y, width: item.width, height: item.height }
@@ -88,15 +89,18 @@ Item {
         if (BarEdge.normal(edge) !== "bottom" && screenRect.width > 0) {
             const at = BarEdge.place(edge, screenRect, ShellTokens.taskbarHeight, ShellTokens.flyoutGap,
                                      frame.width, frame.height, fromLeft ? "anchorStart" : "anchor", anchorRect, 8)
-            window.x = at.x
-            window.y = at.y
+            window.x = Math.round(BarEdge.clamp(at.x, screenRect.x + 8, screenRect.x + screenRect.width - frame.width - 8))
+            window.y = Math.round(BarEdge.clamp(at.y, screenRect.y + 8, screenRect.y + screenRect.height - frame.height - 8))
             return
         }
         let x = Math.round(fromLeft ? bottomCentre.x : bottomCentre.x - frame.width / 2)
+        let y = Math.round(bottomCentre.y - frame.height)
         if (screenRect.width > 0)
-            x = Math.max(screenRect.x + 8, Math.min(x, screenRect.x + screenRect.width - frame.width - 8))
+            x = Math.round(BarEdge.clamp(x, screenRect.x + 8, screenRect.x + screenRect.width - frame.width - 8))
+        if (screenRect.height > 0)
+            y = Math.round(BarEdge.clamp(y, screenRect.y + 8, screenRect.y + screenRect.height - frame.height - 8))
         window.x = x
-        window.y = Math.round(bottomCentre.y - frame.height)
+        window.y = y
     }
 
     function close() {
@@ -142,6 +146,7 @@ Item {
             implicitHeight: Math.ceil(column.implicitHeight) + 2 * padding
             width: implicitWidth
             height: implicitHeight
+            onActiveFocusChanged: if (!activeFocus && window.visible) panelMenu.close()
             onWidthChanged: {
                 if (window.visible) {
                     window.width = width

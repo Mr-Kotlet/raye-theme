@@ -19,6 +19,7 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/raye_launchfeedback.so
 ? usr/bin/raye-project
 ? usr/lib/systemd/user/plasma-kscreen-osd.service.d/*
 ? usr/share/kconf_update/raye-run-shortcut.*
+? usr/share/kconf_update/raye-taskbar-community-pin.*
 ? usr/share/applications/org.raye.*
 ? etc/xdg/rayeshellrc
 ? etc/xdg/menus/raye-applications.menu

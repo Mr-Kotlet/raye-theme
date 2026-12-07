@@ -167,9 +167,9 @@ PlasmoidItem {
             MouseArea {
                 anchors.fill: parent
                 acceptedButtons: Qt.RightButton
-                onClicked: mouse => {
+                onClicked: {
                     pillMenuLoader.active = true
-                    pillMenuLoader.item.open(pill, mouse.x)
+                    pillMenuLoader.item.open(pill, pill.width / 2)
                 }
             }
         }

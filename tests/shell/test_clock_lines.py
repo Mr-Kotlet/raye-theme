@@ -104,7 +104,12 @@ def font_of(name):
     fam = re.search(r'font\.family:\s*"([^"]+)"', b)
     size = re.search(r'font\.pixelSize:\s*(\d+)', b)
     assert fam and size, 'no font.family/font.pixelSize on the "%s" label' % name
-    return fam.group(1), int(size.group(1))
+    lh = re.search(r'lineHeight:\s*(\d+)', b)
+    lhm = re.search(r'lineHeightMode:\s*(Text\.\w+)', b)
+    extra = ""
+    if lhm and lh:
+        extra = "; lineHeightMode: %s; lineHeight: %s" % (lhm.group(1), lh.group(1))
+    return fam.group(1), int(size.group(1)), extra
 
 
 def column_block():
@@ -172,8 +177,8 @@ def test_the_designed_gap_is_room_and_not_a_token_gesture():
 # --- what it must measure, with the real font -----------------------------
 
 def probe(tmpdir):
-    fam_t, size_t = font_of("time")
-    fam_d, size_d = font_of("date")
+    fam_t, size_t, extra_t = font_of("time")
+    fam_d, size_d, extra_d = font_of("date")
     room = button_height()
     cases = json.dumps([[c[0], c[1]] for c in CASES])
     qml = """import QtQuick
@@ -185,9 +190,9 @@ Item {
     Column {
         id: col
         spacing: Logic.lineGap(t.implicitHeight, d.visible ? d.implicitHeight : 0, %(room)d)
-        Text { id: t; text: "21:24"; font.family: "%(famt)s"; font.pixelSize: %(sizet)d
+        Text { id: t; text: "21:24"; font.family: "%(famt)s"; font.pixelSize: %(sizet)d%(extrat)s
                font.features: { "tnum": 1 } }
-        Text { id: d; text: "06/11/2026"; font.family: "%(famd)s"; font.pixelSize: %(sized)d
+        Text { id: d; text: "06/11/2026"; font.family: "%(famd)s"; font.pixelSize: %(sized)d%(extrad)s
                font.features: { "tnum": 1 } }
     }
     Component.onCompleted: {
@@ -223,8 +228,8 @@ Item {
       Qt.exit(0)
     }
 }
-""" % dict(logic=LOGIC, room=room, famt=fam_t, sizet=size_t, famd=fam_d, sized=size_d,
-           cases=cases)
+""" % dict(logic=LOGIC, room=room, famt=fam_t, sizet=size_t, extrat=extra_t,
+           famd=fam_d, sized=size_d, extrad=extra_d, cases=cases)
     path = os.path.join(str(tmpdir), "probe.qml")
     with open(path, "w", encoding="utf-8") as f:
         f.write(qml)

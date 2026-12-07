@@ -233,6 +233,100 @@ private Q_SLOTS:
         QMetaObject::invokeMethod(menu, "close");
     }
 
+    // Plasma's Dialog::focusOutEvent leaves a hideOnWindowDeactivate dialog
+    // open when focus moves to any Qt::Popup window in the same process
+    // (such as a KDE system tray QMenu); a PanelMenu has no child popup
+    // windows of its own and must close as soon as it loses focus.
+    void panelMenuClosesOnPopupFocus()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  width: 400; height: 300; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  Item { id: anchor; y: 250; width: 40; height: 40 }\n"
+                              "  function show() { m.open(anchor, 20) }\n"
+                              "  PanelMenu { id: m; RayeMenuItem { text: 'Task Manager' } }\n"
+                              "}");
+        QVERIFY(o);
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(menu);
+        QMetaObject::invokeMethod(o.get(), "show");
+        auto *dialog = menu->findChild<QQuickWindow *>();
+        QVERIFY(dialog);
+        QTRY_VERIFY(dialog->isVisible());
+        QTRY_VERIFY(dialog->activeFocusItem());
+
+        QWindow otherPopup;
+        otherPopup.setFlags(Qt::Popup);
+        otherPopup.setGeometry(10, 10, 120, 80);
+        otherPopup.show();
+        otherPopup.requestActivate();
+        QTRY_COMPARE(QGuiApplication::focusWindow(), &otherPopup);
+
+        QTRY_VERIFY(!dialog->isVisible());
+        QVERIFY(!menu->property("opened").toBool());
+        otherPopup.close();
+    }
+
+    // Centered over the taskbar button by default and clamped inside all
+    // four screen borders so it never clips off-screen
+    void panelMenuCentersAndClampsToScreen()
+    {
+        QQmlEngine engine;
+        engineSetup(engine);
+        auto o = load(engine, "import QtQuick\nimport QtQuick.Window\nimport org.raye.shell\nimport org.raye.ui\n"
+                              "Window {\n"
+                              "  id: win\n"
+                              "  x: 0; y: 0; width: Screen.width; height: Screen.height; visible: true\n"
+                              "  property alias menu: m\n"
+                              "  Item { id: mid; x: Math.round(win.width / 2) - 20; y: win.height - 44; width: 40; height: 40 }\n"
+                              "  Item { id: leftEdge; x: 0; y: win.height - 44; width: 40; height: 40 }\n"
+                              "  Item { id: rightEdge; x: win.width - 40; y: win.height - 44; width: 40; height: 40 }\n"
+                              "  Item { id: topEdge; x: Math.round(win.width / 2) - 20; y: 4; width: 40; height: 40 }\n"
+                              "  function openMid() { m.open(mid) }\n"
+                              "  function openLeft() { m.open(leftEdge) }\n"
+                              "  function openRight() { m.open(rightEdge) }\n"
+                              "  function openTop() { m.open(topEdge) }\n"
+                              "  function midCentreX() { return mid.mapToGlobal(mid.width / 2, 0).x }\n"
+                              "  PanelMenu { id: m; RayeMenuItem { text: 'Adjust date and time' } RayeMenuItem { text: 'Taskbar settings' } }\n"
+                              "}");
+        QVERIFY(o);
+        auto *win = qobject_cast<QQuickWindow *>(o.get());
+        auto *menu = o->property("menu").value<QObject *>();
+        QVERIFY(win && menu && win->screen());
+        auto *dialog = menu->findChild<QQuickWindow *>();
+        QVERIFY(dialog);
+        const QRect screen = win->screen()->geometry();
+
+        // centred on a middle button
+        QMetaObject::invokeMethod(o.get(), "openMid");
+        QTRY_VERIFY(dialog->isVisible());
+        QVariant midX;
+        QMetaObject::invokeMethod(o.get(), "midCentreX", Q_RETURN_ARG(QVariant, midX));
+        QTRY_COMPARE(dialog->x(), qRound(midX.toReal() - dialog->width() / 2.0));
+        QMetaObject::invokeMethod(menu, "close");
+
+        // clamped to left screen border
+        QMetaObject::invokeMethod(o.get(), "openLeft");
+        QTRY_VERIFY(dialog->isVisible());
+        QTRY_VERIFY(dialog->x() >= screen.x() + 8);
+        QMetaObject::invokeMethod(menu, "close");
+
+        // clamped to right screen border
+        QMetaObject::invokeMethod(o.get(), "openRight");
+        QTRY_VERIFY(dialog->isVisible());
+        QTRY_VERIFY(dialog->x() + dialog->width() <= screen.x() + screen.width() - 8);
+        QMetaObject::invokeMethod(menu, "close");
+
+        // clamped to top screen border
+        QMetaObject::invokeMethod(o.get(), "openTop");
+        QTRY_VERIFY(dialog->isVisible());
+        QTRY_VERIFY(dialog->y() >= screen.y() + 8);
+        QMetaObject::invokeMethod(menu, "close");
+    }
+
     void tokens()
     {
         QQmlEngine engine;

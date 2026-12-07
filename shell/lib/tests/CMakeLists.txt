@@ -46,3 +46,8 @@ find_program(RAYE_QMLTESTRUNNER NAMES qmltestrunner
     HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib/qt6/bin REQUIRED)
 add_test(NAME lib-baredge COMMAND ${RAYE_QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_baredge.qml)
 set_tests_properties(lib-baredge PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+# once-per-user migration pinning Raye Community next to Settings
+add_test(NAME lib-community-pin-update COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tst_community_pin_update.sh
+         ${CMAKE_CURRENT_SOURCE_DIR}/../data/raye-taskbar-community-pin.sh)
+set_tests_properties(lib-community-pin-update PROPERTIES SKIP_RETURN_CODE 77)
