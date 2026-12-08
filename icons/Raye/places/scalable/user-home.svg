@@ -1981,10 +1981,10 @@
        d="M4 13A4 4 0 0 1 8 9H24L32 13H56A4 4 0 0 1 60 17V52A4 4 0 0 1 56 56H8A4 4 0 0 1 4 52Z"
        fill="url(#g2)"
        id="path8"
-       style="fill:#5b22d6;fill-opacity:1" /><path
+       style="fill:url(#g2);fill-opacity:1"/><path
        id="path222"
        style="fill:url(#linearGradient295);fill-opacity:1;filter:url(#filter2453)"
-       d="M 32 14 L 24 18 L 4 18 L 4 25 L 4 46 L 4 52 A 4 4 0 0 0 8 56 L 56 56 A 4 4 0 0 0 60 52 L 60 46 L 60 25 L 60 18 A 4 4 0 0 0 56 14 L 48 14 L 32 14 z " /><g
+       d="M 32 14 L 24 18 L 4 18 L 4 25 L 4 46 L 4 52 A 4 4 0 0 0 8 56 L 56 56 A 4 4 0 0 0 60 52 L 60 46 L 60 25 L 60 18 A 4 4 0 0 0 56 14 L 48 14 L 32 14 z "/><g
        transform="matrix(2.5954399,0,0,2.5954399,16.42736,22.528293)"
        opacity="0.8"
        id="g13"

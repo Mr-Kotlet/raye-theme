@@ -110,10 +110,10 @@
        d="m 300,13 a 4,4 0 0 1 4,-4 h 16 l 8,4 h 24 a 4,4 0 0 1 4,4 v 35 a 4,4 0 0 1 -4,4 h -48 a 4,4 0 0 1 -4,-4 z"
        fill="url(#g2)"
        id="path8-61"
-       style="fill:url(#linearGradient9)" /><path
+       style="fill:url(#linearGradient9)"/><path
        id="path222-5"
        style="fill:url(#linearGradient382);filter:url(#filter2447)"
-       d="m 328,14 -8,4 h -20 v 7 21 6 a 4,4 0 0 0 4,4 h 48 a 4,4 0 0 0 4,-4 V 46 25 18 a 4,4 0 0 0 -4,-4 h -8 z" /><g
+       d="m 328,14 -8,4 h -20 v 7 21 6 a 4,4 0 0 0 4,4 h 48 a 4,4 0 0 0 4,-4 V 46 25 18 a 4,4 0 0 0 -4,-4 h -8 z"/><g
        id="g25"
        style="opacity:0.8;stroke-width:0.888213"
        transform="matrix(1.1258567,0,0,1.1258567,-41.280998,-8.6628938)"><path
