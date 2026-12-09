@@ -12,6 +12,7 @@
 #pragma once
 
 #include <QObject>
+#include <QQuickItem>
 #include <QRect>
 #include <QScreen>
 #include <QStringList>
@@ -35,6 +36,8 @@ public:
 
     Q_INVOKABLE QScreen *screen() const;
     Q_INVOKABLE QRect geometry() const;
+    // the screen area left free by panels, for the screen showing item
+    Q_INVOKABLE QRect availableArea(QQuickItem *item) const;
 
     // KWin's answer, "" when there is none (a quick call: a moment at most)
     static QString kwinActiveOutput();

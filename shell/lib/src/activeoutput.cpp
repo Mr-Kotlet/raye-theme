@@ -6,6 +6,7 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QGuiApplication>
+#include <QQuickWindow>
 
 using namespace Qt::StringLiterals;
 
@@ -46,4 +47,11 @@ QRect ActiveOutput::geometry() const
 {
     const QScreen *s = screen();
     return s ? s->geometry() : QRect();
+}
+
+QRect ActiveOutput::availableArea(QQuickItem *item) const
+{
+    const QQuickWindow *w = item ? item->window() : nullptr;
+    const QScreen *s = w ? w->screen() : screen();
+    return s ? s->availableGeometry() : QRect();
 }

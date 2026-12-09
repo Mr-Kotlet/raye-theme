@@ -45,6 +45,7 @@ add_dependencies(tst_lib_components rayeshellplugin)
 find_program(RAYE_QMLTESTRUNNER NAMES qmltestrunner
     HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} /usr/lib/qt6/bin REQUIRED)
 add_test(NAME lib-baredge COMMAND ${RAYE_QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_baredge.qml)
+add_test(NAME lib-panelmenu-placement COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tst_panelmenu_placement.sh ${CMAKE_CURRENT_SOURCE_DIR}/..)
 set_tests_properties(lib-baredge PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
 # once-per-user migration pinning Raye Community next to Settings

@@ -71,9 +71,13 @@ Item {
         const top = item.mapToGlobal(0, 0)
         anchorRect = BarEdge.vertical(edge) ? { x: top.x, y: top.y, width: item.width, height: item.height }
                                             : { x: p.x, y: top.y, width: 0, height: item.height }
+        // the part of the screen panels leave free, so the menu never runs
+        // past an edge or under the taskbar
+        const area = ActiveOutput.availableArea(item)
         const w = item.Window.window
-        screenRect = w && w.screen ? Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height)
-                                   : Qt.rect(0, 0, 0, 0)
+        screenRect = area.width > 0 ? Qt.rect(area.x, area.y, area.width, area.height)
+                   : w && w.screen ? Qt.rect(w.screen.virtualX, w.screen.virtualY, w.screen.width, w.screen.height)
+                   : Qt.rect(0, 0, 0, 0)
         // the window keeps the size of a longer menu shown before
         column.measure()
         window.width = frame.width
@@ -135,7 +139,9 @@ Item {
         id: window
 
         location: PlasmaCore.Types.Floating
-        type: PlasmaCore.Dialog.PopupMenu
+        // AppletPopup: on Wayland a PopupMenu dialog does not keep the x it
+        // is given, and the menu ran past the screen edge
+        type: PlasmaCore.Dialog.AppletPopup
         backgroundHints: PlasmaCore.Dialog.NoBackground
         hideOnWindowDeactivate: true
         visible: false
