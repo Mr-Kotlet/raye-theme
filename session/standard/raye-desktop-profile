@@ -15,6 +15,7 @@
 set -u
 
 cfg=${XDG_CONFIG_HOME:-${HOME:-}/.config}
+state=${XDG_STATE_HOME:-${HOME:-}/.local/state}
 store=${XDG_DATA_HOME:-${HOME:-}/.local/share}/raye/desktops
 xdg=${RAYE_XDG_DIR:-/etc/xdg}
 loginctl=${RAYE_LOGINCTL:-loginctl}
@@ -25,14 +26,22 @@ sycoca=${RAYE_KBUILDSYCOCA:-kbuildsycoca6}
 FILES="kdeglobals kdedefaults kwinrc kwinrulesrc plasmarc plasmashellrc
 plasma-org.kde.plasma.desktop-appletsrc ksplashrc kcminputrc kglobalshortcutsrc
 kconf_updaterc konsolerc breezerc rayeshellrc gtk-3.0/settings.ini
-gtk-4.0/settings.ini xsettingsd raye-standard-defaults"
+gtk-4.0/settings.ini xsettingsd raye-standard-defaults dolphinrc
+state/dolphinstaterc"
 
 # What Raye's look packages put in /etc/xdg is hidden from the standard
-# version, except what keeps the PC quiet, locked and saving power.
-LOOK="raye-theme raye-shell raye-style raye-icon-theme raye-cursor-theme raye-sound-theme"
+# version, except what keeps the PC quiet, locked and saving power. Raye
+# Files' too: KDE's Dolphin and KDE's file dialogs read none of it; and
+# the names Raye gives KDE's apps ("Terminal" for Konsole...).
+LOOK="raye-theme raye-shell raye-style raye-icon-theme raye-cursor-theme raye-sound-theme raye-files
+raye-app-identity"
 KEEP="kded5rc ksmserverrc kscreenlockerrc powerdevilrc kcm-about-distrorc fastfetch/config.jsonc"
 
 die() { echo "raye-desktop-profile: $2" >&2; exit "$1"; }
+
+at() { # where a name of FILES lives: state/<name> under XDG_STATE_HOME
+    case $1 in state/*) echo "$state/${1#state/}" ;; *) echo "$cfg/$1" ;; esac
+}
 
 put() { # move a file or folder, replacing what is there
     mkdir -p "${2%/*}" && rm -rf "$2" && mv "$1" "$2"
@@ -46,8 +55,9 @@ step() { # from to phase: the journal, replaced in one step
 save() { # from: this version's files leave ~/.config
     mkdir -p "$store/$1.new" || return 1
     for p in $FILES; do
-        [ -e "$cfg/$p" ] || [ -L "$cfg/$p" ] || continue
-        put "$cfg/$p" "$store/$1.new/$p" || return 1
+        f=$(at "$p")
+        [ -e "$f" ] || [ -L "$f" ] || continue
+        put "$f" "$store/$1.new/$p" || return 1
     done
 }
 
@@ -64,7 +74,7 @@ restore() { # to: its set comes back (none the first time: KDE's defaults)
     [ -d "$store/$1" ] || return 0
     for p in $FILES; do
         [ -e "$store/$1/$p" ] || [ -L "$store/$1/$p" ] || continue
-        put "$store/$1/$p" "$cfg/$p" || return 1
+        put "$store/$1/$p" "$(at "$p")" || return 1
     done
     rm -rf "$store/$1"
 }

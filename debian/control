@@ -234,6 +234,9 @@ Depends: raye-theme (= ${source:Version}),
          plasma-workspace (>= 4:6.6),
          libkf6service-bin,
          qdbus-qt6,
+         raye-kde-dolphin,
+         dolphin-plugins,
+         ark,
          ${misc:Depends}
 Description: KDE Plasma as KDE ships it, next to the Raye desktop
  A third desktop at sign-in: KDE Plasma with KDE's own look, taskbar and

@@ -19,6 +19,7 @@ TOOL = SRC / "raye-desktop-profile"
 LAUNCHER = SRC / "raye-plasma-standard-session"
 ENV_SCRIPT = SRC / "00-raye-desktop-profile.sh"
 DEFAULTS = SRC / "raye-standard-defaults"
+FILE_MANAGER = SRC / "raye-file-manager"
 
 RAYE_FILES = {
     "kdeglobals": "[KDE]\nLookAndFeelPackage=org.raye.night.desktop\n",
@@ -100,6 +101,19 @@ def test_round_trip_gives_each_version_its_own_files_back(home):
     assert "ColorScheme=BreezeLight" in (cfg / "kdeglobals").read_text()
     assert read(store(home) / "raye", RAYE_FILES) == RAYE_FILES
     assert read(cfg, SHARED) == SHARED
+
+
+def test_window_state_in_the_state_folder_is_kept_per_version_too(home):
+    state = home / ".local/state"
+    state.mkdir(parents=True)
+    (state / "dolphinstaterc").write_text("[State]\nState=raye-files\n")
+    use(home, "standard")
+    assert not (state / "dolphinstaterc").exists()
+    (state / "dolphinstaterc").write_text("[State]\nState=kde\n")
+    use(home, "raye")
+    assert (state / "dolphinstaterc").read_text() == "[State]\nState=raye-files\n"
+    use(home, "standard")
+    assert (state / "dolphinstaterc").read_text() == "[State]\nState=kde\n"
 
 
 def test_same_version_twice_moves_nothing(home):
@@ -213,23 +227,29 @@ def run_launcher(tmp_path, use_code):
     tool.write_text(f"#!/bin/sh\n[ \"$1\" = use ] && exit {use_code}\nmkdir -p \"$2\"\n")
     tool.chmod(0o755)
     start = tmp_path / "start"
-    start.write_text("#!/bin/sh\necho \"profile=${RAYE_PROFILE:-} dirs=${XDG_CONFIG_DIRS:-}\"\n")
+    start.write_text("#!/bin/sh\necho \"profile=${RAYE_PROFILE:-} dirs=${XDG_CONFIG_DIRS:-}\"\n"
+                     "echo \"data=${XDG_DATA_DIRS:-}\"\n"
+                     "echo \"path=${PATH%%:*}\"\n")
     start.chmod(0o755)
     env = {"PATH": os.environ["PATH"], "RAYE_DESKTOP_PROFILE": str(tool), "RAYE_STARTPLASMA": str(start),
-           "XDG_RUNTIME_DIR": str(tmp_path), "XDG_CONFIG_DIRS": "/opt/xdg:/etc/xdg"}
+           "XDG_RUNTIME_DIR": str(tmp_path), "XDG_CONFIG_DIRS": "/opt/xdg:/etc/xdg",
+           "XDG_DATA_DIRS": "/usr/share", "RAYE_STANDARD_DATA": "/std",
+           "RAYE_KDE_DOLPHIN_BIN": str(tmp_path)}
     return subprocess.run(["sh", str(LAUNCHER)], env=env, capture_output=True, text=True)
 
 
 def test_the_session_reads_the_view_instead_of_etc_xdg(tmp_path):
     r = run_launcher(tmp_path, 0)
     assert r.returncode == 0
-    assert r.stdout.strip() == f"profile=standard dirs=/opt/xdg:{tmp_path}/raye-standard-xdg"
+    assert r.stdout.splitlines() == [f"profile=standard dirs=/opt/xdg:{tmp_path}/raye-standard-xdg",
+                                     "data=/std:/usr/share", f"path={tmp_path}"]
 
 
 def test_plasma_starts_even_when_the_switch_fails(tmp_path):
     r = run_launcher(tmp_path, 1)
     assert r.returncode == 0
-    assert r.stdout.strip() == "profile= dirs=/opt/xdg:/etc/xdg"
+    assert r.stdout.splitlines()[:2] == ["profile= dirs=/opt/xdg:/etc/xdg", "data=/usr/share"]
+    assert r.stdout.splitlines()[2] != f"path={tmp_path}"
 
 
 @pytest.mark.parametrize("profile,called", [("", True), ("raye", True), ("standard", False)])
@@ -305,8 +325,30 @@ def test_a_plasma_that_never_answers_leaves_no_mark(tmp_path):
     assert not (tmp_path / ".config/raye-standard-defaults").exists()
 
 
-@pytest.mark.parametrize("program", [TOOL, LAUNCHER, DEFAULTS])
+@pytest.mark.parametrize("program", [TOOL, LAUNCHER, DEFAULTS, FILE_MANAGER])
 def test_the_programs_ship_executable(program):
     # the session runs them directly: one shipped without its x bit sent
     # every standard sign-in back to Raye's Plasma without a word
     assert os.access(program, os.X_OK), program.name
+
+
+@pytest.mark.parametrize("profile,opened", [("standard", "kde"), ("raye", "files"), ("", "files")])
+def test_show_in_folder_opens_kdes_dolphin_only_in_standard(tmp_path, profile, opened):
+    for name in ("kde", "files"):
+        prog = tmp_path / name
+        prog.write_text(f"#!/bin/sh\necho {name} \"$@\"\n")
+        prog.chmod(0o755)
+    env = {"PATH": os.environ["PATH"], "RAYE_PROFILE": profile,
+           "RAYE_KDE_DOLPHIN": str(tmp_path / "kde"), "RAYE_FILES": str(tmp_path / "files")}
+    r = subprocess.run(["sh", str(FILE_MANAGER), "--daemon"], env=env, capture_output=True, text=True)
+    assert r.stdout.strip() == f"{opened} --daemon"
+
+
+def test_show_in_folder_falls_back_to_raye_files_without_kdes_dolphin(tmp_path):
+    files = tmp_path / "files"
+    files.write_text("#!/bin/sh\necho files\n")
+    files.chmod(0o755)
+    env = {"PATH": os.environ["PATH"], "RAYE_PROFILE": "standard",
+           "RAYE_KDE_DOLPHIN": str(tmp_path / "missing"), "RAYE_FILES": str(files)}
+    r = subprocess.run(["sh", str(FILE_MANAGER)], env=env, capture_output=True, text=True)
+    assert r.stdout.strip() == "files"
