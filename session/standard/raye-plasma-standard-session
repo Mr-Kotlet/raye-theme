@@ -1,0 +1,26 @@
+#!/bin/sh
+# KDE Plasma as KDE ships it, started by the sign-in screen: the same
+# Plasma and the same system as Raye's (kernel, services, power and lock
+# settings), without Raye's look. This account's taskbar, colours and
+# shortcuts of the standard version come back (raye-desktop-profile), and
+# Plasma reads /etc/xdg without the files of Raye's look packages.
+#
+# Nothing here may keep anyone from signing in: whatever fails, Plasma
+# starts, as Raye's if the account's files could not be switched.
+tool=${RAYE_DESKTOP_PROFILE:-/usr/libexec/raye-desktop-profile}
+start=${RAYE_STARTPLASMA:-/usr/bin/startplasma-wayland}
+
+view=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/raye-standard-xdg
+dirs=
+old_ifs=$IFS
+IFS=:
+for d in ${XDG_CONFIG_DIRS:-/etc/xdg}; do
+    [ "$d" = /etc/xdg ] && d=$view
+    dirs=${dirs:+$dirs:}$d
+done
+IFS=$old_ifs
+# the switch builds the app menu again: it reads /etc/xdg as Plasma will
+if "$tool" mirror "$view" && XDG_CONFIG_DIRS=$dirs "$tool" use standard; then
+    export RAYE_PROFILE=standard XDG_CONFIG_DIRS="$dirs"
+fi
+exec "$start" "$@"

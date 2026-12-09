@@ -133,3 +133,13 @@ def test_a_shortcut_the_person_cleared_stays_cleared(tmp_path):
 def test_a_two_key_entry_emptied_by_a_clash_is_fixed(tmp_path):
     user = run(tmp_path, "[services][org.raye.project.desktop]\n_launch=\\t\n")
     assert read(user, "services", "org.raye.project.desktop", key="_launch").split("\t")[0] == "Meta+P"
+
+
+def test_standard_plasma_keeps_kdes_own_shortcuts(tmp_path):
+    user = tmp_path / "config" / "kglobalshortcutsrc"
+    user.parent.mkdir(parents=True)
+    env = dict(os.environ, HOME=str(tmp_path), XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_STATE_HOME=str(tmp_path / "state"), RAYE_PROFILE="standard")
+    subprocess.run(["sh", str(SCRIPT), str(DEFAULTS), str(user)], env=env, check=True, timeout=60)
+    assert not user.exists()
+    assert not (tmp_path / "state").exists()

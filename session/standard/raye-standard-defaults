@@ -1,0 +1,43 @@
+#!/bin/sh
+# KDE Plasma (standard), once per account: what makes it KDE on Raye and
+# not a bare KDE. The Raye logo on the menu button, Raye's wallpaper, and
+# on the taskbar the settings and the store this system has: KDE's own
+# pins name System Settings by an entry Raye Settings stands in for, and
+# Discover, which Raye does not ship, so both showed as blank buttons.
+# Asked of Plasma once it answers; what the person changes later stays.
+[ "${RAYE_PROFILE:-}" = standard ] || exit 0
+mark=${XDG_CONFIG_HOME:-$HOME/.config}/raye-standard-defaults
+[ -e "$mark" ] && exit 0
+qdbus=${RAYE_QDBUS:-/usr/lib/qt6/bin/qdbus}
+tries=${RAYE_TRIES:-30}
+
+script='
+var logo = "/usr/share/raye/raye-logo.png";
+var wallpaper = "file:///usr/share/wallpapers/Raye/";
+var pins = ["applications:kdesystemsettings.desktop", "applications:org.raye.store.desktop",
+            "preferred://filemanager", "preferred://browser"];
+desktops().forEach(function (d) {
+    d.wallpaperPlugin = "org.kde.image";
+    d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
+    d.writeConfig("Image", wallpaper);
+});
+panels().forEach(function (p) {
+    p.widgets().forEach(function (w) {
+        w.currentConfigGroup = ["General"];
+        if (w.type === "org.kde.plasma.kickoff")
+            w.writeConfig("icon", logo);
+        else if (w.type === "org.kde.plasma.icontasks" || w.type === "org.kde.plasma.taskmanager")
+            w.writeConfig("launchers", pins);
+    });
+});
+'
+i=0
+while [ "$i" -lt "$tries" ]; do
+    if "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" > /dev/null 2>&1; then
+        : > "$mark"
+        exit 0
+    fi
+    i=$((i + 1))
+    sleep "${RAYE_WAIT:-2}"
+done
+exit 1

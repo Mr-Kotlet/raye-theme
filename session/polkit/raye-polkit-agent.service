@@ -2,6 +2,8 @@
 Description=Raye root access prompt
 PartOf=graphical-session.target
 After=plasma-core.target
+# KDE Plasma (standard) has KDE's own agent (plasma-polkit-agent.conf)
+ConditionEnvironment=!RAYE_PROFILE=standard
 
 [Service]
 Type=dbus

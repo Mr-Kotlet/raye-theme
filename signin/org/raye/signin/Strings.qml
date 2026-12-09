@@ -154,7 +154,8 @@ QtObject {
         desktop: "Desktop",
         desktopNamed: "Desktop: %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (standard)"
     })
 
     readonly property var fr: ({
@@ -221,7 +222,8 @@ QtObject {
         desktop: "Bureau",
         desktopNamed: "Bureau : %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (standard)"
     })
 
     readonly property var es: ({
@@ -288,7 +290,8 @@ QtObject {
         desktop: "Escritorio",
         desktopNamed: "Escritorio: %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (estándar)"
     })
 
     readonly property var de: ({
@@ -355,7 +358,8 @@ QtObject {
         desktop: "Desktop",
         desktopNamed: "Desktop: %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (Standard)"
     })
 
     readonly property var pt_BR: ({
@@ -422,7 +426,8 @@ QtObject {
         desktop: "Área de Trabalho",
         desktopNamed: "Área de Trabalho: %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (padrão)"
     })
 
     readonly property var it: ({
@@ -489,6 +494,7 @@ QtObject {
         desktop: "Desktop",
         desktopNamed: "Desktop: %1",
         sessionPlasma: "Raye",
-        sessionHyprland: "Raye (Hyprland)"
+        sessionHyprland: "Raye (Hyprland)",
+        sessionStandard: "KDE Plasma (versione standard)"
     })
 }

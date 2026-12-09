@@ -12,6 +12,8 @@
 # fixed.
 #   raye-shortcut-defaults [defaults file] [kglobalshortcutsrc]
 set -u
+# KDE Plasma (standard) keeps KDE's own shortcuts
+[ "${RAYE_PROFILE:-}" = standard ] && exit 0
 defaults=${1:-/usr/share/raye/kglobalshortcutsrc}
 file=${2:-${XDG_CONFIG_HOME:-$HOME/.config}/kglobalshortcutsrc}
 stamp=${XDG_STATE_HOME:-$HOME/.local/state}/raye/shortcut-defaults

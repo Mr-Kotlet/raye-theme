@@ -77,6 +77,9 @@ sed -e "s|PIN or password|$lock_text|" -e "s|That password is not right|$lock_fa
     "$system/hyprlock.conf" > "$conf/hyprlock.conf"
 
 export XDG_CURRENT_DESKTOP=Hyprland
+# Raye's desktop, whatever a KDE Plasma (standard) session left in the
+# user manager: Raye's services start here (raye-desktop-profile)
+export RAYE_PROFILE=raye
 # the Raye categories: without a menu the app database (Start, the
 # taskbar's icons, "Open with") is empty. Same as the Plasma session.
 export XDG_MENU_PREFIX=raye-

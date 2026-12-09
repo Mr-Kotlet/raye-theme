@@ -1,7 +1,8 @@
 // Desktop flyout: the Raye desktops an account can sign in to, the one
 // in use checked. Only shown when there is more than one.
 //
-// In:  choices  [{ key }] ("plasma", "hyprland"), current  the key in use
+// In:  choices  [{ key }] ("plasma", "hyprland", "plasma-standard"),
+//      current  the key in use
 // Out: sessionPicked(key)
 import QtQuick
 
@@ -17,7 +18,8 @@ Flyout {
     focusBack: false
 
     function label(key) {
-        return key === "hyprland" ? Strings.tr.sessionHyprland : Strings.tr.sessionPlasma
+        return key === "hyprland" ? Strings.tr.sessionHyprland
+             : key === "plasma-standard" ? Strings.tr.sessionStandard : Strings.tr.sessionPlasma
     }
 
     rows: {

@@ -58,7 +58,8 @@ TestCase {
         var tables = [Strings.en, Strings.fr, Strings.es, Strings.de, Strings.pt_BR, Strings.it]
         for (var t = 0; t < tables.length; ++t)
             for (var k in tables[t])
-                verify(!bad.test(tables[t][k]), k + ": " + tables[t][k])
+                // the one desktop that is KDE's own, named as the owner asked (2026-12-09)
+                verify(k === "sessionStandard" || !bad.test(tables[t][k]), k + ": " + tables[t][k])
     }
 
     function test_language_switch() {

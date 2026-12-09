@@ -167,6 +167,7 @@ TestCase {
         compare(Status.sessionKey("/usr/local/share/wayland-sessions/raye-hyprland.desktop"), "hyprland")
         compare(Status.sessionKey("/usr/share/wayland-sessions/hyprland.desktop"), "")
         compare(Status.sessionKey("/usr/share/xsessions/plasmax11.desktop"), "")
+        compare(Status.sessionKey("/usr/share/wayland-sessions/raye-plasma-standard.desktop"), "plasma-standard")
         compare(Status.sessionKey(""), "")
         compare(Status.sessionKey(undefined), "")
     }
@@ -203,5 +204,15 @@ TestCase {
         compare(Status.pickSession(c, "", 0), null)
         compare(Status.pickSession(c, "", -1).key, "plasma")
         compare(Status.pickSession([], "raye-hyprland.desktop", 1), null)
+    }
+
+    // KDE Plasma (standard), once installed: offered after the two Raye ones
+    function test_standardPlasmaComesLast() {
+        var c = Status.sessionChoices(both.concat([
+            { file: "/usr/share/wayland-sessions/raye-plasma-standard.desktop", name: "KDE Plasma (standard)" }]))
+        compare(c.length, 3)
+        compare(c[2].key, "plasma-standard")
+        compare(c[2].index, 4)
+        compare(Status.pickSession(c, "raye-plasma-standard.desktop", 2).key, "plasma-standard")
     }
 }

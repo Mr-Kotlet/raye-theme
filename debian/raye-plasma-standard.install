@@ -1,0 +1,8 @@
+#!/bin/sh
+# KDE Plasma (standard): its session. See debian/install-built.
+exec debian/install-built <<'LIST'
+session/standard/raye-plasma-standard-session usr/bin
+session/standard/raye-plasma-standard.desktop usr/share/wayland-sessions
+session/standard/raye-standard-defaults usr/libexec
+session/standard/raye-standard-defaults.desktop etc/xdg/autostart
+LIST

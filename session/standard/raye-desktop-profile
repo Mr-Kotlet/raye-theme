@@ -1,0 +1,189 @@
+#!/bin/sh
+# The two versions of Plasma one account can sign in to: Raye's, and KDE
+# Plasma as KDE ships it ("standard"). Both read the same ~/.config, so the
+# files that give a desktop its shape and look -- taskbar, colours,
+# shortcuts, the updates already run on them -- are kept one set per
+# version: the set of the version left is moved, whole, into
+# ~/.local/share/raye/desktops/<version>, and the other one's comes back.
+#
+#   raye-desktop-profile use raye|standard   put that version's files in place
+#   raye-desktop-profile mirror DIR           DIR: /etc/xdg without Raye's look
+#
+# Run at sign-in, before Plasma reads a file. A switch cut short (power
+# lost) is finished from its journal at the next sign-in. Never while
+# another session of the account is open: its Plasma has the files open.
+set -u
+
+cfg=${XDG_CONFIG_HOME:-${HOME:-}/.config}
+store=${XDG_DATA_HOME:-${HOME:-}/.local/share}/raye/desktops
+xdg=${RAYE_XDG_DIR:-/etc/xdg}
+loginctl=${RAYE_LOGINCTL:-loginctl}
+me=${RAYE_TEST_UID:-$(id -u)}
+updates=${RAYE_SHELL_UPDATES:-/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates}
+sycoca=${RAYE_KBUILDSYCOCA:-kbuildsycoca6}
+
+FILES="kdeglobals kdedefaults kwinrc kwinrulesrc plasmarc plasmashellrc
+plasma-org.kde.plasma.desktop-appletsrc ksplashrc kcminputrc kglobalshortcutsrc
+kconf_updaterc konsolerc breezerc rayeshellrc gtk-3.0/settings.ini
+gtk-4.0/settings.ini xsettingsd raye-standard-defaults"
+
+# What Raye's look packages put in /etc/xdg is hidden from the standard
+# version, except what keeps the PC quiet, locked and saving power.
+LOOK="raye-theme raye-shell raye-style raye-icon-theme raye-cursor-theme raye-sound-theme"
+KEEP="kded5rc ksmserverrc kscreenlockerrc powerdevilrc kcm-about-distrorc fastfetch/config.jsonc"
+
+die() { echo "raye-desktop-profile: $2" >&2; exit "$1"; }
+
+put() { # move a file or folder, replacing what is there
+    mkdir -p "${2%/*}" && rm -rf "$2" && mv "$1" "$2"
+}
+
+step() { # from to phase: the journal, replaced in one step
+    printf '%s %s %s\n' "$1" "$2" "$3" > "$store/.switching.new" &&
+        mv -f "$store/.switching.new" "$store/switching"
+}
+
+save() { # from: this version's files leave ~/.config
+    mkdir -p "$store/$1.new" || return 1
+    for p in $FILES; do
+        [ -e "$cfg/$p" ] || [ -L "$cfg/$p" ] || continue
+        put "$cfg/$p" "$store/$1.new/$p" || return 1
+    done
+}
+
+commit() { # from: what was saved becomes this version's set
+    if [ -d "$store/$1.new" ]; then
+        rm -rf "$store/$1.old"
+        if [ -d "$store/$1" ]; then mv "$store/$1" "$store/$1.old" || return 1; fi
+        mv "$store/$1.new" "$store/$1" || return 1
+    fi
+    rm -rf "$store/$1.old"
+}
+
+restore() { # to: its set comes back (none the first time: KDE's defaults)
+    [ -d "$store/$1" ] || return 0
+    for p in $FILES; do
+        [ -e "$store/$1/$p" ] || [ -L "$store/$1/$p" ] || continue
+        put "$store/$1/$p" "$cfg/$p" || return 1
+    done
+    rm -rf "$store/$1"
+}
+
+run() { # from to phase
+    if [ "$3" = save ]; then
+        step "$1" "$2" save && save "$1" && step "$1" "$2" commit || return 1
+        set -- "$1" "$2" commit
+    fi
+    if [ "$3" = commit ]; then
+        commit "$1" && step "$1" "$2" restore || return 1
+    fi
+    restore "$2" || return 1
+    printf '%s\n' "$2" > "$store/.current.new" && mv -f "$store/.current.new" "$store/current" &&
+        rm -f "$store/switching"
+}
+
+# The app menu is cached per account and the cache does not notice that
+# the menu file changed: built again for the version now in place, with
+# the menu name Plasma's start-up sets (and the caller's /etc/xdg view)
+rebuild_menu() {
+    command -v "$sycoca" > /dev/null 2>&1 || return 0
+    XDG_MENU_PREFIX=raye- "$sycoca" --noincremental > /dev/null 2>&1 || :
+}
+
+other_session() { # another session of this account, open on a screen
+    $loginctl list-sessions --no-legend 2>/dev/null | while read -r id user _; do
+        [ "$user" = "$me" ] && [ "$id" != "${XDG_SESSION_ID:-}" ] || continue
+        info=$($loginctl show-session "$id" -p Type -p State 2>/dev/null)
+        echo "$info" | grep -qxE 'Type=(wayland|x11)' && echo "$info" | grep -qxE 'State=(active|online)' && echo "$id"
+    done | grep -q .
+}
+
+# Plasma's own update scripts of Raye are for Raye's taskbar: the standard
+# version records them as run, so they never touch KDE's
+skip_updates() {
+    list=
+    for s in "$updates"/raye_*.js; do [ -f "$s" ] && list=$list${list:+,}$s; done
+    [ -n "$list" ] || return 0
+    f=$cfg/plasmashellrc
+    [ -f "$f" ] || : > "$f" || return 1
+    awk -v add="$list" '
+        function merge(   n, a, i, have) {
+            have = "," value ","; n = split(add, a, ",")
+            for (i = 1; i <= n; i++) if (index(have, "," a[i] ",") == 0) value = value (value == "" ? "" : ",") a[i]
+            print "performed=" value; done = 1
+        }
+        /^\[/ { if (inside && !done) merge(); inside = ($0 == "[Updates]"); if (inside) seen = 1; print; next }
+        inside && /^performed=/ { value = substr($0, 11); merge(); next }
+        { print }
+        END { if (inside && !done) merge(); else if (!seen) { if (NR > 0) print ""; print "[Updates]"; merge() } }
+    ' "$f" > "$f.raye-new" && mv -f "$f.raye-new" "$f"
+}
+
+# DIR: links to everything in /etc/xdg but the files of Raye's look; a
+# folder holding one of them is made again with links to the rest
+link_tree() { # folder relative to $xdg, "" for the top
+    for e in "$xdg${1:+/$1}"/* "$xdg${1:+/$1}"/.[!.]*; do
+        [ -e "$e" ] || [ -L "$e" ] || continue
+        r=${1:+$1/}${e##*/}
+        if [ -d "$e" ] && [ ! -L "$e" ] && awk -v p="$r/" 'index($0, p) == 1 { f = 1 } END { exit !f }' "$hide"; then
+            mkdir "$out/$r" && ( link_tree "$r" ) || return 1
+        elif ! awk -v p="$r" '$0 == p { f = 1 } END { exit !f }' "$hide"; then
+            ln -s "$e" "$out/$r" || return 1
+        fi
+    done
+}
+
+mirror() { # dir
+    case $1 in /*) ;; *) die 2 "mirror needs a full path" ;; esac
+    hide=$(mktemp) || return 1
+    if [ -n "${RAYE_LOOK_FILES:-}" ]; then cat "$RAYE_LOOK_FILES"; else
+        # shellcheck disable=SC2086
+        dpkg-query -L $LOOK 2>/dev/null | sed -n "s|^$xdg/||p"
+    fi | while read -r p; do
+        case " $KEEP " in *" $p "*) ;; *) [ -d "$xdg/$p" ] || echo "$p" ;; esac
+    done > "$hide"
+    out=$1.new
+    rm -rf "$out" && mkdir -p "$out" && link_tree "" || { rm -f "$hide"; rm -rf "$out"; return 1; }
+    rm -f "$hide"
+    # the session asks Plasma for raye-applications.menu (its name is set
+    # in Plasma's code): here that name is KDE's own menu
+    if [ -f "$xdg/menus/plasma-applications.menu" ]; then
+        mkdir -p "$out/menus" && rm -f "$out/menus/raye-applications.menu" &&
+            ln -s "$xdg/menus/plasma-applications.menu" "$out/menus/raye-applications.menu"
+    fi
+    rm -rf "$1.old"
+    if [ -e "$1" ]; then mv "$1" "$1.old" || return 1; fi
+    mv "$out" "$1" && rm -rf "$1.old"
+}
+
+case ${1:-} in
+use)
+    [ $# -eq 2 ] || die 2 "usage: raye-desktop-profile use raye|standard"
+    case $2 in raye|standard) ;; *) die 2 "no version called $2" ;; esac
+    [ "$me" != 0 ] && [ -n "${HOME:-}" ] || die 2 "not for the root account, nor without a home"
+    mkdir -p "$store" && [ ! -L "$store" ] || die 1 "cannot use $store"
+    exec 9> "$store/.lock" && flock -w 30 9 || die 1 "another sign-in of this account is switching"
+    if [ -f "$store/switching" ]; then
+        read -r from to phase < "$store/switching"
+        case "$from $to" in "raye standard"|"standard raye") ;; *) die 1 "unknown journal, left as it is" ;; esac
+        case $phase in save|commit|restore) ;; *) die 1 "unknown step $phase in the journal" ;; esac
+        run "$from" "$to" "$phase" || die 1 "the switch to $to could not be finished"
+    fi
+    cur=$(cat "$store/current" 2>/dev/null)
+    [ "$cur" = standard ] || cur=raye
+    if [ "$cur" != "$2" ]; then
+        other_session && die 3 "another session of this account is open"
+        run "$cur" "$2" save || die 1 "could not switch to $2"
+        rebuild_menu
+    fi
+    if [ "$2" = standard ]; then skip_updates || die 1 "cannot write $cfg/plasmashellrc"; fi
+    ;;
+mirror)
+    [ $# -eq 2 ] || die 2 "usage: raye-desktop-profile mirror DIR"
+    mirror "$2" || die 1 "cannot make $2"
+    ;;
+*)
+    die 2 "usage: raye-desktop-profile use raye|standard | mirror DIR"
+    ;;
+esac
+exit 0

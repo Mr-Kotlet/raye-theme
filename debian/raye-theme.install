@@ -38,6 +38,8 @@ config/klaunchrc etc/xdg
 ? config/fonts/50-raye-fonts.conf etc/fonts/conf.d
 config/plasma-workspace/env/raye-apps-look.sh etc/xdg/plasma-workspace/env
 session/raye-first-login.sh etc/xdg/plasma-workspace/env
+session/standard/00-raye-desktop-profile.sh etc/xdg/plasma-workspace/env
+session/standard/raye-desktop-profile usr/libexec
 config/flatpak/overrides usr/share/raye-store/flatpak
 config/mime/raye-documents.xml usr/share/mime/packages
 colors/editor/RayeNight.theme usr/share/org.kde.syntax-highlighting/themes

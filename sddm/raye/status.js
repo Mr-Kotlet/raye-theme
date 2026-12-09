@@ -108,10 +108,12 @@ function picture(value) {
     return "file://" + s
 }
 
-// The Raye desktops among SDDM's sessions, by file name: Plasma, and
-// Plasma's shell on Hyprland. Other sessions are not offered here.
-var RAYE_SESSIONS = ["plasma", "hyprland"]
-var SESSION_FILES = { "plasma.desktop": "plasma", "raye-hyprland.desktop": "hyprland" }
+// The Raye desktops among SDDM's sessions, by file name: Plasma, Plasma's
+// shell on Hyprland, and KDE Plasma as KDE ships it (raye-plasma-standard).
+// Other sessions are not offered here.
+var RAYE_SESSIONS = ["plasma", "hyprland", "plasma-standard"]
+var SESSION_FILES = { "plasma.desktop": "plasma", "raye-hyprland.desktop": "hyprland",
+                      "raye-plasma-standard.desktop": "plasma-standard" }
 
 function sessionKey(file) {
     if (typeof file !== "string")

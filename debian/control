@@ -226,6 +226,21 @@ Description: Raye Linux desktop on Hyprland
  Windows float and open centred, as on the Plasma desktop, and Qt apps
  get the Raye title bar.
 
+Package: raye-plasma-standard
+Architecture: all
+# the account switch and the view of /etc/xdg are raye-theme's (its own
+# Plasma session takes the account's Raye files back): one build
+Depends: raye-theme (= ${source:Version}),
+         plasma-workspace (>= 4:6.6),
+         libkf6service-bin,
+         qdbus-qt6,
+         ${misc:Depends}
+Description: KDE Plasma as KDE ships it, next to the Raye desktop
+ A third desktop at sign-in: KDE Plasma with KDE's own look, taskbar and
+ shortcuts, on the same Raye system (kernel, services, power and lock
+ settings, updates). Each account keeps its Raye desktop set aside and
+ gets it back as it was when it signs in to Raye again.
+
 Package: plymouth-theme-raye
 Architecture: all
 Depends: fonts-inter,
