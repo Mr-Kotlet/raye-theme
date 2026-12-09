@@ -1,3 +1,13 @@
+raye-theme (1.0.14) resolute; urgency=medium
+
+  * New raye-plasma-standard: KDE Plasma as KDE ships it, as a third desktop
+    at sign-in, with the Raye logo, Raye Night colours, the Raye wallpaper
+    and Raye Store. Each account keeps its Raye desktop set aside and gets
+    it back as it was.
+  * The sign-in screen offers KDE Plasma (standard) once it is installed.
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 09 Dec 2026 18:31:34 +0000
+
 raye-theme (1.0.13) resolute; urgency=medium
 
   * Keep taskbar menus inside the screen: the clock and power menus ran past
