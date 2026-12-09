@@ -5,7 +5,7 @@ raye-theme (1.0.13) resolute; urgency=medium
   * Show the volume and brightness OSD above fullscreen games again.
   * Taskbar menus no longer keep the pointer when they close.
   * Window snapping dialogs no longer leave the pointer stuck.
-  * Add the Voxel and Lineaurora wallpapers.
+  * Add the Voxel wallpaper.
 
  -- techoraye <190692880+techoraye@users.noreply.github.com>  Wed, 09 Dec 2026 08:44:39 +0000
 
