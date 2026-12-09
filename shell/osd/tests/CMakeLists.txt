@@ -15,6 +15,7 @@ target_compile_definitions(tst_osd PRIVATE
 # the display uses org.raye.shell
 add_dependencies(tst_osd rayeshellplugin)
 add_test(NAME osd COMMAND tst_osd)
+add_test(NAME osd-window-type COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/tst_osd_window_type.sh ${CMAKE_CURRENT_SOURCE_DIR}/..)
 set_tests_properties(osd PROPERTIES TIMEOUT 120 ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software;HOME=${CMAKE_CURRENT_BINARY_DIR}/home;XDG_CONFIG_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.config;XDG_CACHE_HOME=${CMAKE_CURRENT_BINARY_DIR}/home/.cache")
 add_test(NAME osd-fr COMMAND tst_osd french)

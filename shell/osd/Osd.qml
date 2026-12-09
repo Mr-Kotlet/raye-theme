@@ -31,7 +31,8 @@ PlasmaCore.Dialog {
     location: PlasmaCore.Types.Floating
     type: PlasmaCore.Dialog.OnScreenDisplay
     backgroundHints: PlasmaCore.Dialog.NoBackground
-    flags: Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
+    // no `flags` here: assigning them drops the OnScreenDisplay role, and KWin
+    // then stacks the OSD under fullscreen games
     hideOnWindowDeactivate: false
     // clicks go through, except on the media card's buttons
     outputOnly: !osd.interactive
