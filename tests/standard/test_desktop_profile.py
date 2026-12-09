@@ -265,8 +265,11 @@ def run_defaults(tmp_path, profile="standard", answers=0):
     qdbus.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$3\" >> {log}\n"
                      f"[ $(grep -c evaluateScript {log}) -gt {answers} ]\n")
     qdbus.chmod(0o755)
+    colours = tmp_path / "colours"
+    colours.write_text(f"#!/bin/sh\nprintf 'colours %s\\n' \"$1\" >> {log}\n")
+    colours.chmod(0o755)
     env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path), "RAYE_PROFILE": profile,
-           "RAYE_QDBUS": str(qdbus), "RAYE_TRIES": "3", "RAYE_WAIT": "0"}
+           "RAYE_QDBUS": str(qdbus), "RAYE_APPLY_COLOURS": str(colours), "RAYE_TRIES": "3", "RAYE_WAIT": "0"}
     r = subprocess.run(["sh", str(DEFAULTS)], env=env, capture_output=True, text=True)
     return r, (log.read_text() if log.exists() else "")
 
@@ -276,6 +279,8 @@ def test_standard_gets_rayes_logo_wallpaper_and_working_pins_once(tmp_path):
     r, log = run_defaults(tmp_path, answers=1)
     assert r.returncode == 0
     assert log.count("evaluateScript") == 2
+    # Raye's black and violet, once Plasma has answered
+    assert log.endswith("colours RayeNight\n")
     assert (tmp_path / ".config/raye-standard-defaults").exists()
     r, log = run_defaults(tmp_path)
     assert log.count("evaluateScript") == 2
@@ -296,6 +301,7 @@ def test_a_plasma_that_never_answers_leaves_no_mark(tmp_path):
     (tmp_path / ".config").mkdir()
     r, log = run_defaults(tmp_path, answers=99)
     assert r.returncode == 1
+    assert "colours" not in log
     assert not (tmp_path / ".config/raye-standard-defaults").exists()
 
 
