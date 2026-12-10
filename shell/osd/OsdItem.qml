@@ -33,17 +33,8 @@ Item {
     // --- set by Osd.qml ---------------------------------------------------
     // the window is on screen
     property bool shownWindow: false
-    // the screen to show on, in desktop coordinates: the screen in use,
-    // set by Osd.qml at each show (the window's own screen until then)
-    property rect area: Qt.rect(Screen.virtualX, Screen.virtualY, Screen.width, Screen.height)
 
     // --- read by Osd.qml --------------------------------------------------
-    // the window, centred, with the pill 24 px above the taskbar
-    // (on the free part of the screen when the taskbar is on another edge)
-    readonly property var freeArea: BarEdge.free(ShellTokens.barEdge, area, ShellTokens.taskbarHeight)
-    readonly property int windowX: freeArea.x + Math.round((freeArea.width - width) / 2)
-    readonly property int windowY: freeArea.y + freeArea.height
-        - bottomGap - height + shadowRoom
     // something on it takes clicks
     readonly property bool interactive: mediaShown && shownWindow
 
@@ -56,13 +47,13 @@ Item {
     readonly property int glyphSize: 16
     readonly property int trackWidth: 92
     readonly property int trackHeight: 4
-    readonly property int bottomGap: 24
     readonly property int cardWidth: 360
     readonly property int cardHeight: 76
     readonly property int cardGap: 8
     readonly property int coverSize: 48
     readonly property int mediaButtonSize: 32
-    // room around the surfaces for their shadow
+    // room around the surfaces for their shadow; the pill sits at the
+    // bottom of the window, this far in (the window grows upwards)
     readonly property int shadowRoom: 24
     readonly property int slideDistance: 8
 

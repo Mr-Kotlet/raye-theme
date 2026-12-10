@@ -32,6 +32,10 @@ public:
 
     // contents/ui/<file> of an applet, empty when it is not installed
     Q_INVOKABLE QUrl url(const QString &applet, const QString &file) const;
+    // a file of the Raye on-screen display (raye-shell's shell/osd, copied to
+    // raye/hyprland/views/osd), empty when it is not installed;
+    // RAYE_SHELL_OSD_DIR points at another folder
+    Q_INVOKABLE QUrl osd(const QString &file) const;
     // the Raye wallpaper's picture closest to (and not smaller than) size
     Q_INVOKABLE QUrl wallpaper(const QSize &size, const QString &name = QStringLiteral("Raye")) const;
     // what the user picked for the Plasma desktop of this screen:

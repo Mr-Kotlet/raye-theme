@@ -1,3 +1,16 @@
+raye-theme (1.0.16) resolute; urgency=medium
+
+  * The volume, brightness and other on-screen displays sit just above the
+    taskbar, centred, instead of over the middle of the screen: on Plasma
+    the shell places them (Raye's plasma-workspace +raye9), and Raye's
+    pill only says how much clear room is around it.
+  * Raye on Hyprland shows the same display for the volume, microphone and
+    brightness keys, against the taskbar of the screen in use.
+  * New folder icons (thanks Mr-Kotlet).
+  * Russian and Ukrainian translations (thanks ezzyqq).
+
+ -- techoraye <190692880+techoraye@users.noreply.github.com>  Thu, 10 Dec 2026 20:51:10 +0000
+
 raye-theme (1.0.15) resolute; urgency=medium
 
   * KDE Plasma (standard) shows KDE's own lock screen, volume and brightness

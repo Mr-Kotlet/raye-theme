@@ -356,3 +356,49 @@ function surfaceHeight(barHeight, hidden) {
 function exclusiveZone(barHeight, autoHide) {
     return autoHide ? 0 : barHeight
 }
+
+// --- the on-screen display -----------------------------------------------
+
+// plasmashell's icons for a level (shell/osd.cpp), so both desktops agree
+function volumeIcon(percent) {
+    if (percent <= 25) return "audio-volume-low"
+    if (percent <= 75) return "audio-volume-medium"
+    if (percent <= 100) return "audio-volume-high"
+    if (percent <= 125) return "audio-volume-high-warning"
+    return "audio-volume-high-danger"
+}
+
+function microphoneIcon(percent) {
+    if (percent <= 25) return "microphone-sensitivity-low"
+    if (percent <= 75) return "microphone-sensitivity-medium"
+    return "microphone-sensitivity-high"
+}
+
+// What OsdItem shows for a key ("volume", "microphone", "brightness"),
+// from the session's state { volume, muted, micVolume, micMuted,
+// brightness }: a level, or words when muted ("muted" and "micMuted",
+// which the QML translates). null for anything else.
+function osdFor(what, state) {
+    const s = state || {}
+    switch (what) {
+    case "volume":
+        if (s.muted || !(s.volume > 0))
+            return { icon: "audio-volume-muted", progress: false, value: 0, text: "muted" }
+        return { icon: volumeIcon(s.volume), progress: true, value: s.volume, text: "" }
+    case "microphone":
+        if (s.micMuted || !(s.micVolume > 0))
+            return { icon: "microphone-sensitivity-muted", progress: false, value: 0, text: "micMuted" }
+        return { icon: microphoneIcon(s.micVolume), progress: true, value: s.micVolume, text: "" }
+    case "brightness":
+        return { icon: "video-display-brightness", progress: true, value: s.brightness || 0, text: "" }
+    }
+    return null
+}
+
+// Where the display goes as a layer: anchored to the bar's edge only, so
+// the compositor centres it along the bar, off the bar's own zone, and
+// `gap` from it counted from what it draws (`inset`: its clear room)
+function osdLayer(edge, gap, inset) {
+    const e = ["top", "left", "right"].indexOf(edge) >= 0 ? edge : "bottom"
+    return { edge: e, margin: Math.max(0, (gap || 0) - Math.max(0, inset || 0)) }
+}

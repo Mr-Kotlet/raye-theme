@@ -10,6 +10,7 @@
 //   raye-hypr-shell --task N            Win+1...9
 //   raye-hypr-shell --launch ID         start an app by its desktop id
 //   raye-hypr-shell --close-desktop     Win+Ctrl+F4
+//   raye-hypr-shell --osd WHAT          volume, microphone, brightness
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -89,9 +90,10 @@ int main(int argc, char **argv)
     const QCommandLineOption task(QStringLiteral("task"), QStringLiteral("Open the app at this place on the taskbar."), QStringLiteral("number"));
     const QCommandLineOption launchOption(QStringLiteral("launch"), QStringLiteral("Start an app."), QStringLiteral("desktop id"));
     const QCommandLineOption closeDesktop(QStringLiteral("close-desktop"), QStringLiteral("Close the desktop in use."));
+    const QCommandLineOption osd(QStringLiteral("osd"), QStringLiteral("Show the level of the volume, microphone or brightness."), QStringLiteral("what"));
     // the shell's QML from another folder (tests, previews)
     const QCommandLineOption qml(QStringLiteral("qml"), QStringLiteral("Load this file instead of the shell."), QStringLiteral("file"));
-    parser.addOptions({toggle, snap, desktop, task, launchOption, closeDesktop, qml});
+    parser.addOptions({toggle, snap, desktop, task, launchOption, closeDesktop, osd, qml});
     parser.process(app);
 
     if (parser.isSet(toggle))
@@ -104,6 +106,8 @@ int main(int argc, char **argv)
         return callShell(QStringLiteral("Task"), {parser.value(task).toInt()});
     if (parser.isSet(closeDesktop))
         return callShell(QStringLiteral("CloseDesktop"), {});
+    if (parser.isSet(osd))
+        return callShell(QStringLiteral("Osd"), {parser.value(osd)});
     if (parser.isSet(launchOption))
         return launch(app, parser.value(launchOption));
 

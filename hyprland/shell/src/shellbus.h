@@ -44,6 +44,8 @@ public Q_SLOTS:
     // the Minimize button of a Raye title bar (Hyprland ignores the
     // client's own minimize request)
     void Minimize(qlonglong pid, const QString &title) { Q_EMIT minimize(pid, title); }
+    // the volume, microphone and brightness keys: show the level
+    void Osd(const QString &what) { Q_EMIT osd(what); }
 
 Q_SIGNALS:
     void toggle(const QString &what);
@@ -52,4 +54,5 @@ Q_SIGNALS:
     void task(int number);
     void closeDesktop();
     void minimize(qlonglong pid, const QString &title);
+    void osd(const QString &what);
 };

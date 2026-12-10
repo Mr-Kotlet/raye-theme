@@ -48,7 +48,13 @@ def test_every_flyout_follows_the_edge():
         text = read(*UI, applet, "contents", "ui", *name.split("/"))
         assert needle in text, f"{applet}/{name} does not place itself against the bar's edge"
     assert "BarEdge.place" in read("shell", "lib", "qml", "PanelMenu.qml")
-    assert "BarEdge.free" in read("shell", "osd", "OsdItem.qml")
+    # the on-screen display: plasmashell places it against the panel (Raye's
+    # plasma-workspace, 0007), the look only gives its clear room; on
+    # Hyprland it is a layer on the bar's edge
+    osd = read("shell", "osd", "Osd.qml")
+    assert "shadowMargin" in osd
+    assert not re.search(r"^\s*[xy]:", osd, re.M), "Osd.qml must leave its place to plasmashell"
+    assert "Logic.osdLayer(ShellTokens.barEdge" in read("hyprland", "shell", "qml", "OsdPopup.qml")
     # the input panel (Win+.) reads the edge and the bar's height
     panel = read("shell", "inputpanel", "src", "panel.cpp")
     assert "Placement::freeArea" in panel and '"Position"' in panel and '"BarHeight"' in panel

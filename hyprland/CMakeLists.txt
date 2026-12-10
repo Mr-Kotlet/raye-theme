@@ -31,7 +31,7 @@ qt_add_executable(raye-hypr-shell shell/src/main.cpp)
 
 # every QML file at the root of the module
 set(_hypr_qml hyprlogic.js Shell.qml Panel.qml Wallpaper.qml Flyout.qml TaskController.qml
-    StartPopup.qml QuickPopup.qml CentrePopup.qml Toasts.qml)
+    StartPopup.qml QuickPopup.qml CentrePopup.qml Toasts.qml OsdPopup.qml)
 set(_hypr_qml_files "")
 foreach(_file IN LISTS _hypr_qml)
     set_source_files_properties(shell/qml/${_file} PROPERTIES QT_RESOURCE_ALIAS ${_file})
@@ -82,6 +82,12 @@ foreach(_view IN LISTS RAYE_HYPR_VIEWS)
             DESTINATION ${KDE_INSTALL_DATADIR}/raye/hyprland/views/${_view}/contents/ui
             FILES_MATCHING PATTERN "*.qml" PATTERN "*.js")
 endforeach()
+
+# The volume display's view, OsdItem.qml, from raye-shell's shell/osd. Not
+# loaded from /usr/share/raye/shell/osd: the qmldir there names plasmashell's
+# own module and plugin, and outside plasmashell the file then fails to load.
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../shell/osd/OsdItem.qml
+        DESTINATION ${KDE_INSTALL_DATADIR}/raye/hyprland/views/osd)
 
 install(FILES config/hyprland.conf config/hyprlock.conf config/hypridle.conf config/dms.conf
         DESTINATION ${KDE_INSTALL_DATADIR}/raye/hyprland)

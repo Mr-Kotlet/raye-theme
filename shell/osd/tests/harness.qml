@@ -56,8 +56,10 @@ Window {
 
     OsdItem {
         id: osd
-        x: windowX - Screen.virtualX
-        y: windowY - Screen.virtualY
+        // where plasmashell puts the window: centred, the pill 24 px above
+        // the taskbar
+        x: Math.round((parent.width - width) / 2)
+        y: parent.height - 48 - (24 - shadowRoom) - height
         shownWindow: true
         Component.onCompleted: {
             const m = root.mode

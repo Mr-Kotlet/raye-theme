@@ -54,6 +54,14 @@ QUrl Views::url(const QString &applet, const QString &file) const
     return path.isEmpty() ? QUrl() : QUrl::fromLocalFile(path);
 }
 
+QUrl Views::osd(const QString &file) const
+{
+    const QString forced = qEnvironmentVariable("RAYE_SHELL_OSD_DIR");
+    const QString path = forced.isEmpty() ? QStandardPaths::locate(QStandardPaths::GenericDataLocation, QStringLiteral("raye/hyprland/views/osd/") + file)
+                                          : forced + QLatin1Char('/') + file;
+    return !path.isEmpty() && QFileInfo::exists(path) ? QUrl::fromLocalFile(path) : QUrl();
+}
+
 QString Views::pickPicture(const QString &dir, const QSize &size)
 {
     // the pictures are named WIDTHxHEIGHT.png

@@ -472,36 +472,36 @@ private Q_SLOTS:
 
     void placement()
     {
+        // plasmashell places the window against the taskbar (Raye's
+        // plasma-workspace, 0007). The look says how much clear room is
+        // around the pill, and keeps the pill at the bottom of the window,
+        // centred, that far in
         auto run = start();
         QVERIFY(run);
         show(run->osd.get(), u"audio-volume-medium"_s, 40, true);
         QTRY_COMPARE(run->find(u"osdContent"_s)->opacity(), 1.0);
-        const QRect screen = run->osd->screen()->geometry();
+        const int margin = run->osd->property("shadowMargin").toInt();
+        QCOMPARE(margin, 24);
         auto *pill = run->find(u"osdPill"_s);
+        const auto pillBottomGap = [&] {
+            const QPointF p = pill->mapToItem(nullptr, QPointF(0, 0));
+            return qRound(run->osd->height() - (p.y() + pill->height()));
+        };
+        QCOMPARE(pillBottomGap(), margin);
         const QPointF p = pill->mapToItem(nullptr, QPointF(0, 0));
-        const qreal pillX = run->osd->x() + p.x();
-        const qreal pillBottom = run->osd->y() + p.y() + pill->height();
-        QCOMPARE(qRound(pillX + pill->width() / 2), screen.x() + screen.width() / 2);
-        // 24 px above the 48 px taskbar
-        QCOMPARE(qRound(pillBottom), screen.y() + screen.height() - 48 - 24);
+        QCOMPARE(qRound(p.x() + pill->width() / 2), run->osd->width() / 2);
 
-        // the card grows the window upwards: the pill stays where it was
+        // the card grows the window upwards: the pill stays at its bottom
         addPlayer(run.get(), u"Song"_s);
         QCoreApplication::processEvents();
-        const QPointF q = pill->mapToItem(nullptr, QPointF(0, 0));
-        QCOMPARE(qRound(run->osd->y() + q.y() + pill->height()), qRound(pillBottom));
+        QCOMPARE(pillBottomGap(), margin);
 
-        // another screen in use (Osd.qml sets it from KWin at each show):
-        // the display goes there, centred above its taskbar
-        QObject *item = run->find(u"osdContent"_s);
-        while (item && !item->property("area").isValid())
-            item = item->parent();
-        QVERIFY(item);
-        item->setProperty("area", QRectF(1280, 0, 1920, 1080));
+        // the look does not move the window itself: where plasmashell put
+        // it, it stays, through a new value and a new show
+        run->osd->setPosition(QPoint(1300, 900));
+        show(run->osd.get(), u"audio-volume-high"_s, 80, true);
         QCoreApplication::processEvents();
-        const QPointF r = pill->mapToItem(nullptr, QPointF(0, 0));
-        QCOMPARE(qRound(run->osd->x() + r.x() + pill->width() / 2), 1280 + 1920 / 2);
-        QCOMPARE(qRound(run->osd->y() + r.y() + pill->height()), 1080 - 48 - 24);
+        QCOMPARE(run->osd->position(), QPoint(1300, 900));
     }
 
     void fadesInAndOut()

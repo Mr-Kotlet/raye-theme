@@ -1,6 +1,8 @@
-// The Raye on-screen display: a window with no frame of its own, centred
-// near the bottom of the screen, just above the taskbar. What it shows is
-// in OsdItem.qml.
+// The Raye on-screen display: a window with no frame of its own. What it
+// shows is in OsdItem.qml. plasmashell places it, against the taskbar on
+// the screen in use (Raye's plasma-workspace, patch 0007): on Wayland only
+// it can, and it knows where the panels are. shadowMargin tells it how much
+// clear room is around the pill, so the gap counts from the pill.
 //
 // plasmashell creates it once and drives it through the properties below
 // (keep their names and types: a build test compares them with the stock
@@ -27,6 +29,8 @@ PlasmaCore.Dialog {
     property alias icon: osd.icon
     property alias showingProgress: osd.showingProgress
     property bool animateOpacity: false
+    // read by plasmashell when it places the window
+    readonly property int shadowMargin: osd.shadowRoom
 
     location: PlasmaCore.Types.Floating
     type: PlasmaCore.Dialog.OnScreenDisplay
@@ -36,9 +40,6 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: false
     // clicks go through, except on the media card's buttons
     outputOnly: !osd.interactive
-
-    x: osd.windowX
-    y: osd.windowY
 
     mainItem: OsdItem {
         id: osd
@@ -65,14 +66,6 @@ PlasmaCore.Dialog {
         }
     }
 
-    // on the screen in use (where the pointer is), asked at every show:
-    // plasmashell sets animateOpacity false just before it shows the window
-    function place() {
-        const area = ActiveOutput.geometry();
-        if (area.width > 0 && area.height > 0)
-            osd.area = area;
-    }
-
     onAnimateOpacityChanged: {
         if (animateOpacity) {
             osd.show();
@@ -83,14 +76,11 @@ PlasmaCore.Dialog {
                 lastVolume.value = osd.number;
                 lastVolume.at = now;
             }
-        } else {
-            place();
         }
     }
 
     onVisibleChanged: {
         if (visible) {
-            place();
             osd.show();
         } else {
             osd.hidden();

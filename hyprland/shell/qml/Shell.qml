@@ -1,5 +1,6 @@
 // The Raye shell on Hyprland: a taskbar and a wallpaper on every screen,
-// one Start, one quick settings panel and the toasts, and what the keys
+// one Start, one quick settings panel, the toasts and the volume display,
+// and what the keys
 // bound in hyprland.conf ask for (ShellBus).
 import QtQuick
 import QtQuick.Window
@@ -109,6 +110,10 @@ Item {
         centreOpen: centre.open
         doNotDisturb: centre.doNotDisturb
     }
+    OsdPopup {
+        id: osd
+        system: hyprShell.system
+    }
 
     function toggle(what, panel) {
         panel = panel || activePanel()
@@ -204,6 +209,10 @@ Item {
             const w = Logic.windowOf(Hyprland.clients, pid, title, Hyprland.activeAddress)
             if (w)
                 Hyprland.request(Logic.batch(Logic.minimizeCommands(w)))
+        }
+        function onOsd(what) {
+            const p = hyprShell.activePanel()
+            osd.show(what, p ? p.screen : null)
         }
         function onTask(number) {
             const p = hyprShell.activePanel()

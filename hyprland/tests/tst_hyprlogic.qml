@@ -230,4 +230,40 @@ TestCase {
         compare(Logic.exclusiveZone(56, false), 56)
         compare(Logic.exclusiveZone(56, true), 0)
     }
+
+    // --- the on-screen display ---------------------------------------------
+
+    function test_osd_for_the_volume_keys() {
+        compare(Logic.osdFor("volume", { volume: 40, muted: false }),
+                { icon: "audio-volume-medium", progress: true, value: 40, text: "" })
+        compare(Logic.osdFor("volume", { volume: 10 }).icon, "audio-volume-low")
+        compare(Logic.osdFor("volume", { volume: 100 }).icon, "audio-volume-high")
+        compare(Logic.osdFor("volume", { volume: 120 }).icon, "audio-volume-high-warning")
+        compare(Logic.osdFor("volume", { volume: 150 }).icon, "audio-volume-high-danger")
+        // muted, or at 0: the words, as on Plasma
+        compare(Logic.osdFor("volume", { volume: 40, muted: true }),
+                { icon: "audio-volume-muted", progress: false, value: 0, text: "muted" })
+        compare(Logic.osdFor("volume", { volume: 0, muted: false }).text, "muted")
+    }
+
+    function test_osd_for_the_microphone_and_brightness() {
+        compare(Logic.osdFor("microphone", { micVolume: 80, micMuted: false }),
+                { icon: "microphone-sensitivity-high", progress: true, value: 80, text: "" })
+        compare(Logic.osdFor("microphone", { micVolume: 80, micMuted: true }),
+                { icon: "microphone-sensitivity-muted", progress: false, value: 0, text: "micMuted" })
+        compare(Logic.osdFor("brightness", { brightness: 70 }),
+                { icon: "video-display-brightness", progress: true, value: 70, text: "" })
+        compare(Logic.osdFor("nothing", {}), null)
+    }
+
+    function test_osd_sits_against_the_bar() {
+        // the pill 24 px from the bar: the window's own 24 px of clear
+        // room around it already makes the gap
+        compare(Logic.osdLayer("bottom", 24, 24), { edge: "bottom", margin: 0 })
+        compare(Logic.osdLayer("top", 24, 0), { edge: "top", margin: 24 })
+        compare(Logic.osdLayer("left", 32, 24), { edge: "left", margin: 8 })
+        compare(Logic.osdLayer("right", 24, 24), { edge: "right", margin: 0 })
+        // an unknown edge is the bottom, and the margin is never negative
+        compare(Logic.osdLayer("diagonal", 8, 24), { edge: "bottom", margin: 0 })
+    }
 }

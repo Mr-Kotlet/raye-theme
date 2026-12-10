@@ -199,8 +199,8 @@ Description: Raye Linux desktop shell
 
 Package: raye-hyprland
 Architecture: any
-# The taskbar, Start, quick settings and toasts are raye-shell's own QML
-# views, loaded from its applets: the two always come from one build.
+# The taskbar, Start, quick settings, toasts and the volume display are
+# raye-shell's own QML views: the two always come from one build.
 Depends: raye-shell (= ${binary:Version}),
          raye-theme,
          ${raye:QtPrivateAbi},
@@ -214,6 +214,7 @@ Depends: raye-shell (= ${binary:Version}),
          wl-clipboard,
          libnotify-bin,
          wireplumber,
+         dbus-bin,
          ${misc:Depends},
          ${shlibs:Depends}
 Recommends: brightnessctl,

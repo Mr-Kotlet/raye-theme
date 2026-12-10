@@ -1057,3 +1057,44 @@ def test_session_uses_the_dots_and_falls_back_when_they_die_at_once(tmp_path):
     subprocess.run(["sh", str(SESSION)], env=env, timeout=30)
     starts = [l for l in log.read_text().splitlines() if l.startswith("start-hyprland ")]
     assert f"--config {conf}/hyprland.conf" in starts[-1]
+
+
+# --- the on-screen display ---------------------------------------------------
+
+@pytest.mark.parametrize("key,what", [
+    ("XF86AudioRaiseVolume", "volume"),
+    ("XF86AudioLowerVolume", "volume"),
+    ("XF86AudioMute", "volume"),
+    ("XF86AudioMicMute", "microphone"),
+    ("XF86MonBrightnessUp", "brightness"),
+    ("XF86MonBrightnessDown", "brightness"),
+])
+def test_volume_and_brightness_keys_show_the_display(key, what):
+    """Until 2026-12-10 these keys changed the level and showed nothing."""
+    got = binds().get(("", key), [])
+    assert len(got) == 1, (key, got)
+    # after the change, so the display shows the new level
+    change, show = got[0].split("&&")
+    assert "wpctl" in change or "brightnessctl" in change, got
+    assert "/Shell org.raye.HyprShell.Osd string:" + what in show, got
+
+
+def test_the_display_is_a_layer_against_the_bar():
+    osd = (SHELL_QML / "OsdPopup.qml").read_text()
+    # above everything, fullscreen games included, and no keyboard
+    assert "LayerShell.Window.LayerOverlay" in osd
+    assert "KeyboardInteractivityNone" in osd
+    # 0, not -1: the compositor keeps it off the taskbar's own zone
+    assert "LayerShell.Window.exclusionZone: 0" in osd
+    assert "Logic.osdLayer(ShellTokens.barEdge" in osd
+    # the same pill as on Plasma
+    assert 'Views.osd("OsdItem.qml")' in osd
+    # a copy without the qmldir of /usr/share/raye/shell/osd, which names
+    # plasmashell's plugin and made the view fail to load on Hyprland
+    assert 'QStringLiteral("raye/hyprland/views/osd/")' in (TOP / "shell" / "src" / "views.cpp").read_text()
+    assert re.search(r"install\(FILES \$\{CMAKE_CURRENT_SOURCE_DIR\}/\.\./shell/osd/OsdItem\.qml\s+DESTINATION \$\{KDE_INSTALL_DATADIR\}/raye/hyprland/views/osd\)",
+                     (TOP / "CMakeLists.txt").read_text())
+    shell = (SHELL_QML / "Shell.qml").read_text()
+    assert re.search(r"function onOsd\(what\)", shell)
+    assert "void Osd(const QString &what)" in (TOP / "shell" / "src" / "shellbus.h").read_text()
+    assert "OsdPopup.qml" in (TOP / "CMakeLists.txt").read_text()
