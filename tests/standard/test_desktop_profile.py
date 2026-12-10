@@ -233,8 +233,7 @@ def run_launcher(tmp_path, use_code):
     start.chmod(0o755)
     env = {"PATH": os.environ["PATH"], "RAYE_DESKTOP_PROFILE": str(tool), "RAYE_STARTPLASMA": str(start),
            "XDG_RUNTIME_DIR": str(tmp_path), "XDG_CONFIG_DIRS": "/opt/xdg:/etc/xdg",
-           "XDG_DATA_DIRS": "/usr/share", "RAYE_STANDARD_DATA": "/std",
-           "RAYE_KDE_DOLPHIN_BIN": str(tmp_path)}
+           "XDG_DATA_DIRS": "/usr/share", "RAYE_KDE_DOLPHIN_BIN": str(tmp_path)}
     return subprocess.run(["sh", str(LAUNCHER)], env=env, capture_output=True, text=True)
 
 
@@ -242,7 +241,7 @@ def test_the_session_reads_the_view_instead_of_etc_xdg(tmp_path):
     r = run_launcher(tmp_path, 0)
     assert r.returncode == 0
     assert r.stdout.splitlines() == [f"profile=standard dirs=/opt/xdg:{tmp_path}/raye-standard-xdg",
-                                     "data=/std:/usr/share", f"path={tmp_path}"]
+                                     f"data={tmp_path}/raye-standard-data:/usr/share", f"path={tmp_path}"]
 
 
 def test_plasma_starts_even_when_the_switch_fails(tmp_path):
@@ -352,3 +351,54 @@ def test_show_in_folder_falls_back_to_raye_files_without_kdes_dolphin(tmp_path):
            "RAYE_KDE_DOLPHIN": str(tmp_path / "missing"), "RAYE_FILES": str(files)}
     r = subprocess.run(["sh", str(FILE_MANAGER)], env=env, capture_output=True, text=True)
     assert r.stdout.strip() == "files"
+
+
+def test_the_standard_data_view_shows_kdes_own(tmp_path):
+    apps, pkg, osd = tmp_path / "apps", tmp_path / "shells/org.kde.plasma.desktop", tmp_path / "osd"
+    write(apps, {
+        "org.raye.settings.desktop": "[Desktop Entry]\nName=Settings\n",
+        "org.raye.taskmanager.desktop": "[Desktop Entry]\nName=Task Manager\n",
+        "org.raye.store.desktop": "[Desktop Entry]\nName=Store\n",
+        "org.raye.store.install.desktop": "[Desktop Entry]\nNoDisplay=true\n",
+        "org.raye.files.openwith.desktop": "[Desktop Entry]\nName=Choose an app\nNoDisplay=true\n",
+        "raye-community.desktop": "[Desktop Entry]\nName=Raye Community\n",
+        "raye-first-run.desktop": "[Desktop Entry]\nName=Welcome\n",
+        "org.kde.plasmashell.desktop": "[Desktop Entry]\nName=Raye\nName[fr]=Raye\nIcon=raye-eye\nExec=plasmashell\n",
+    })
+    write(pkg, {"metadata.json": "{}", "contents/layout.js": "raye",
+                "contents/lockscreen/LockScreen.qml": "raye", "contents/lockscreen/LockScreen.qml.plasma": "kde",
+                "contents/lockscreen/config.xml": "raye", "contents/lockscreen/config.xml.plasma": "kde"})
+    write(osd, {"Osd.qml": "raye", "Osd.qml.plasma": "kde", "qmldir": "raye", "qmldir.plasma": "kde", "Other.qml": "same"})
+    runners = tmp_path / "runners"
+    write(runners, {"org.raye.settings.runner.desktop": "[Desktop Entry]\nName=Settings\nX-KDE-PluginInfo-EnabledByDefault=true\n",
+                    "org.raye.store.runner.desktop": "[Desktop Entry]\nName=Store\n"})
+    kde_settings = tmp_path / "kde-systemsettings.desktop"
+    kde_settings.write_text("[Desktop Entry]\nName=System Settings\n")
+    out = tmp_path / "run/raye-standard-data"
+    env = {"PATH": os.environ["PATH"], "RAYE_APPS_DIR": str(apps), "RAYE_SHELL_PACKAGE": str(pkg),
+           "RAYE_OSD_DIR": str(osd), "RAYE_KDE_SETTINGS_ENTRY": str(kde_settings),
+           "RAYE_KDE_DOLPHIN_ENTRY": str(tmp_path / "missing"), "RAYE_RUNNERS_DIR": str(runners)}
+    r = subprocess.run(["sh", str(TOOL), "data", str(out)], env=env, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    hidden = sorted(f.name for f in (out / "applications").iterdir() if "NoDisplay=true" in f.read_text()
+                    and "Hidden" not in f.read_text())
+    assert hidden == ["org.raye.settings.desktop", "org.raye.taskmanager.desktop", "raye-first-run.desktop"]
+    # whole entries: one with no Exec would be skipped, and Raye's shown instead
+    assert "Name=Settings" in (out / "applications/org.raye.settings.desktop").read_text()
+    runner = (out / "krunner/dbusplugins/org.raye.settings.runner.desktop").read_text()
+    assert "X-KDE-PluginInfo-EnabledByDefault=false" in runner and "=true" not in runner
+    assert not (out / "krunner/dbusplugins/org.raye.store.runner.desktop").exists()
+    shell = (out / "applications/org.kde.plasmashell.desktop").read_text()
+    assert "Name=Plasma\n" in shell and "Name[fr]" not in shell and "Icon=plasma\n" in shell
+    assert (out / "applications/systemsettings.desktop").read_text() == "[Desktop Entry]\nName=System Settings\n"
+    assert not (out / "applications/org.kde.dolphin.desktop").exists()
+    lock = out / "plasma/shells/org.kde.plasma.desktop"
+    assert (lock / "contents/lockscreen/LockScreen.qml").read_text() == "kde"
+    assert (lock / "contents/lockscreen/config.xml").read_text() == "kde"
+    assert (lock / "contents/layout.js").read_text() == "raye"
+    assert (lock / "metadata.json").exists()
+    assert not (lock / "contents/lockscreen/LockScreen.qml.plasma").exists()
+    # KPackage refuses links that lead out of the package: real files only
+    assert not [f for f in out.rglob("*") if f.is_symlink() and "applications" not in str(f)]
+    q = out / "qml/org/kde/plasma/workspace/osd"
+    assert [(q / n).read_text() for n in ("Osd.qml", "qmldir", "Other.qml")] == ["kde", "kde", "same"]

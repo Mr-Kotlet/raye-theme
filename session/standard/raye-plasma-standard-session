@@ -22,8 +22,12 @@ IFS=$old_ifs
 # the switch builds the app menu again: it reads /etc/xdg as Plasma will
 if "$tool" mirror "$view" && XDG_CONFIG_DIRS=$dirs "$tool" use standard; then
     export RAYE_PROFILE=standard XDG_CONFIG_DIRS="$dirs"
-    # KDE's Dolphin's menu entry in place of Raye Files' (same name)
-    export XDG_DATA_DIRS="${RAYE_STANDARD_DATA:-/usr/share/raye/standard/data}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    # KDE's own apps, lock screen and displays, first among the data
+    data=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/raye-standard-data
+    if "$tool" data "$data"; then
+        export XDG_DATA_DIRS="$data:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+        [ -d "$data/qml" ] && export QML_IMPORT_PATH="$data/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"
+    fi
     # and "dolphin" is KDE's here, as a terminal or an app asks for it
     kde=${RAYE_KDE_DOLPHIN_BIN:-/usr/lib/raye/kde-dolphin/bin}
     [ -d "$kde" ] && export PATH="$kde:$PATH"
