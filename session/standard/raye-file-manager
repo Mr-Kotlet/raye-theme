@@ -1,0 +1,9 @@
+#!/bin/sh
+# The file manager the session's "show in folder" starts (Raye Files' unit
+# plasma-dolphin.service, through raye-kde-dolphin.conf): KDE's Dolphin in
+# KDE Plasma (standard), Raye Files everywhere else.
+kde=${RAYE_KDE_DOLPHIN:-/usr/lib/raye/kde-dolphin/bin/dolphin}
+if [ "${RAYE_PROFILE:-}" = standard ] && [ -x "$kde" ]; then
+    exec "$kde" "$@"
+fi
+exec "${RAYE_FILES:-/usr/bin/dolphin}" "$@"

@@ -1,6 +1,8 @@
 #!/bin/sh
 # KDE Plasma (standard), once per account: what makes it KDE on Raye and
-# not a bare KDE. The Raye logo on the menu button, Raye's wallpaper, and
+# not a bare KDE. Raye's black and violet (its Raye Night colour scheme,
+# on KDE's own style, panel and windows), the Raye logo on the menu
+# button, Raye's wallpaper, and
 # on the taskbar the settings and the store this system has: KDE's own
 # pins name System Settings by an entry Raye Settings stands in for, and
 # Discover, which Raye does not ship, so both showed as blank buttons.
@@ -9,6 +11,7 @@
 mark=${XDG_CONFIG_HOME:-$HOME/.config}/raye-standard-defaults
 [ -e "$mark" ] && exit 0
 qdbus=${RAYE_QDBUS:-/usr/lib/qt6/bin/qdbus}
+colours=${RAYE_APPLY_COLOURS:-plasma-apply-colorscheme}
 tries=${RAYE_TRIES:-30}
 
 script='
@@ -34,6 +37,7 @@ panels().forEach(function (p) {
 i=0
 while [ "$i" -lt "$tries" ]; do
     if "$qdbus" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$script" > /dev/null 2>&1; then
+        "$colours" RayeNight > /dev/null 2>&1
         : > "$mark"
         exit 0
     fi

@@ -5,4 +5,6 @@ session/standard/raye-plasma-standard-session usr/bin
 session/standard/raye-plasma-standard.desktop usr/share/wayland-sessions
 session/standard/raye-standard-defaults usr/libexec
 session/standard/raye-standard-defaults.desktop etc/xdg/autostart
+session/standard/raye-file-manager usr/libexec
+session/standard/raye-kde-dolphin.conf usr/lib/systemd/user/plasma-dolphin.service.d
 LIST
