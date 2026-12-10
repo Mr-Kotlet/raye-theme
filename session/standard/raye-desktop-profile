@@ -8,6 +8,8 @@
 #
 #   raye-desktop-profile use raye|standard   put that version's files in place
 #   raye-desktop-profile mirror DIR           DIR: /etc/xdg without Raye's look
+#   raye-desktop-profile data DIR             DIR: what the standard version shows
+#                                             first among the system's data
 #
 # Run at sign-in, before Plasma reads a file. A switch cut short (power
 # lost) is finished from its journal at the next sign-in. Never while
@@ -22,6 +24,12 @@ loginctl=${RAYE_LOGINCTL:-loginctl}
 me=${RAYE_TEST_UID:-$(id -u)}
 updates=${RAYE_SHELL_UPDATES:-/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates}
 sycoca=${RAYE_KBUILDSYCOCA:-kbuildsycoca6}
+apps=${RAYE_APPS_DIR:-/usr/share/applications}
+runners=${RAYE_RUNNERS_DIR:-/usr/share/krunner/dbusplugins}
+shellpkg=${RAYE_SHELL_PACKAGE:-/usr/share/plasma/shells/org.kde.plasma.desktop}
+osd=${RAYE_OSD_DIR:-$(ls -d /usr/lib/*/qt6/qml/org/kde/plasma/workspace/osd 2>/dev/null | head -1)}
+kde_dolphin=${RAYE_KDE_DOLPHIN_ENTRY:-/usr/lib/raye/kde-dolphin/share/applications/org.kde.dolphin.desktop}
+kde_settings=${RAYE_KDE_SETTINGS_ENTRY:-/usr/share/raye-settings/kde/systemsettings.desktop}
 
 FILES="kdeglobals kdedefaults kwinrc kwinrulesrc plasmarc plasmashellrc
 plasma-org.kde.plasma.desktop-appletsrc ksplashrc kcminputrc kglobalshortcutsrc
@@ -166,6 +174,54 @@ mirror() { # dir
     mv "$out" "$1" && rm -rf "$1.old"
 }
 
+# A folder as KDE ships it: where Raye's package put its own file in place
+# of Plasma's, Plasma's (kept beside it as <name>.plasma) takes the name back.
+# Copies, not links: KPackage refuses a file that resolves outside its package.
+kde_tree() { # src dst
+    find "$1" -name '*.plasma' | grep -q . || return 0
+    mkdir -p "${2%/*}" && cp -rL "$1" "$2" || return 1
+    find "$2" -name '*.plasma' | while read -r f; do mv -f "$f" "${f%.plasma}" || exit 1; done
+}
+
+# DIR, first among the data folders of the standard version: KDE's Dolphin
+# and System Settings in the menu, Raye's own apps out of it (Raye Store and
+# Raye Community stay), Plasma's own name on its notifications, and KDE's
+# lock screen and volume and brightness displays.
+data() { # dir
+    case $1 in /*) ;; *) die 2 "data needs a full path" ;; esac
+    out=$1.new
+    rm -rf "$out" && mkdir -p "$out/applications" || return 1
+    [ -f "$kde_dolphin" ] && ln -s "$kde_dolphin" "$out/applications/org.kde.dolphin.desktop"
+    [ -f "$kde_settings" ] && ln -s "$kde_settings" "$out/applications/systemsettings.desktop"
+    for f in "$apps"/org.raye.*.desktop "$apps"/raye-first-run.desktop; do
+        [ -f "$f" ] || continue
+        case ${f##*/} in org.raye.store*.desktop) continue ;; esac
+        grep -qix 'NoDisplay=true' "$f" && continue
+        # a whole entry marked NoDisplay: it stands in for Raye's. Hidden or a
+        # broken entry would not: the system's own is then shown in its place
+        sed '/^\[Desktop Entry\]/a NoDisplay=true' "$f" > "$out/applications/${f##*/}"
+    done
+    # and Raye's own search results (Raye Store's stay)
+    for f in "$runners"/org.raye.*.desktop; do
+        [ -f "$f" ] || continue
+        case ${f##*/} in org.raye.store*.desktop) continue ;; esac
+        mkdir -p "$out/krunner/dbusplugins" || return 1
+        sed -e '/^X-KDE-PluginInfo-EnabledByDefault=/d' \
+            -e '/^\[Desktop Entry\]/a X-KDE-PluginInfo-EnabledByDefault=false' "$f" > "$out/krunner/dbusplugins/${f##*/}"
+    done
+    if [ -f "$apps/org.kde.plasmashell.desktop" ]; then
+        sed -e '/^Name\[/d' -e 's/^Name=.*/Name=Plasma/' -e 's/^Icon=.*/Icon=plasma/' \
+            "$apps/org.kde.plasmashell.desktop" > "$out/applications/org.kde.plasmashell.desktop"
+    fi
+    kde_tree "$shellpkg" "$out/plasma/shells/${shellpkg##*/}" || return 1
+    if [ -n "$osd" ]; then
+        kde_tree "$osd" "$out/qml/org/kde/plasma/workspace/osd" || return 1
+    fi
+    rm -rf "$1.old"
+    if [ -e "$1" ]; then mv "$1" "$1.old" || return 1; fi
+    mv "$out" "$1" && rm -rf "$1.old"
+}
+
 case ${1:-} in
 use)
     [ $# -eq 2 ] || die 2 "usage: raye-desktop-profile use raye|standard"
@@ -192,8 +248,12 @@ mirror)
     [ $# -eq 2 ] || die 2 "usage: raye-desktop-profile mirror DIR"
     mirror "$2" || die 1 "cannot make $2"
     ;;
+data)
+    [ $# -eq 2 ] || die 2 "usage: raye-desktop-profile data DIR"
+    data "$2" || die 1 "cannot make $2"
+    ;;
 *)
-    die 2 "usage: raye-desktop-profile use raye|standard | mirror DIR"
+    die 2 "usage: raye-desktop-profile use raye|standard | mirror DIR | data DIR"
     ;;
 esac
 exit 0
