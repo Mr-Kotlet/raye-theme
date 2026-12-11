@@ -15,6 +15,7 @@ import xml.etree.ElementTree as ET
 import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drawn  # noqa: E402
 import lib  # noqa: E402
 
 THEMES = ("Raye", "Raye-Dark")
@@ -131,18 +132,24 @@ def test_dark_theme_links_to_light_unless_redrawn():
             for name in icons:
                 for sd in lib.size_dirs():
                     p = os.path.join(theme_dir("Raye-Dark"), ctx, sd, name + ".svg")
-                    if name in st.dark.get(ctx, {}):
+                    dark_draw = st.dark.get(ctx, {}).get(name)
+                    if dark_draw and dark_draw(lib.px_of(sd)) is not None:
                         assert not os.path.islink(p)
                     else:
                         assert os.readlink(p) == f"../../../Raye/{ctx}/{sd}/{name}.svg"
 
 
 def _drawn_files():
-    for dirpath, _, files in os.walk(theme_dir("Raye")):
-        for fn in files:
-            p = os.path.join(dirpath, fn)
-            if fn.endswith(".svg") and not os.path.islink(p):
-                yield p
+    for theme in THEMES:
+        for dirpath, _, files in os.walk(theme_dir(theme)):
+            for fn in files:
+                p = os.path.join(dirpath, fn)
+                if fn.endswith(".svg") and not os.path.islink(p):
+                    yield p
+
+
+def _by_hand(p: str) -> bool:
+    return os.path.isfile(os.path.join(drawn.ROOT, os.path.relpath(p, lib.OUT)))
 
 
 def test_svg_files_are_clean():
@@ -152,8 +159,14 @@ def test_svg_files_are_clean():
         size_dir = os.path.basename(os.path.dirname(p))
         n = lib.px_of(size_dir)
         root = ET.parse(p).getroot()
-        assert root.get("viewBox") == f"0 0 {n} {n}", p
+        if _by_hand(p):
+            # drawn on the editor's own square grid, shown at n
+            _, _, w, h = root.get("viewBox").split()
+            assert w == h and root.get("width") == root.get("height") == str(n), p
+        else:
+            assert root.get("viewBox") == f"0 0 {n} {n}", p
         text = open(p).read()
+        assert "inkscape" not in text and "sodipodi" not in text and "<script" not in text, p
         # nothing a loader would fetch, no text that depends on fonts
         assert "href" not in text and "<text" not in text and "<image" not in text, p
     assert count > 100

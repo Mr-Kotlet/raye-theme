@@ -1,71 +1,10 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg
-   width="24"
-   height="24"
-   viewBox="0 0 64 64"
-   version="1.1"
-   id="svg13"
-   xml:space="preserve"
-   sodipodi:docname="folder-games.svg"
-   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns="http://www.w3.org/2000/svg"
-   xmlns:svg="http://www.w3.org/2000/svg"><sodipodi:namedview
-     id="namedview1"
-     pagecolor="#ffffff"
-     bordercolor="#000000"
-     borderopacity="0.25"
-     inkscape:showpageshadow="2"
-     inkscape:pageopacity="0.0"
-     inkscape:pagecheckerboard="0"
-     inkscape:deskcolor="#d1d1d1"
-     inkscape:zoom="15.78125"
-     inkscape:cx="6.1782178"
-     inkscape:cy="17.425743"
-     inkscape:window-width="1920"
-     inkscape:window-height="1007"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg13"
-     showguides="true"><sodipodi:guide
-       position="16,55"
-       orientation="0,-1"
-       id="guide1"
-       inkscape:locked="false" /><sodipodi:guide
-       position="8,8"
-       orientation="0,-1"
-       id="guide2"
-       inkscape:locked="false" /><sodipodi:guide
-       position="9,55"
-       orientation="-1,0"
-       id="guide3"
-       inkscape:label=""
-       inkscape:locked="false"
-       inkscape:color="rgb(0,134,229)" /><sodipodi:guide
-       position="56,8"
-       orientation="-1,0"
-       id="guide4"
-       inkscape:label=""
-       inkscape:locked="false"
-       inkscape:color="rgb(0,134,229)" /></sodipodi:namedview><defs
-     id="defs7" /><g
-     id="g3731"
-     transform="translate(-518)"
-     style="stroke:#000000;stroke-opacity:1;stroke-width:5.33333333;stroke-dasharray:none"><path
-       d="m 541.30208,15.572917 c -2.14563,0.01374 -3.82851,0.522017 -5.01562,1.067708 -2.04916,0.882647 -3.51591,2.444763 -4.72917,4.25 -0.95067,1.473728 -1.35742,3.13283 -1.73958,4.8125 -0.93706,4.087558 -1.87712,8.173547 -2.81771,12.260417 -0.75845,3.298041 0.81158,6.690561 3.81771,8.244791 l 3.17708,1.640625 c 2.82179,1.458509 5.22265,0.05913 5.77083,-3.067708 0.29408,-1.677326 0.66448,-3.286703 1.09896,-4.84375 h 18.27084 c 0.43448,1.557047 0.8049,3.166424 1.09895,4.84375 0.54818,3.126838 2.94903,4.526217 5.77084,3.067708 l 3.17708,-1.640625 C 572.18838,44.6541 573.75845,41.261578 573,37.963542 l -2.81771,-12.255209 c -0.27199,-1.738053 -0.9079,-3.276606 -1.73958,-4.817708 -1.10914,-1.934519 -2.81356,-3.218531 -4.76042,-4.265625 -1.47741,-0.672541 -3.17963,-1.052083 -5.06771,-1.052083 z"
-       style="opacity:1;fill:none;stroke:#000000;stroke-width:5.33333333;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;stroke-dasharray:none"
-       id="path9" /><path
-       d="m 557.88806,22.239583 a 2.6648403,2.6648403 0 0 0 -2.66931,2.664029 2.6648403,2.6648403 0 0 0 2.66931,2.669302 2.6648403,2.6648403 0 0 0 2.66402,-2.669302 2.6648403,2.6648403 0 0 0 -2.66402,-2.664029 z"
-       style="opacity:1;fill:#000000;stroke:none;stroke-width:5.33334;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
-       id="path5" /><path
-       d="m 562.07002,28.166664 a 2.6648403,2.6648403 0 0 0 -2.66931,2.664029 2.6648403,2.6648403 0 0 0 2.66931,2.669302 2.6648403,2.6648403 0 0 0 2.66402,-2.669302 2.6648403,2.6648403 0 0 0 -2.66402,-2.664029 z"
-       style="opacity:1;fill:#000000;stroke:none;stroke-width:5.33334;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
-       id="path10" /><path
-       style="opacity:1;fill:#000000;stroke:#000000;stroke-width:5.33333;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
-       d="m 541.77544,23.394083 v 8.73267"
-       id="path11" /><path
-       style="opacity:1;fill:#000000;stroke:#000000;stroke-width:5.33333;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
-       d="m 537.57751,27.760416 h 8.39186"
-       id="path12" /></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 64 64" version="1.1" id="svg13" xml:space="preserve">
+ <defs id="defs7" />
+ <g id="g3731" transform="translate(-518)" style="stroke:#000000;stroke-opacity:1;stroke-width:5.33333333;stroke-dasharray:none">
+  <path d="m 541.30208,15.572917 c -2.14563,0.01374 -3.82851,0.522017 -5.01562,1.067708 -2.04916,0.882647 -3.51591,2.444763 -4.72917,4.25 -0.95067,1.473728 -1.35742,3.13283 -1.73958,4.8125 -0.93706,4.087558 -1.87712,8.173547 -2.81771,12.260417 -0.75845,3.298041 0.81158,6.690561 3.81771,8.244791 l 3.17708,1.640625 c 2.82179,1.458509 5.22265,0.05913 5.77083,-3.067708 0.29408,-1.677326 0.66448,-3.286703 1.09896,-4.84375 h 18.27084 c 0.43448,1.557047 0.8049,3.166424 1.09895,4.84375 0.54818,3.126838 2.94903,4.526217 5.77084,3.067708 l 3.17708,-1.640625 C 572.18838,44.6541 573.75845,41.261578 573,37.963542 l -2.81771,-12.255209 c -0.27199,-1.738053 -0.9079,-3.276606 -1.73958,-4.817708 -1.10914,-1.934519 -2.81356,-3.218531 -4.76042,-4.265625 -1.47741,-0.672541 -3.17963,-1.052083 -5.06771,-1.052083 z" style="opacity:1;fill:none;stroke:#000000;stroke-width:5.33333333;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1;stroke-dasharray:none" id="path9" />
+  <path d="m 557.88806,22.239583 a 2.6648403,2.6648403 0 0 0 -2.66931,2.664029 2.6648403,2.6648403 0 0 0 2.66931,2.669302 2.6648403,2.6648403 0 0 0 2.66402,-2.669302 2.6648403,2.6648403 0 0 0 -2.66402,-2.664029 z" style="opacity:1;fill:#000000;stroke:none;stroke-width:5.33334;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" id="path5" />
+  <path d="m 562.07002,28.166664 a 2.6648403,2.6648403 0 0 0 -2.66931,2.664029 2.6648403,2.6648403 0 0 0 2.66931,2.669302 2.6648403,2.6648403 0 0 0 2.66402,-2.669302 2.6648403,2.6648403 0 0 0 -2.66402,-2.664029 z" style="opacity:1;fill:#000000;stroke:none;stroke-width:5.33334;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" id="path10" />
+  <path style="opacity:1;fill:#000000;stroke:#000000;stroke-width:5.33333;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 541.77544,23.394083 v 8.73267" id="path11" />
+  <path style="opacity:1;fill:#000000;stroke:#000000;stroke-width:5.33333;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 537.57751,27.760416 h 8.39186" id="path12" />
+ </g>
+</svg>

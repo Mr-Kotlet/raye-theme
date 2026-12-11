@@ -1,110 +1,14 @@
 # Places and devices of the Raye icon theme (theming 3.8, list 1): the
 # folders and the drives Files shows in its side bar and in This PC.
-# Drawn by lib.py; see there for how a drawing works.
+# The places are drawn by hand (art/icons/drawn, see drawn.py); the
+# devices are drawn by lib.py, see there for how a drawing works.
 
-import math
-
+import drawn
 from lib import (GLOW, GRAPHITE, INK, METAL, VIOLET, IconSet, Svg, circle,
-                 folder, half, poly, rrect)
+                 half, poly, rrect)
 
 # a screen showing the default wallpaper: graphite, one violet corner
 SCREEN = ("#2C2B31", "#1B1A20", "#4B2FA0")
-
-
-def _folder(mark: str | None = None, **kw):
-    return lambda n: folder(n, mark, **kw)
-
-
-# ------------------------------------------------------------- non folders
-
-def starred(n: int) -> Svg:
-    s = Svg(n)
-    c, r_out = n / 2, n * 0.46
-    r_in = r_out * 0.48
-    pts = []
-    for i in range(10):
-        a = -math.pi / 2 + i * math.pi / 5
-        r = r_out if i % 2 == 0 else r_in
-        pts.append((c + r * math.cos(a), c + 0.04 * n + r * math.sin(a)))
-    d = poly(*pts)
-    if n >= 32:
-        s.shadow(d, n / 40, 0.3, blur=n / 48)
-    s.path(d, fill=s.linear(0, 0, n, n, ("#E7A6FF", GLOW, VIOLET)))
-    if n >= 22:
-        s.path(d, stroke="#FFFFFF", width=1, opacity=0.35)
-    return s
-
-
-def bookmarks(n: int) -> Svg:
-    s = Svg(n)
-    w = round(n * 0.56)
-    x0, x1 = (n - w) / 2, (n + w) / 2
-    top, bot = round(n * 0.06), n - round(n * 0.06)
-    notch = round(n * 0.22)
-    d = poly((x0, top), (x1, top), (x1, bot), (n / 2, bot - notch), (x0, bot))
-    if n >= 32:
-        s.shadow(d, n / 40, 0.3, blur=n / 48)
-    s.path(d, fill=s.linear(x0, top, x1, bot, ("#B48CFF", VIOLET, "#5B22D6")))
-    s.path(f"M{x0 + 0.5} {top}V{bot - 0.8}", stroke="#FFFFFF", width=1, opacity=0.35, cap="butt")
-    return s
-
-
-def _bin(n: int, full: bool) -> Svg:
-    s = Svg(n)
-    m = round(n * 0.19)
-    lid_y = round(n * 0.2)
-    lid_h = max(2, round(n * 0.1))
-    top, bot = lid_y + lid_h, n - max(1, round(n * 0.06))
-    taper = round(n * 0.06)
-    body = poly((m, top), (n - m, top), (n - m - taper, bot), (m + taper, bot))
-    if full:
-        # crumpled papers above the rim
-        sheets = [(n * 0.38, top - n * 0.08, n * 0.17), (n * 0.6, top - n * 0.12, n * 0.19),
-                  (n * 0.48, top - n * 0.03, n * 0.15)]
-        for cx, cy, r in sheets:
-            d = poly((cx - r, cy + r * 0.3), (cx - r * 0.4, cy - r), (cx + r * 0.6, cy - r * 0.7),
-                     (cx + r, cy + r * 0.2), (cx + r * 0.2, cy + r))
-            s.path(d, fill=s.linear(cx - r, cy - r, cx + r, cy + r, ("#FFFFFF", "#DEDDE3")),
-                   stroke="#A2A0AA", width=1 if n < 48 else 1.5)
-    if n >= 32:
-        s.shadow(body, n / 40, 0.3, blur=n / 48)
-    s.path(body, fill=s.linear(m, top, n - m, bot, ("#F0EFF2", "#D3D2D6", "#B8B7BD")))
-    s.path(body, stroke="#817F8B", width=1, opacity=0.8)
-    if n >= 22:
-        k = 3 if n < 32 else 4
-        for i in range(1, k):
-            x = m + taper / 2 + (n - 2 * m - taper) * i / k
-            x = half(x)
-            s.path(f"M{x} {top + n * 0.1}V{bot - n * 0.08}", stroke="#94929C", width=1,
-                   opacity=0.6, cap="round")
-    lid = rrect(m - round(n * 0.04), lid_y, n - 2 * m + 2 * round(n * 0.04), lid_h,
-                max(0.5, lid_h / 3))
-    s.path(lid, fill=s.linear(0, lid_y, 0, lid_y + lid_h, ("#B48CFF", VIOLET)))
-    if n >= 22:
-        hw = round(n * 0.12)
-        s.path(rrect(n / 2 - hw, lid_y - max(1, round(n * 0.06)), 2 * hw,
-                     max(1, round(n * 0.06)) + 0.5, 0.5), fill=VIOLET)
-    return s
-
-
-def network_globe(n: int) -> Svg:
-    """network-workgroup: a violet globe."""
-    s = Svg(n)
-    c, r = n / 2, n * 0.42
-    d = circle(c, c, r)
-    if n >= 32:
-        s.shadow(d, n / 40, 0.3, blur=n / 48)
-    s.path(d, fill=s.radial(c - r * 0.4, c - r * 0.45, r * 1.6, ("#C9A8FF", VIOLET, "#3E1699")))
-    w = 1 if n < 32 else n / 32
-    col = "#FFFFFF"
-    s.path(f"M{c - r} {c}H{c + r}", stroke=col, width=w, opacity=0.7)
-    s.path(f"M{c} {c - r}C{c - r * 0.7} {c - r * 0.4} {c - r * 0.7} {c + r * 0.4} {c} {c + r}"
-           f"M{c} {c - r}C{c + r * 0.7} {c - r * 0.4} {c + r * 0.7} {c + r * 0.4} {c} {c + r}",
-           stroke=col, width=w, opacity=0.7)
-    if n >= 22:
-        s.path(f"M{c - r * 0.87} {c - r * 0.5}H{c + r * 0.87}M{c - r * 0.87} {c + r * 0.5}"
-               f"H{c + r * 0.87}", stroke=col, width=w, opacity=0.5)
-    return s
 
 
 # ------------------------------------------------------------- devices
@@ -268,43 +172,10 @@ def phone(n: int) -> Svg:
     return s
 
 
-def folder_open(n: int) -> Svg:
-    return folder(n, opened=True)
-
-
-def folder_windows(n: int) -> Svg:
-    # the Windows install seen from Raye: a folder with the eye in a window
-    return folder(n, "windows")
-
-
 ICONS = IconSet(
     icons={
-        "places": {
-            "folder": _folder(),
-            "folder-open": folder_open,
-            "user-home": _folder("home"),
-            "user-desktop": _folder("desktop"),
-            "folder-documents": _folder("document"),
-            "folder-download": _folder("download"),
-            "folder-music": _folder("music"),
-            "folder-pictures": _folder("pictures"),
-            "folder-videos": _folder("videos"),
-            "folder-templates": _folder("templates"),
-            "folder-publicshare": _folder("publicshare"),
-            "folder-games": _folder("games"),
-            "folder-cloud": _folder("cloud"),
-            "folder-network": _folder("network"),
-            "folder-remote": _folder("remote"),
-            "folder-recent": _folder("recent"),
-            "folder-windows": folder_windows,
-            "folder-encrypted": _folder("encrypted"),
-            "folder-locked": _folder("locked"),
-            "starred": starred,
-            "bookmarks": bookmarks,
-            "user-trash": lambda n: _bin(n, False),
-            "user-trash-full": lambda n: _bin(n, True),
-            "network-workgroup": network_globe,
-        },
+        "places": {name: drawn.drawing("Raye", "places", name)
+                   for name in drawn.names("Raye", "places")},
         "devices": {
             "computer": computer,
             "drive-harddisk": harddisk,
@@ -316,6 +187,8 @@ ICONS = IconSet(
             "phone": phone,
         },
     },
+    dark={"places": {name: drawn.drawing("Raye-Dark", "places", name)
+                     for name in drawn.names("Raye-Dark", "places")}},
     aliases={
         "places": {
             "folder-home": "user-home",

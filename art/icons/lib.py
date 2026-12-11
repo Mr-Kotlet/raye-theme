@@ -417,7 +417,8 @@ class IconSet:
     """What a module draws: context -> {name: drawing(n) -> Svg}, the
     aliases (name -> another name, maybe in another context as
     "context/name"), and the drawings that need a dark version
-    (name -> drawing used in Raye-Dark)."""
+    (name -> drawing used in Raye-Dark; a drawing that returns None at a
+    size links to Raye there)."""
     icons: dict[str, dict[str, Callable[[int], Svg]]]
     aliases: dict[str, dict[str, str]] = field(default_factory=dict)
     dark: dict[str, dict[str, Callable[[int], Svg]]] = field(default_factory=dict)
@@ -482,9 +483,10 @@ def write(out: str = OUT) -> dict[str, int]:
                     counts[ctx] = counts.get(ctx, 0) + 1
                     dpath = os.path.join(dd, name + ".svg")
                     dark_draw = st.dark.get(ctx, {}).get(name)
-                    if dark_draw:
+                    dark_svg = dark_draw(px_of(sd)) if dark_draw else None
+                    if dark_svg is not None:
                         with open(dpath, "w") as fh:
-                            fh.write(dark_draw(px_of(sd)).text())
+                            fh.write(dark_svg.text())
                     else:
                         os.symlink(f"../../../Raye/{ctx}/{sd}/{name}.svg", dpath)
         for ctx, aliases in st.aliases.items():
