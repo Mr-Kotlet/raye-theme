@@ -239,3 +239,16 @@ def test_paper_and_metal_are_neutral():
     assert [c for c in greys if _chroma(c) > 12] == []
     import places
     assert [c for c in places.SCREEN[:2] if _chroma(c) > 12] == []
+
+
+def test_small_hand_drawn_icons_follow_the_colour_scheme():
+    # line icons take the colour of the surface, like the theme's own
+    count = 0
+    for p in _drawn_files():
+        size_dir = os.path.basename(os.path.dirname(p))
+        if _by_hand(p) and size_dir in ("16", "22", "24"):
+            count += 1
+            text = open(p).read()
+            assert 'id="current-color-scheme"' in text and "ColorScheme-Text" in text, p
+            assert "currentColor" in text, p
+    assert count > 100
