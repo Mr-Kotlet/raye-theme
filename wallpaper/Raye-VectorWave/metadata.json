@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "mr-kotlet"
+            }
+        ],
+        "Id": "Raye-VectorWave",
+        "License": "CC-BY-SA-4.0",
+        "Name": "VectorWave",
+        "Name[fr]": "VectorWave"
+    }
+}
