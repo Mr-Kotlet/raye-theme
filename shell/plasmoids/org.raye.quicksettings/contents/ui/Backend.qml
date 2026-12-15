@@ -234,48 +234,128 @@ Item {
     readonly property bool bluetoothAvailable: BluezQt.Manager.bluetoothBlocked || BluezQt.Manager.adapters.length > 0
     readonly property bool bluetoothOn: BluezQt.Manager.bluetoothOperational
     function setBluetooth(on) {
+        if (!on) {
+            for (let i = 0; i < bluetoothList.count; ++i) {
+                const o = bluetoothList.objectAt(i)
+                if (o && o.connecting) {
+                    o.stopConnectionTimeout()
+                    o.pendingCall = null
+                    o.connecting = false
+                    o.connectionFailed = false
+                }
+            }
+            readBluetooth()
+        }
         BluezQt.Manager.bluetoothBlocked = !on
         BluezQt.Manager.adapters.forEach(adapter => { adapter.powered = on })
     }
 
-    // the devices paired with this PC: { name, icon, connected, address }
+    // the paired devices: { name, icon, connected, connecting, connectionFailed, address }
     property var bluetoothDevices: []
     function readBluetooth() {
         const out = []
         for (let i = 0; i < bluetoothList.count; ++i) {
             const o = bluetoothList.objectAt(i)
             if (o && o.paired)
-                out.push({ name: o.name, icon: o.icon, connected: o.connected, address: o.address })
+                out.push({ name: o.name, icon: o.icon, connected: o.connected, connecting: o.connecting,
+                           connectionFailed: o.connectionFailed, address: o.address })
         }
-        out.sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
+        out.sort((a, b) => (b.connected - a.connected) || (b.connecting - a.connecting) || a.name.localeCompare(b.name))
         bluetoothDevices = out
+    }
+    function failBluetoothConnection(device, reason) {
+        device.stopConnectionTimeout()
+        device.pendingCall = null
+        device.connecting = false
+        device.connectionFailed = true
+        console.warn("Bluetooth connection failed for " + device.name + (reason ? ": " + reason : ""))
+        readBluetooth()
     }
     function setBluetoothDevice(index, on) {
         const d = bluetoothDevices[index]
-        if (!d)
+        if (!d) {
+            console.warn("Ignoring Bluetooth action for missing device at index " + index)
             return
+        }
         for (let i = 0; i < bluetoothList.count; ++i) {
             const o = bluetoothList.objectAt(i)
             if (o && o.address === d.address) {
-                if (on)
-                    o.device.connectToDevice()
-                else
+                if (on) {
+                    if (o.connected || o.connecting)
+                        return
+                    o.connectionFailed = false
+                    o.connecting = true
+                    o.startConnectionTimeout()
+                    readBluetooth()
+                    if (!o.device || typeof o.device.connectToDevice !== "function") {
+                        failBluetoothConnection(o, "connection method unavailable")
+                        return
+                    }
+                    const call = o.device.connectToDevice()
+                    if (!call) {
+                        failBluetoothConnection(o, "connection request unavailable")
+                        return
+                    }
+                    o.pendingCall = call
+                    const completed = result => {
+                        if (o.pendingCall !== result)
+                            return
+                        o.pendingCall = null
+                        if (result.error !== 0 && !o.connected) {
+                            failBluetoothConnection(o, result.errorText)
+                        } else if (o.connected) {
+                            o.stopConnectionTimeout()
+                            o.connecting = false
+                            o.connectionFailed = false
+                            readBluetooth()
+                        }
+                    }
+                    call.finished.connect(completed)
+                    if (call.isFinished)
+                        completed(call)
+                } else if (o.connected) {
+                    if (!o.device || typeof o.device.disconnectFromDevice !== "function") {
+                        console.warn("Bluetooth disconnection method unavailable for " + o.name)
+                        return
+                    }
                     o.device.disconnectFromDevice()
+                }
                 return
             }
         }
+        console.warn("Bluetooth device disappeared before the action could start: " + d.name)
     }
     Instantiator {
         id: bluetoothList
         model: BluezQt.DevicesModel {}
         delegate: QtObject {
+            id: bluetoothEntry
             readonly property string name: model.Name || ""
             readonly property string icon: model.Icon || ""
             readonly property bool connected: !!model.Connected
             readonly property bool paired: !!model.Paired
             readonly property string address: model.Address || ""
             readonly property var device: model.Device
-            onConnectedChanged: backend.readBluetooth()
+            property bool connecting: false
+            property bool connectionFailed: false
+            property var pendingCall: null
+            function startConnectionTimeout() { connectionTimeout.restart() }
+            function stopConnectionTimeout() { connectionTimeout.stop() }
+            function updateConnection() {
+                if (connected) {
+                    stopConnectionTimeout()
+                    pendingCall = null
+                    connecting = false
+                    connectionFailed = false
+                }
+                backend.readBluetooth()
+            }
+            readonly property Timer connectionTimeout: Timer {
+                interval: 15000
+                repeat: false
+                onTriggered: backend.failBluetoothConnection(bluetoothEntry, "connection timed out")
+            }
+            onConnectedChanged: updateConnection()
             onPairedChanged: backend.readBluetooth()
         }
         onObjectAdded: backend.readBluetooth()

@@ -125,6 +125,9 @@ msgstr "Ethernet"
 msgid "Connecting…"
 msgstr "Connessione in corso…"
 
+msgid "Connection failed"
+msgstr "Connessione non riuscita"
+
 msgid "Connected · %1"
 msgstr "Connesso · %1"
 

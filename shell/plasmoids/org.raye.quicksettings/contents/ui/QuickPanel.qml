@@ -71,7 +71,7 @@ FocusScope {
             requestClose()
     }
 
-    onShownChanged: if (shown) { pageId = ""; editing = false; wifiExpanded = false }
+    onShownChanged: if (shown) { pageId = ""; editing = false; wifiExpanded = false; selectedBluetoothAddress = "" }
 
     function title(id) {
         switch (id) {
@@ -205,6 +205,7 @@ FocusScope {
         }
     }
     property int selectedRow: -1
+    property string selectedBluetoothAddress: ""
     // the open Wi-Fi row and its typed key, by network: a scan rebuilds the
     // list every few seconds, and an index or the field itself would be lost
     property string selectedKey: ""
@@ -225,6 +226,7 @@ FocusScope {
     }
     function openPage(id) {
         selectedRow = -1
+        selectedBluetoothAddress = ""
         selectedKey = ""
         typedKey = ""
         typedPassword = ""
@@ -693,8 +695,12 @@ FocusScope {
                     hasSwitch: true
                     switchOn: !!panel.backend && panel.backend.bluetoothOn
                     linkText: i18nd("raye_shell_quicksettings", "More Bluetooth settings")
-                    onBack: panel.pageId = ""
-                    onSwitchToggled: on => panel.backend.setBluetooth(on)
+                    onBack: { panel.selectedBluetoothAddress = ""; panel.pageId = "" }
+                    onSwitchToggled: on => {
+                        if (!on)
+                            panel.selectedBluetoothAddress = ""
+                        panel.backend.setBluetooth(on)
+                    }
                     onLinkClicked: panel.leaveTo("devices/bluetooth")
 
                     Repeater {
@@ -706,16 +712,23 @@ FocusScope {
                             objectName: "bluetooth-" + index
                             iconName: Logic.bluetoothDeviceIcon(modelData.icon)
                             name: modelData.name
-                            status: modelData.connected ? i18nd("raye_shell_quicksettings", "Connected")
-                                                        : i18nd("raye_shell_quicksettings", "Paired")
+                            status: modelData.connecting ? i18nd("raye_shell_quicksettings", "Connecting…")
+                                   : modelData.connectionFailed ? i18nd("raye_shell_quicksettings", "Connection failed")
+                                   : modelData.connected ? i18nd("raye_shell_quicksettings", "Connected")
+                                                         : i18nd("raye_shell_quicksettings", "Paired")
                             current: modelData.connected
-                            selected: panel.selectedRow === index
-                            actionText: modelData.connected ? i18nd("raye_shell_quicksettings", "Disconnect")
+                            selected: panel.selectedBluetoothAddress === modelData.address
+                            actionText: modelData.connecting ? i18nd("raye_shell_quicksettings", "Connecting…")
+                                       : modelData.connected ? i18nd("raye_shell_quicksettings", "Disconnect")
                                                             : i18nd("raye_shell_quicksettings", "Connect")
-                            onClicked: panel.selectedRow = selected ? -1 : index
+                            actionEnabled: !modelData.connecting
+                            onClicked: panel.selectedBluetoothAddress = selected ? "" : modelData.address
                             onAction: {
+                                if (modelData.connecting)
+                                    return
                                 panel.backend.setBluetoothDevice(index, !modelData.connected)
-                                panel.selectedRow = -1
+                                if (modelData.connected)
+                                    panel.selectedBluetoothAddress = ""
                             }
                         }
                     }

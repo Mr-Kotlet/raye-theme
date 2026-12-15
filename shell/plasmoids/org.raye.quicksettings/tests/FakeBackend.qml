@@ -28,10 +28,22 @@ QtObject {
     function scanNetworks() { called("scan") }
 
     property var bluetoothDevices: [
-        { name: "Headphones", icon: "audio-headphones", connected: true, address: "AA:02" },
-        { name: "Mouse", icon: "input-mouse", connected: false, address: "AA:01" },
+        { name: "Headphones", icon: "audio-headphones", connected: true, connecting: false, connectionFailed: false, address: "AA:02" },
+        { name: "Mouse", icon: "input-mouse", connected: false, connecting: false, connectionFailed: false, address: "AA:01" },
     ]
-    function setBluetoothDevice(index, on) { called("btdevice:" + index + ":" + on) }
+    function setBluetoothDevice(index, on) {
+        called("btdevice:" + index + ":" + on)
+        const devices = bluetoothDevices.slice()
+        if (!devices[index])
+            return
+        const device = Object.assign({}, devices[index])
+        device.connecting = on
+        device.connectionFailed = false
+        if (!on)
+            device.connected = false
+        devices[index] = device
+        bluetoothDevices = devices
+    }
 
     property var outputs: [{ name: "Speakers", active: true }, { name: "Headphones", active: false }]
     function setOutput(index) { called("output:" + index) }

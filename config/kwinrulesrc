@@ -9,8 +9,8 @@
 # Apps open at their own size, centred, never maximized on their own (the
 # owner tried it in November 2026 and turned it back off).
 [General]
-count=2
-rules=raye-new-windows,raye-setup-fullscreen
+count=3
+rules=raye-new-windows,raye-setup-fullscreen,raye-flstudio-windowed
 
 [raye-new-windows]
 Description=New windows open centred
@@ -32,3 +32,25 @@ fullscreen=true
 fullscreenrule=2
 noborder=true
 noborderrule=2
+
+# FL Studio's fullscreen window covers the taskbar. Keep its main window
+# windowed and decorated so the taskbar and titlebar remain available. FL
+# also reports its normal windows as fixed-size, which hides KWin's maximize
+# button; lift only the maximum-size limit so Raye's controls can maximize
+# them. FL doesn't mark its main window closeable, either; it does accept
+# WM_DELETE_WINDOW, so force that action for Raye's close button. Dialogs
+# (including the startup welcome window) are not matched.
+[raye-flstudio-windowed]
+Description=Keep the taskbar visible with FL Studio
+wmclass=fl64.exe
+wmclassmatch=1
+wmclasscomplete=false
+types=1
+fullscreen=false
+fullscreenrule=2
+noborder=false
+noborderrule=2
+maxsize=32767,32767
+maxsizerule=2
+closeable=true
+closeablerule=2
