@@ -13,6 +13,7 @@
 import math
 
 from lib import GLOW, VIOLET, IconSet, Svg, circle, poly, rrect
+from mark import mark_path
 
 WHITE = "#FFFFFF"
 
@@ -78,10 +79,9 @@ class Grid:
 
 
 def eye(g: Grid, cx: float, cy: float, w: float, colour: str = VIOLET, pupil: str = WHITE) -> None:
-    """The Raye eye on a grid: an almond with a round pupil."""
-    h = w * 0.62
-    g.fill(f"M{cx - w / 2} {cy}Q{cx} {cy - h} {cx + w / 2} {cy}Q{cx} {cy + h} {cx - w / 2} {cy}Z", colour)
-    g.fill(circle(cx, cy, w * 0.17), pupil)
+    """The Raye logo (the cut triangle) on a grid, a little wider than w
+    so it has the weight the old almond had. pupil is kept for the callers."""
+    g.fill(mark_path(cx, cy, w * 1.1), colour)
 
 
 # ------------------------------------------------------------- Raye apps
@@ -96,7 +96,7 @@ def gear_path(cx: float, cy: float, r_out: float, r_in: float, teeth: int, hole:
 
 
 def settings(n: int) -> Svg:
-    """Raye Settings: a white gear on the tile, the eye in its middle."""
+    """Raye Settings: a white gear on the tile, the logo in its middle."""
     s, m, size = tile(n)
     g = Grid(s, m, size, 0.74)
     teeth = 8 if n > 16 else 6
@@ -109,7 +109,7 @@ def settings(n: int) -> Svg:
 
 
 def store(n: int) -> Svg:
-    """Raye Store: a shopping bag with the eye."""
+    """Raye Store: a shopping bag with the logo."""
     s, m, size = tile(n)
     g = Grid(s, m, size, 0.66)
     g.fill(rrect(3, 7, 18, 16, 2.5))
@@ -122,7 +122,7 @@ def store(n: int) -> Svg:
 
 
 def update(n: int) -> Svg:
-    """Raye Update: two arrows chasing each other around the eye."""
+    """Raye Update: two arrows chasing each other around the logo."""
     s, m, size = tile(n)
     g = Grid(s, m, size, 0.66)
     r = 9
@@ -146,7 +146,7 @@ def update(n: int) -> Svg:
 
 
 def installer(n: int) -> Svg:
-    """Install Raye: the eye above a drive, an arrow down into it."""
+    """Install Raye: the logo above a drive, an arrow down into it."""
     s, m, size = tile(n)
     g = Grid(s, m, size, 0.68)
     g.fill(rrect(2, 15, 20, 7, 2))
@@ -158,7 +158,7 @@ def installer(n: int) -> Svg:
 
 
 def windows_apps(n: int) -> Svg:
-    """Windows programs: a window frame on the tile with the eye inside.
+    """Windows programs: a window frame on the tile with the logo inside.
     Never anybody's logo."""
     s, m, size = tile(n, ("#5B22D6", VIOLET, GLOW))
     g = Grid(s, m, size, 0.66)

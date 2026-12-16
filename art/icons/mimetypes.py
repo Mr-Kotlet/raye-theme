@@ -2,6 +2,7 @@
 # paper with the mark of its kind, and a few that are their own picture
 # (pictures, archives, Windows programs). Drawn by lib.py.
 
+from mark import mark_path
 from lib import (GLOW, GLYPHS, GRAPHITE, INK, VIOLET, IconSet, Svg, badge,
                  circle, glyph, half, page, page_box, rrect, text_lines)
 
@@ -118,7 +119,7 @@ def archive(n: int) -> Svg:
 
 
 def windows_program(n: int) -> Svg:
-    """A program made for Windows: a window frame with the Raye eye, never
+    """A program made for Windows: a window frame with the Raye logo, never
     anybody's logo."""
     s = Svg(n)
     m = max(1, round(n * 0.08))
@@ -133,12 +134,9 @@ def windows_program(n: int) -> Svg:
     s.path(f"M{m} {top + r}A{r} {r} 0 0 1 {m + r} {top}H{n - m - r}A{r} {r} 0 0 1 {n - m} {top + r}"
            f"V{top + bar}H{m}Z", fill=s.linear(m, 0, n - m, 0, (VIOLET, GLOW)))
     cx, cy = n / 2, (top + bar + bot) / 2
-    rw, rh = (n - 2 * m) * 0.3, (bot - top - bar) * 0.28
-    s.path(f"M{cx - rw} {cy}Q{cx} {cy - rh * 1.6} {cx + rw} {cy}Q{cx} {cy + rh * 1.6} {cx - rw} {cy}Z",
-           fill=INK)
-    s.path(circle(cx, cy, rh * 0.75), fill=s.radial(cx, cy, rh, (GLOW, VIOLET)))
-    if n >= 22:
-        s.path(circle(cx - rh * 0.25, cy - rh * 0.25, max(0.6, rh * 0.22)), fill="#FFFFFF")
+    mw = min((n - 2 * m) * 0.6, (bot - top - bar) * 0.75)
+    s.path(mark_path(cx, cy, mw), fill=s.linear(cx - mw / 2, cy - mw / 2, cx + mw / 2, cy + mw / 2,
+                                                  ("#3A5BFF", GLOW)))
     return s
 
 

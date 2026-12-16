@@ -1,3 +1,9 @@
+raye-theme (1.0.21) resolute; urgency=medium
+
+  * Raye 2.5: the Settings, Store, Update and Windows programs icons, the system drive and the Windows program file icon show the new cut-triangle logo instead of the old eye.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 10:00:00 +0000
+
 raye-theme (1.0.20) resolute; urgency=medium
 
   * Raye 2.5: KDE Plasma (standard) no longer starts Raye's welcome, nor
