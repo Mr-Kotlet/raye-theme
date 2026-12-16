@@ -1,3 +1,12 @@
+raye-theme (1.0.18) resolute; urgency=medium
+
+  * Raye 2.1: the Bluetooth list in the quick settings shows a device that is
+    connecting, and says so when a connection fails or takes too long.
+  * FL Studio keeps its window and the taskbar, and its main window can be
+    maximized and closed from Raye's buttons.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 13:00:00 +0000
+
 raye-theme (1.0.17) resolute; urgency=medium
 
   * The on-screen keyboard works without a touch screen: it comes up for
