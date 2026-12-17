@@ -4,6 +4,8 @@ raye-theme (1.0.24) resolute; urgency=medium
     The org.raye.ui Tokens follow rayeshellrc [Appearance] Look live
     (Tokens.look, windows10, navIndicator); in the Windows 10 look every
     corner is square.
+  * Place icons write their ink explicitly, so they stay visible on Files'
+    dark sidebar (desktop-bugs).
 
  -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 22:21:47 +0000
 
