@@ -151,7 +151,7 @@ def _ink(value: str, mode: str) -> bool:
 
 def scheme(path: str, mode: str) -> None:
     """Draw the file's ink in currentColor, with the theme's style sheet."""
-    from symbolic import style
+    from symbolic import INK, style
     ET.register_namespace("", SVG)
     tree = ET.parse(path)
     root = tree.getroot()
@@ -176,6 +176,8 @@ def scheme(path: str, mode: str) -> None:
             if "ColorScheme-Text" not in cls:
                 el.set("class", " ".join(cls + ["ColorScheme-Text"]))
     sheet = ET.fromstring(f'<defs xmlns="{SVG}">{style(mode)}</defs>')[0]
+    # a renderer that does not resolve the style sheet still gets the ink
+    root.set("color", INK[mode])
     defs = next((c for c in root if _local(c.tag) == "defs"), None)
     if defs is None:
         defs = ET.Element(f"{{{SVG}}}defs")

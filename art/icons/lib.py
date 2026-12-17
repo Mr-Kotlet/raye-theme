@@ -20,6 +20,7 @@
 # out what does not read at small sizes. A 16 px icon is drawn at 16,
 # never scaled down from a big one.
 
+import re
 import importlib
 import json
 import math
@@ -184,8 +185,12 @@ class Svg:
     def text(self) -> str:
         n = self.n
         defs = f"<defs>{''.join(self.defs)}</defs>" if self.defs else ""
+        # a renderer that does not resolve the colour scheme's style sheet
+        # still gets the theme's ink as the colour currentColor means
+        ink = re.search(r"\.ColorScheme-Text\{color:(#[0-9A-Fa-f]{6})\}", defs)
+        color = f' color="{ink.group(1)}"' if ink else ""
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n}" height="{n}" '
-                f'viewBox="0 0 {n} {n}">{defs}{"".join(self.body)}</svg>\n')
+                f'viewBox="0 0 {n} {n}"{color}>{defs}{"".join(self.body)}</svg>\n')
 
 
 # ------------------------------------------------------------------ glyphs

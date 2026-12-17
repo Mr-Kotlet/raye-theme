@@ -1,3 +1,15 @@
+raye-theme (1.0.23) resolute; urgency=medium
+
+  * Raye 2.5: the small place icons (Home, Desktop, Downloads, This PC...)
+    no longer draw near-black on Files' dark sidebar. They take the colour
+    scheme's ink through a style sheet that not every renderer reads; each
+    icon now also carries that ink as its own colour, so one that ignores
+    the sheet still draws in the theme's light or dark ink.
+  * Right-clicking Raye's taskbar items no longer offers "Configure..." or
+    "Show Alternatives...".
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 07:00:00 +0000
+
 raye-theme (1.0.22) resolute; urgency=medium
 
   * Raye 2.5: FL Studio's window rule no longer forces fullscreen off. Wine
