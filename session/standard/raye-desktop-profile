@@ -42,7 +42,7 @@ state/dolphinstaterc"
 # Files' too: KDE's Dolphin and KDE's file dialogs read none of it; and
 # the names Raye gives KDE's apps ("Terminal" for Konsole...).
 LOOK="raye-theme raye-shell raye-style raye-icon-theme raye-cursor-theme raye-sound-theme raye-files
-raye-app-identity"
+raye-app-identity raye-first-run"
 KEEP="kded5rc ksmserverrc kscreenlockerrc powerdevilrc kcm-about-distrorc fastfetch/config.jsonc"
 
 die() { echo "raye-desktop-profile: $2" >&2; exit "$1"; }
@@ -168,6 +168,12 @@ mirror() { # dir
     if [ -f "$xdg/menus/plasma-applications.menu" ]; then
         mkdir -p "$out/menus" && rm -f "$out/menus/raye-applications.menu" &&
             ln -s "$xdg/menus/plasma-applications.menu" "$out/menus/raye-applications.menu"
+    fi
+    # kded stays as quiet as Raye keeps it, except that KDE's Welcome Center
+    # may start here: it is this version's welcome, and Raye's is not
+    if [ -f "$xdg/kded5rc" ]; then
+        rm -f "$out/kded5rc" && awk '/^\[/ { skip = ($0 == "[Module-plasma-welcome]") } !skip' \
+            "$xdg/kded5rc" > "$out/kded5rc" || return 1
     fi
     rm -rf "$1.old"
     if [ -e "$1" ]; then mv "$1" "$1.old" || return 1; fi

@@ -78,6 +78,7 @@ HIDDEN = [
     "systemsettings.desktop",
     "kdesystemsettings.desktop",
     "org.kde.plasma.emojier.desktop",
+    "org.kde.plasma-welcome.desktop",
 ]
 
 # Kept out of Other, as Plasma's own menu does: core tools of other

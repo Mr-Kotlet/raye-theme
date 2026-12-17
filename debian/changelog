@@ -1,3 +1,13 @@
+raye-theme (1.0.20) resolute; urgency=medium
+
+  * Raye 2.5: KDE Plasma (standard) no longer starts Raye's welcome, nor
+    points to Raye Settings. It shows KDE's Welcome Center once, with Raye's
+    logo, text and links to the site, Discord and Community, and every
+    settings link in it opens KDE System Settings. Raye's own session is
+    unchanged and never starts the Welcome Center.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 17 Dec 2026 09:00:00 +0000
+
 raye-theme (1.0.18) resolute; urgency=medium
 
   * Raye 2.1: the Bluetooth list in the quick settings shows a device that is

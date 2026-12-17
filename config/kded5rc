@@ -3,3 +3,9 @@
 # The yearly "donate to KDE" notification.
 [Module-donationmessage]
 autoload=false
+
+# KDE's Welcome Center is the welcome of KDE Plasma (standard) only: Raye's
+# own session has raye-first-run. The standard session's view of /etc/xdg
+# (raye-desktop-profile mirror) leaves this one out.
+[Module-plasma-welcome]
+autoload=false

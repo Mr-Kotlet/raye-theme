@@ -7,4 +7,6 @@ session/standard/raye-standard-defaults usr/libexec
 session/standard/raye-standard-defaults.desktop etc/xdg/autostart
 session/standard/raye-file-manager usr/libexec
 session/standard/raye-kde-dolphin.conf usr/lib/systemd/user/plasma-dolphin.service.d
+session/standard/plasma-welcome/intro-customization.desktop usr/share/plasma/plasma-welcome
+session/standard/plasma-welcome/extra-pages/10-raye.qml usr/share/plasma/plasma-welcome/extra-pages
 LIST
