@@ -13,6 +13,7 @@ PlasmoidItem {
 
     Plasmoid.status: Plasmoid.hasDevices ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.PassiveStatus
     Plasmoid.hasConfigurationInterface: false
+    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
     Plasmoid.icon: "drive-removable-media"
     toolTipMainText: i18nd("raye_shell_devices", "Safely Remove Hardware and Eject Media")
     toolTipSubText: ""

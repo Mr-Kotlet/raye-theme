@@ -23,6 +23,7 @@ PlasmoidItem {
     Plasmoid.status: taskbarFocused ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus
     // the taskbar is set up in Raye Settings, never in a Plasma dialog
     Plasmoid.hasConfigurationInterface: false
+    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
 
     property bool taskbarFocused: false
 

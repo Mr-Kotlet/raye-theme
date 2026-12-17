@@ -29,6 +29,7 @@ PlasmoidItem {
 
     Plasmoid.status: Keyboards.KWinVirtualKeyboard.available ? PlasmaCore.Types.ActiveStatus : PlasmaCore.Types.HiddenStatus
     Plasmoid.hasConfigurationInterface: false
+    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
     Plasmoid.icon: "input-keyboard-virtual"
     Plasmoid.title: i18nd("raye_shell_touchkeyboard", "On-screen keyboard")
     toolTipMainText: Plasmoid.title

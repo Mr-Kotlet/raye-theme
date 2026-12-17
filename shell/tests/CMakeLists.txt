@@ -52,3 +52,5 @@ add_test(NAME tree
         -DGENERATOR=${CMAKE_GENERATOR}
         -P ${CMAKE_CURRENT_SOURCE_DIR}/tree-test.cmake)
 set_tests_properties(tree PROPERTIES ENVIRONMENT "${_raye_test_env}" TIMEOUT 600)
+
+add_test(NAME plasmoids-no-useless-menu-entries COMMAND sh ${CMAKE_CURRENT_SOURCE_DIR}/../plasmoids/tst_no_useless_menu_entries.sh ${CMAKE_CURRENT_SOURCE_DIR}/../plasmoids)

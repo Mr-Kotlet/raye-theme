@@ -20,6 +20,7 @@ PlasmoidItem {
     Plasmoid.status: panelWindow.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     // set up in Raye Settings, never in a Plasma dialog
     Plasmoid.hasConfigurationInterface: false
+    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
     toolTipMainText: ""
     toolTipSubText: ""
 
