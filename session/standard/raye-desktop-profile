@@ -172,7 +172,7 @@ mirror() { # dir
     # kded stays as quiet as Raye keeps it, except that KDE's Welcome Center
     # may start here: it is this version's welcome, and Raye's is not
     if [ -f "$xdg/kded5rc" ]; then
-        rm -f "$out/kded5rc" && awk '/^\[/ { skip = ($0 == "[Module-plasma-welcome]") } !skip' \
+        rm -f "$out/kded5rc" && awk '/^\[/ { skip = ($0 == "[Module-kded_plasma_welcome]" || $0 == "[Module-kded_plasma-welcome]") } !skip' \
             "$xdg/kded5rc" > "$out/kded5rc" || return 1
     fi
     rm -rf "$1.old"

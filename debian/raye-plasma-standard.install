@@ -9,4 +9,5 @@ session/standard/raye-file-manager usr/libexec
 session/standard/raye-kde-dolphin.conf usr/lib/systemd/user/plasma-dolphin.service.d
 session/standard/plasma-welcome/intro-customization.desktop usr/share/plasma/plasma-welcome
 session/standard/plasma-welcome/extra-pages/10-raye.qml usr/share/plasma/plasma-welcome/extra-pages
+session/standard/raye-first-run-not-in-standard.conf usr/lib/systemd/user/app-raye\x2dfirst\x2drun@autostart.service.d
 LIST

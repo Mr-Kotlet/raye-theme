@@ -54,16 +54,29 @@ def test_standard_session_does_not_see_the_raye_first_run_autostart(tmp_path):
     assert (view / "autostart/other.desktop").exists()
 
 
+def test_first_run_unit_is_skipped_by_systemd_in_the_standard_session():
+    # systemd's autostart generator reads the real /etc/xdg, so the mirror
+    # cannot hide the unit: the unit carries the condition
+    inst = (TOP / "debian/raye-plasma-standard.install").read_text()
+    line = [x for x in inst.splitlines() if x.startswith("session/standard/raye-first-run-not-in-standard.conf ")]
+    assert line and line[0].endswith(r"usr/lib/systemd/user/app-raye\x2dfirst\x2drun@autostart.service.d")
+    cond = ini(TOP / "session/standard/raye-first-run-not-in-standard.conf")
+    assert cond["Unit"]["ConditionEnvironment"] == "!RAYE_PROFILE=standard"
+
+
 def test_rayes_own_kded_never_starts_the_welcome_center():
     cp = ini(TOP / "config/kded5rc")
-    assert cp["Module-plasma-welcome"]["autoload"] == "false"
+    # the module is kded_plasma-welcome in Plasma 6.3 and kded_plasma_welcome from 6.6 on
+    assert cp["Module-kded_plasma-welcome"]["autoload"] == "false"
+    assert cp["Module-kded_plasma_welcome"]["autoload"] == "false"
     assert cp["Module-donationmessage"]["autoload"] == "false"
 
 
 def test_standard_view_lets_the_welcome_center_start_and_keeps_the_rest_quiet(tmp_path):
     view = make_view(tmp_path, [])
     cp = ini(view / "kded5rc")
-    assert "Module-plasma-welcome" not in cp
+    assert "Module-kded_plasma-welcome" not in cp
+    assert "Module-kded_plasma_welcome" not in cp
     assert cp["Module-donationmessage"]["autoload"] == "false"
 
 

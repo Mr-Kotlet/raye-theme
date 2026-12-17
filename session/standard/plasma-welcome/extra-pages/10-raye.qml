@@ -9,16 +9,21 @@ Kirigami.Page {
     id: root
 
     readonly property color rayeAccent: "#7B3CFF"
+    readonly property color rayeAccentHover: "#8950FF"
 
     title: i18n("Raye Linux")
 
     ColumnLayout {
-        anchors.fill: parent
+        id: column
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(parent.width, Kirigami.Units.gridUnit * 30)
         spacing: Kirigami.Units.largeSpacing
 
         Image {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredHeight: Kirigami.Units.gridUnit * 6
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 7
             fillMode: Image.PreserveAspectFit
             mipmap: true
             source: "file:/usr/share/raye/raye-logo.png"
@@ -39,15 +44,25 @@ Kirigami.Page {
             ]
 
             QQC2.Button {
+                id: link
+
                 required property var modelData
 
                 Layout.alignment: Qt.AlignHCenter
                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                 text: modelData.label
-                icon.name: "internet-services"
-                palette.button: root.rayeAccent
-                palette.buttonText: "white"
                 onClicked: Qt.openUrlExternally(modelData.url)
+
+                background: Rectangle {
+                    radius: Kirigami.Units.cornerRadius
+                    color: link.hovered || link.visualFocus ? root.rayeAccentHover : root.rayeAccent
+                }
+                contentItem: QQC2.Label {
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    text: link.text
+                    color: "white"
+                }
             }
         }
 
@@ -57,7 +72,5 @@ Kirigami.Page {
             icon.name: "systemsettings"
             onClicked: KCMUtils.KCMLauncher.openSystemSettings("kcm_about-distro")
         }
-
-        Item { Layout.fillHeight: true }
     }
 }
