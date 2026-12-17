@@ -55,6 +55,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -121,6 +122,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -193,6 +195,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -237,6 +240,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -258,6 +262,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -388,6 +393,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -442,6 +448,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -537,6 +544,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<Menu>
@@ -570,6 +578,7 @@
 			<Filename>systemsettings.desktop</Filename>
 			<Filename>kdesystemsettings.desktop</Filename>
 			<Filename>org.kde.plasma.emojier.desktop</Filename>
+			<Filename>org.kde.plasma-welcome.desktop</Filename>
 		</Exclude>
 	</Menu>
 	<DefaultMergeDirs/>
