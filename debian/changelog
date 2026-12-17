@@ -1,3 +1,12 @@
+raye-theme (1.0.24) resolute; urgency=medium
+
+  * Raye 2.5: one Windows 10 / Windows 11 look switch for every Raye app.
+    The org.raye.ui Tokens follow rayeshellrc [Appearance] Look live
+    (Tokens.look, windows10, navIndicator); in the Windows 10 look every
+    corner is square.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 22:21:47 +0000
+
 raye-theme (1.0.23) resolute; urgency=medium
 
   * Raye 2.5: the small place icons (Home, Desktop, Downloads, This PC...)
