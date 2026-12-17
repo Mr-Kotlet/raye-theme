@@ -1,3 +1,13 @@
+raye-theme (1.0.22) resolute; urgency=medium
+
+  * Raye 2.5: FL Studio's window rule no longer forces fullscreen off. Wine
+    waited for KWin to confirm that change, which never came, so FL's
+    window could not be moved after a restore until another window got
+    the focus. FL's maximize still stops at the taskbar, now through the
+    work area raye-windows-apps (1.0.33 and later) gives X11 programs.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 05:04:51 +0000
+
 raye-theme (1.0.21) resolute; urgency=medium
 
   * Raye 2.5: the Settings, Store, Update and Windows programs icons, the system drive and the Windows program file icon show the new cut-triangle logo instead of the old eye.

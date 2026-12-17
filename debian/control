@@ -124,6 +124,8 @@ Depends: breeze,
          raye-desktop-layout,
          raye-shell,
          ${misc:Depends}
+# FL Studio's window rule leaves its maximize to the work area raye-windows-apps 1.0.33 hands to Xwayland
+Breaks: raye-windows-apps (<< 1.0.33)
 Description: Raye Linux desktop look
  The Raye look for Plasma: dark colours with a violet accent, the Inter
  font, six wallpapers and two animated ones, the eye logo on the Start

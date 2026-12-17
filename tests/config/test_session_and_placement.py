@@ -93,7 +93,11 @@ def test_fl_studio_keeps_the_taskbar_visible():
     rule = read("kwinrulesrc")["raye-flstudio-windowed"]
     assert rule["wmclass"] == "fl64.exe" and rule["wmclassmatch"] == "1"
     assert rule["types"] == "1"
-    assert rule["fullscreen"] == "false" and rule["fullscreenrule"] == "2"
+    # no forced fullscreen: Wine waits for KWin to confirm a fullscreen
+    # request, and a forced "no" never answers, so FL's window would not
+    # move after a restore. raye-windows-apps gives Xwayland the work area
+    # instead, so FL's maximize stops at the taskbar by itself.
+    assert "fullscreen" not in rule and "fullscreenrule" not in rule
     assert rule["noborder"] == "false" and rule["noborderrule"] == "2"
     assert rule["maxsize"] == "32767,32767" and rule["maxsizerule"] == "2"
     assert rule["closeable"] == "true" and rule["closeablerule"] == "2"
