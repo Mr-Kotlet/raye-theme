@@ -69,6 +69,8 @@ public:
     Q_INVOKABLE void remove(const QString &text);
     Q_INVOKABLE void clearAll();
     Q_INVOKABLE void close();
+    // A press in the search box: the panel takes the keyboard to type in.
+    Q_INVOKABLE void wantKeyboard();
 
 public Q_SLOTS:
     // From the desktop file actions and a second start: open on a tab
@@ -76,6 +78,8 @@ public Q_SLOTS:
     Q_SCRIPTABLE void open(const QString &mode);
     // From the KWin script: where the pointer is and what window is active.
     Q_SCRIPTABLE void placeAt(const QString &x, const QString &y, const QString &windowClass);
+    // From the KWin script: another window became active.
+    Q_SCRIPTABLE void dismiss();
 
 Q_SIGNALS:
     void modeChanged();
@@ -91,6 +95,7 @@ private:
     void setClipboard(const QString &text);
     QString clipboardText() const;
     void hideWindow();
+    void unloadKWinScript();
 
     KSharedConfigPtr m_state;
     EmojiDict m_dict;
@@ -107,6 +112,8 @@ private:
     QString m_targetClass;
     QString m_kwinScript;
     bool m_waitingForKWin = false;
+    // the panel asked for the keyboard (under X11, or to type a search)
+    bool m_hasKeyboard = false;
     QTimer m_kwinTimeout;
     QTimer m_idle;
 };
