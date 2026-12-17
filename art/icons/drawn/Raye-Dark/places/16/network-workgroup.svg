@@ -17,8 +17,8 @@
   </filter>
  </defs>
  <g id="g6" style="stroke-width:2.94246;stroke-dasharray:none" transform="matrix(1.8125433,0,0,1.8125433,-11.994602,-29.902893)">
-  <circle style="opacity:1;fill:none;stroke:currentColor;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="path4" cx="24.272303" cy="34.152504" r="13.241062" class="ColorScheme-Text" />
-  <path style="opacity:1;fill:none;stroke:currentColor;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" d="M 11.031241,34.152504 H 37.513366" id="path5" class="ColorScheme-Text" />
-  <ellipse style="opacity:1;fill:none;stroke:currentColor;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="circle6" cx="24.272303" cy="34.152504" rx="4.7491565" ry="13.241062" class="ColorScheme-Text" />
+  <circle style="opacity:1;fill:none;stroke:#F1F0F4;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="path4" cx="24.272303" cy="34.152504" r="13.241062" class="ColorScheme-Text" />
+  <path style="opacity:1;fill:none;stroke:#F1F0F4;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" d="M 11.031241,34.152504 H 37.513366" id="path5" class="ColorScheme-Text" />
+  <ellipse style="opacity:1;fill:none;stroke:#F1F0F4;stroke-width:2.94246;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="circle6" cx="24.272303" cy="34.152504" rx="4.7491565" ry="13.241062" class="ColorScheme-Text" />
  </g>
 </svg>

@@ -150,7 +150,8 @@ def _ink(value: str, mode: str) -> bool:
 
 
 def scheme(path: str, mode: str) -> None:
-    """Draw the file's ink in currentColor, with the theme's style sheet."""
+    """Draw the file's ink in the theme's own colour (Files' renderer does not
+    resolve currentColor in a stroke), with the theme's style sheet."""
     from symbolic import INK, style
     ET.register_namespace("", SVG)
     tree = ET.parse(path)
@@ -161,13 +162,13 @@ def scheme(path: str, mode: str) -> None:
         used = False
         for a in INK_PROPS:
             if el.get(a) and _ink(el.get(a), mode):
-                el.set(a, "currentColor")
+                el.set(a, INK[mode])
                 used = True
         decls = [d for d in (el.get("style") or "").split(";") if d.strip()]
         for i, d in enumerate(decls):
             k, _, v = d.partition(":")
             if k.strip() in INK_PROPS and _ink(v, mode):
-                decls[i] = f"{k.strip()}:currentColor"
+                decls[i] = f"{k.strip()}:{INK[mode]}"
                 used = True
         if decls:
             el.set("style", ";".join(decls))

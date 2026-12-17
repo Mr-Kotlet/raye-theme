@@ -242,7 +242,8 @@ def test_paper_and_metal_are_neutral():
 
 
 def test_small_hand_drawn_icons_follow_the_colour_scheme():
-    # line icons take the colour of the surface, like the theme's own
+    # line icons take the ink of their variant (written out: Files' renderer
+    # does not resolve currentColor in a stroke) and carry the scheme's sheet
     count = 0
     for p in _drawn_files():
         size_dir = os.path.basename(os.path.dirname(p))
@@ -250,5 +251,5 @@ def test_small_hand_drawn_icons_follow_the_colour_scheme():
             count += 1
             text = open(p).read()
             assert 'id="current-color-scheme"' in text and "ColorScheme-Text" in text, p
-            assert "currentColor" in text, p
+            assert "currentColor" not in text, p
     assert count > 100

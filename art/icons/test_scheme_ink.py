@@ -61,3 +61,17 @@ def test_icon_is_visible_on_its_surface_without_the_style_sheet(theme, rel):
     lo, hi = float(out[0]), float(out[1])
     # something must differ from the surface by a clear margin
     assert (hi > 0.6) if dark else (lo < 0.4), f"{theme}/{rel} is lost on its surface: {out}"
+
+
+def test_place_icons_write_their_ink_instead_of_currentColor():
+    # Files draws icons through QtSvg, which left stroke:currentColor near-black on
+    # its dark sidebar even with the style sheet and a root color (VM 180, theme 1.0.23)
+    bad = []
+    for theme in ("Raye", "Raye-Dark"):
+        top = os.path.join(ICONS, theme, "places")
+        for base, _, names in os.walk(top):
+            for n in names:
+                p = os.path.join(base, n)
+                if n.endswith(".svg") and not os.path.islink(p) and "currentColor" in open(p, encoding="utf-8").read():
+                    bad.append(os.path.relpath(p, ICONS))
+    assert not bad, f"{len(bad)} place icons still use currentColor, e.g. {bad[:3]}"
