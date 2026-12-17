@@ -703,6 +703,45 @@ def qml_selection_seeds(tokens, mode):
     return amounts, seeds
 
 
+QML_LOOK = """\
+    // --- the look: rayeshellrc [Appearance] Look ----------------------
+    // "windows11" (the default) or "windows10", the one switch every Raye
+    // app follows. The plugin's LookReader follows the file live; without
+    // the plugin (the source tree, a login screen) the look is the
+    // default. forceLook pins it, like forceMode.
+    property string forceLook: ""
+    readonly property QtObject _lookReader: makeLookReader()
+    readonly property bool lookFollowsShell: _lookReader !== null
+    readonly property string look: knownLook(forceLook !== "" ? forceLook
+                                             : _lookReader ? _lookReader.look : %(default)s)
+    readonly property bool windows10: look === "windows10"
+    // the mark of the selected row in a list: "pill" or "bar"
+    readonly property string navIndicator: windows10 ? %(w10nav)s : %(w11nav)s
+
+    function knownLook(value) {
+        return %(names)s.indexOf(value) >= 0 ? value : %(default)s
+    }
+
+    function makeLookReader() {
+        try {
+            return Qt.createQmlObject("import org.raye.ui.effects\\nLookReader {}", tokens, "LookReader")
+        } catch (e) {
+            return null
+        }
+    }"""
+
+
+def qml_look(tokens):
+    looks = tokens["looks"]
+    q = lambda v: '"%s"' % v
+    return [QML_LOOK % {
+        "default": q(looks["default"]),
+        "names": "[%s]" % ", ".join(q(n) for n in looks["names"]),
+        "w10nav": q(looks["windows10"]["navIndicator"]),
+        "w11nav": q(looks["windows11"]["navIndicator"]),
+    }]
+
+
 def tokens_qml(tokens):
     rule = tokens["accent_rule"]
     q = qml_colour
@@ -747,11 +786,19 @@ def tokens_qml(tokens):
         out.append("    readonly property color brand%s: %s"
                    % (camel(name)[:1].upper() + camel(name)[1:], q(value)))
     out.append("")
+    out.extend(qml_look(tokens))
+    out.append("")
     out.append("    // --- corner radius ------------------------------------------------")
+    square = tokens["looks"]["windows10"]["radius"]
     for name, value in tokens["radius"].items():
         if name == "about":
             continue
-        out.append("    readonly property real radius%s: %s" % (name[:1].upper() + name[1:], qml_num(value)))
+        prop = "radius" + name[:1].upper() + name[1:]
+        if name in square:
+            out.append("    readonly property real %s: windows10 ? %s : %s"
+                       % (prop, qml_num(square[name]), qml_num(value)))
+        else:
+            out.append("    readonly property real %s: %s" % (prop, qml_num(value)))
     out.append("")
     out.append("    // --- spacing (4 px grid) ------------------------------------------")
     for name, value in tokens["spacing"].items():

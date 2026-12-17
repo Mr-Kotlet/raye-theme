@@ -42,6 +42,8 @@ endforeach()
 
 add_library(rayeuiplugin MODULE
     org/raye/ui/plugin/rayeuiplugin.cpp
+    org/raye/ui/plugin/lookreader.cpp
+    org/raye/ui/plugin/lookreader.h
     org/raye/ui/plugin/windoweffects.cpp
     org/raye/ui/plugin/windoweffects.h)
 set_target_properties(rayeuiplugin PROPERTIES
@@ -85,6 +87,18 @@ if(BUILD_TESTING)
     add_test(NAME raye-ui-source
         COMMAND ${QMLTESTRUNNER} -input "${_raye_ui_tests}" -import "${CMAKE_CURRENT_SOURCE_DIR}")
     set_tests_properties(raye-ui-source PROPERTIES ENVIRONMENT "${_raye_ui_test_env}")
+
+    # the look follows rayeshellrc [Appearance] Look through the plugin
+    set(_raye_ui_look_env ${_raye_ui_test_env})
+    list(FILTER _raye_ui_look_env EXCLUDE REGEX "^XDG_CONFIG_HOME=")
+    list(APPEND _raye_ui_look_env
+        XDG_CONFIG_HOME=${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-look/config)
+    add_test(NAME raye-ui-look
+        COMMAND ${QMLTESTRUNNER} -input "${CMAKE_CURRENT_SOURCE_DIR}/../tests/qml-look"
+                -import "${CMAKE_BINARY_DIR}/qml")
+    set_tests_properties(raye-ui-look PROPERTIES
+        ENVIRONMENT "${_raye_ui_look_env}"
+        FAIL_REGULAR_EXPRESSION "plugin not loaded")
 endif()
 
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

@@ -130,12 +130,38 @@ QtObject {
     readonly property color brandNightTo: "#1a1028"
     readonly property color brandViolet: "#7b3cff"
 
+    // --- the look: rayeshellrc [Appearance] Look ----------------------
+    // "windows11" (the default) or "windows10", the one switch every Raye
+    // app follows. The plugin's LookReader follows the file live; without
+    // the plugin (the source tree, a login screen) the look is the
+    // default. forceLook pins it, like forceMode.
+    property string forceLook: ""
+    readonly property QtObject _lookReader: makeLookReader()
+    readonly property bool lookFollowsShell: _lookReader !== null
+    readonly property string look: knownLook(forceLook !== "" ? forceLook
+                                             : _lookReader ? _lookReader.look : "windows11")
+    readonly property bool windows10: look === "windows10"
+    // the mark of the selected row in a list: "pill" or "bar"
+    readonly property string navIndicator: windows10 ? "bar" : "pill"
+
+    function knownLook(value) {
+        return ["windows11", "windows10"].indexOf(value) >= 0 ? value : "windows11"
+    }
+
+    function makeLookReader() {
+        try {
+            return Qt.createQmlObject("import org.raye.ui.effects\nLookReader {}", tokens, "LookReader")
+        } catch (e) {
+            return null
+        }
+    }
+
     // --- corner radius ------------------------------------------------
-    readonly property real radiusControl: 4
-    readonly property real radiusOverlay: 8
-    readonly property real radiusWindow: 8
-    readonly property real radiusTooltip: 4
-    readonly property real radiusSmall: 2
+    readonly property real radiusControl: windows10 ? 0 : 4
+    readonly property real radiusOverlay: windows10 ? 0 : 8
+    readonly property real radiusWindow: windows10 ? 0 : 8
+    readonly property real radiusTooltip: windows10 ? 0 : 4
+    readonly property real radiusSmall: windows10 ? 0 : 2
     readonly property real radiusNavPill: 1.5
     readonly property real radiusMaximized: 0
 

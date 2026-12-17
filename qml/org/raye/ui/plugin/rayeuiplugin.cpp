@@ -4,6 +4,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include "lookreader.h"
 #include "windoweffects.h"
 
 #include <QQmlEngine>
@@ -19,6 +20,7 @@ public:
     {
         Q_ASSERT(QLatin1String(uri) == QLatin1String("org.raye.ui.effects"));
         qmlRegisterType<WindowEffects>(uri, 1, 0, "WindowEffects");
+        qmlRegisterType<LookReader>(uri, 1, 0, "LookReader");
     }
 };
 

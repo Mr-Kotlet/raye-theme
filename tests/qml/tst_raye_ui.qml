@@ -32,10 +32,40 @@ Item {
 
         function init() {
             Tokens.forceMode = ""
+            Tokens.forceLook = ""
         }
 
         function cleanup() {
             Tokens.forceMode = ""
+            Tokens.forceLook = ""
+        }
+
+        // --- the look: Windows 11 (the default) or Windows 10 ------------
+        function test_look_is_windows11_without_a_choice() {
+            compare(Tokens.look, "windows11")
+            verify(!Tokens.windows10)
+            compare(Tokens.radiusControl, 4)
+            compare(Tokens.radiusOverlay, 8)
+        }
+
+        function test_windows10_look_squares_every_corner() {
+            Tokens.forceLook = "windows10"
+            verify(Tokens.windows10)
+            compare(Tokens.radiusControl, 0)
+            compare(Tokens.radiusOverlay, 0)
+            compare(Tokens.radiusWindow, 0)
+            compare(Tokens.radiusTooltip, 0)
+            compare(Tokens.navIndicator, "bar")
+            const card = createTemporaryObject(cardComp, root)
+            compare(card.radius, 0)
+            Tokens.forceLook = "windows11"
+            compare(Tokens.radiusOverlay, 8)
+            compare(Tokens.navIndicator, "pill")
+        }
+
+        function test_an_unknown_look_is_windows11() {
+            Tokens.forceLook = "aqua"
+            compare(Tokens.look, "windows11")
         }
 
         function near(a, b, what) {
