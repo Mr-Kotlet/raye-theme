@@ -1,0 +1,78 @@
+# hu translation of raye_shell_taskbar.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_taskbar\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:58
+#, kde-format
+msgid "Recent"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:59
+#, kde-format
+msgid "Tasks"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:80
+#, kde-format
+msgid "Pin to taskbar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:84
+#, kde-format
+msgid "Unpin from taskbar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:88
+#, kde-format
+msgid "End task"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:92
+#, kde-format
+msgid "Close all windows"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/JumpList.qml:93
+#: shell/plasmoids/org.raye.taskbar/contents/ui/ThumbnailFlyout.qml:216
+#, kde-format
+msgid "Close window"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/TaskBar.qml:161
+#, kde-format
+msgid "Running apps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/TaskBar.qml:352
+#, kde-format
+msgid "Show more apps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/TaskButton.qml:73
+#, kde-format
+msgid "%1 new item"
+msgid_plural "%1 new items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:264
+#, kde-format
+msgid "Move the focus to the taskbar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:292
+#, kde-format
+msgid "Task Manager"
+msgstr ""
+
+#: shell/plasmoids/org.raye.taskbar/contents/ui/main.qml:305
+#, kde-format
+msgid "Taskbar settings"
+msgstr ""

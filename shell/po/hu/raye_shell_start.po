@@ -1,0 +1,540 @@
+# hu translation of raye_shell_start.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_start\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:39
+#, kde-format
+msgid "Installed a&pps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:40
+#, kde-format
+msgid "P&ower options"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:41
+#, kde-format
+msgid "System &log"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:42
+#, kde-format
+msgid "S&ystem"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:43
+#, kde-format
+msgid "De&vices"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:44
+#, kde-format
+msgid "Net&work connections"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:45
+#, kde-format
+msgid "Dis&k management"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:46
+#, kde-format
+msgid "Term&inal"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:47
+#, kde-format
+msgid "Termin&al (root)"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:48
+#, kde-format
+msgid "&Task manager"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:49
+#, kde-format
+msgid "Setti&ngs"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:50
+#, kde-format
+msgid "Fil&es"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:51
+#, kde-format
+msgid "&Search"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:52
+#, kde-format
+msgid "&Run"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:53
+#, kde-format
+msgid "Sh&ut down or sign out"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:54
+#, kde-format
+msgid "&Desktop"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:55
+#, kde-format
+msgid "&Back"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:56
+#, kde-format
+msgid "S&ign out"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:57
+#, kde-format
+msgid "S&leep"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:58
+#, kde-format
+msgid "Shut d&own"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/QuickLinkMenu.qml:59
+#, kde-format
+msgid "&Restart"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:97
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:95
+#, kde-format
+msgid "Start"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:153
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:181
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:200
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:215
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:235
+#, kde-format
+msgid "Search"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:181
+#, kde-format
+msgid "Type here to search"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/StartRow.qml:257
+#, kde-format
+msgid "Task view"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/main.qml:199
+#, kde-format
+msgid "Open Search"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/main.qml:205
+#, kde-format
+msgid "Open Search (second shortcut)"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/main.qml:211
+#, kde-format
+msgid "Open the quick link menu"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/main.qml:217
+#, kde-format
+msgid "Open Start"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:69
+#, kde-format
+msgid "Best match"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:70
+#, kde-format
+msgid "Apps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:71
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:206
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:213
+#, kde-format
+msgid "Settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:72
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:208
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:215
+#, kde-format
+msgid "Documents"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:73
+#, kde-format
+msgid "Get it from Raye Store"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:74
+#, kde-format
+msgid "Calculations"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:75
+#, kde-format
+msgid "More results"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:188
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:94
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:106
+#, kde-format
+msgid "Search for apps, settings and documents"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:218
+#, kde-format
+msgid "Top apps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:249
+#, kde-format
+msgid "Recent searches"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:303
+#, kde-format
+msgid "No results for “%1”"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:438
+#, kde-format
+msgid "App"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:439
+#, kde-format
+msgid "Raye Settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:440
+#, kde-format
+msgid "File"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:441
+#, kde-format
+msgid "Raye Store"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:442
+#, kde-format
+msgid "Result"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:452
+#, kde-format
+msgid "Get"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:453
+#, kde-format
+msgid "Copy"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:454
+#, kde-format
+msgid "Open"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:460
+#, kde-format
+msgid "Open file location"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:466
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:25
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:25
+#, kde-format
+msgid "Unpin from Start"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:466
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:25
+#, kde-format
+msgid "Pin to Start"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:472
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:31
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:63
+#, kde-format
+msgid "Unpin from taskbar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:472
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:31
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:63
+#, kde-format
+msgid "Pin to taskbar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:478
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:46
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:69
+#, kde-format
+msgid "App settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/search/SearchView.qml:484
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:54
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:76
+#, kde-format
+msgid "Uninstall"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:13
+#, kde-format
+msgid "Change account settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:19
+#, kde-format
+msgid "Lock"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:25
+#, kde-format
+msgid "Sign out"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AccountMenu.qml:32
+#, kde-format
+msgid "Switch user"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AllCategories.qml:169
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:207
+#, kde-format
+msgid "Back"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
+#, kde-format
+msgid "Move to front"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:111
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:142
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:183
+#, kde-format
+msgid "Power"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:207
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:214
+#, kde-format
+msgid "Files"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:209
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:216
+#, kde-format
+msgid "Downloads"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:210
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:217
+#, kde-format
+msgid "Music"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:211
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:218
+#, kde-format
+msgid "Pictures"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:212
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:219
+#, kde-format
+msgid "Videos"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:213
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:220
+#, kde-format
+msgid "Network"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/BottomBar.qml:214
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:221
+#, kde-format
+msgid "Personal folder"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:16
+#, kde-format
+msgid "Sleep"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:23
+#, kde-format
+msgid "Update and shut down"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:30
+#, kde-format
+msgid "Shut down"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:36
+#, kde-format
+msgid "Update and restart"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:43
+#, kde-format
+msgid "Restart"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/PowerMenu.qml:51
+#, kde-format
+msgid "Restart to Windows"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:45
+#, kde-format
+msgid "Recently added"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:79
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartView10.qml:195
+#, kde-format
+msgid "Most used"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/RecommendedList.qml:135
+#, kde-format
+msgid "Your recent files and new apps will show up here."
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:139
+#, kde-format
+msgid "Pinned"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:140
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:206
+#, kde-format
+msgid "All apps"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:163
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:297
+#, kde-format
+msgid "Pin apps here: right-click an app in All apps and choose Pin to Start."
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/StartView.qml:175
+#, kde-format
+msgid "Recommended"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:20
+#, kde-format
+msgid "Category"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:21
+#, kde-format
+msgid "Grid"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/ViewPicker.qml:22
+#, kde-format
+msgid "List"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:96
+#, kde-format
+msgid "Collapse"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartRail.qml:96
+#, kde-format
+msgid "Expand"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/StartView10.qml:177
+#, kde-format
+msgctxt "section of Start"
+msgid "Recently added"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:66
+#, kde-format
+msgid "Productivity"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:68
+#, kde-format
+msgid "Explore"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:197
+#, kde-format
+msgid "Name group"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileArea.qml:286
+#, kde-format
+msgid "Drop here for a new group"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:31
+#, kde-format
+msgid "Resize"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:34
+#, kde-format
+msgctxt "tile size"
+msgid "Small"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:41
+#, kde-format
+msgctxt "tile size"
+msgid "Medium"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:48
+#, kde-format
+msgctxt "tile size"
+msgid "Wide"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start10/TileMenu.qml:55
+#, kde-format
+msgctxt "tile size"
+msgid "Large"
+msgstr ""
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
+#, kde-format
+msgid "Add to desktop"
+msgstr ""

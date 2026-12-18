@@ -1,0 +1,292 @@
+# hu translation of raye_shell_inputpanel.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_inputpanel\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/inputpanel/qml/ClipboardPage.qml:31
+#: shell/inputpanel/qml/ClipboardPage.qml:66 shell/inputpanel/qml/Main.qml:25
+#, kde-format
+msgid "Clipboard history"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:40
+#, kde-format
+msgid "Clear all"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:114
+#, kde-format
+msgid "Unpin"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:114
+#, kde-format
+msgid "Pin"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:152
+#, kde-format
+msgid "Delete"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:168
+#, kde-format
+msgid "Nothing here yet"
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:169
+#, kde-format
+msgid "Clipboard history isn't available right now."
+msgstr ""
+
+#: shell/inputpanel/qml/ClipboardPage.qml:178
+#, kde-format
+msgid "Copy something and it will show up here."
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:19
+#, kde-format
+msgid "Most recently used"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:20
+#, kde-format
+msgid "Smileys and emotion"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:21
+#, kde-format
+msgid "People"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:22
+#, kde-format
+msgid "Animals and nature"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:23
+#, kde-format
+msgid "Food and drink"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:24
+#, kde-format
+msgid "Travel and places"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:25
+#, kde-format
+msgid "Activities"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:26
+#, kde-format
+msgid "Objects"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:27 shell/inputpanel/qml/Main.qml:24
+#, kde-format
+msgid "Symbols"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:28
+#, kde-format
+msgid "Flags"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:31
+#, kde-format
+msgid "Default"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:32
+#, kde-format
+msgid "Light"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:33
+#, kde-format
+msgid "Medium-light"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:34
+#, kde-format
+msgid "Medium"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:35
+#, kde-format
+msgid "Medium-dark"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:36
+#, kde-format
+msgid "Dark"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:56
+#, kde-format
+msgid "Search emoji"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:74
+#, kde-format
+msgid "Results"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:88
+#, kde-format
+msgid "Skin tone"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:203
+#, kde-format
+msgid "Emoji couldn't be loaded."
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:204
+#, kde-format
+msgid "No emoji found"
+msgstr ""
+
+#: shell/inputpanel/qml/EmojiPage.qml:205
+#, kde-format
+msgid "Emoji you use show up here."
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:19 shell/inputpanel/src/fakeinput.cpp:34
+#: shell/inputpanel/src/main.cpp:46
+#, kde-format
+msgid "Emoji and clipboard"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:22
+#, kde-format
+msgid "Emoji"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:23
+#, kde-format
+msgid "Kaomoji"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:91
+#, kde-format
+msgid "Close"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:111
+#, kde-format
+msgid "Happy"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:112
+#, kde-format
+msgid "Greetings"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:113
+#, kde-format
+msgid "Love"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:114
+#, kde-format
+msgid "Sad"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:115
+#, kde-format
+msgid "Angry"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:116
+#, kde-format
+msgid "Surprised"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:117
+#, kde-format
+msgid "Shrug"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:118
+#, kde-format
+msgid "Animals"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:119
+#, kde-format
+msgid "Classic"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:128
+#, kde-format
+msgid "Punctuation"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:129
+#, kde-format
+msgid "Currency"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:130
+#, kde-format
+msgid "Latin"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:131
+#, kde-format
+msgid "Shapes"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:132
+#, kde-format
+msgid "Math"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:133
+#, kde-format
+msgid "Arrows"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:134
+#, kde-format
+msgid "Greek"
+msgstr ""
+
+#: shell/inputpanel/qml/Main.qml:135
+#, kde-format
+msgid "Other"
+msgstr ""
+
+#: shell/inputpanel/src/fakeinput.cpp:35
+#, kde-format
+msgid "Paste what you picked into the window you were typing in"
+msgstr ""
+
+#: shell/inputpanel/src/main.cpp:51
+#, kde-format
+msgid "Open on the clipboard history"
+msgstr ""
+
+#: shell/inputpanel/src/main.cpp:52
+#, kde-format
+msgid "Open on the emoji"
+msgstr ""
+
+#: shell/inputpanel/src/main.cpp:53
+#, kde-format
+msgid "Open on the kaomoji"
+msgstr ""
+
+#: shell/inputpanel/src/main.cpp:54
+#, kde-format
+msgid "Open on the symbols"
+msgstr ""

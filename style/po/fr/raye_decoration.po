@@ -482,3 +482,8 @@ msgstr "Modifier"
 
 #~ msgid "S&ize:"
 #~ msgstr "Taille :"
+
+#: style/kdecoration/config/rayeconfigwidget.cpp:56
+#, kde-format
+msgid "Show accent colour on window borders"
+msgstr "Afficher la couleur d’accentuation sur les bordures de fenêtre"

@@ -1,0 +1,15 @@
+# hu translation of raye_style_config.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_style_config\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: style/kstyle/config/main.cpp:25 style/kstyle/config/main.cpp:29
+#, kde-format
+msgid "Raye Style Settings"
+msgstr ""

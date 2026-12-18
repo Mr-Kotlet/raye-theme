@@ -197,3 +197,7 @@ msgstr "Hinzufügen"
 msgid "Edit"
 msgstr "Bearbeiten"
 
+#: style/kdecoration/config/rayeconfigwidget.cpp:56
+#, kde-format
+msgid "Show accent colour on window borders"
+msgstr ""
