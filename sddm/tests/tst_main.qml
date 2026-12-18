@@ -349,6 +349,7 @@ TestCase {
     function test_noIdleWhileSigningIn() {
         var main = make({ idleToLock: 300, idleToBlack: 400 })
         keyClick(Qt.Key_A)
+        keyClick(Qt.Key_B)
         keyClick(Qt.Key_Return)
         wait(500)
         compare(main.view, "signin")
@@ -686,5 +687,29 @@ TestCase {
         part(main, "cornerBar").keyboardToggled(true)
         part(main, "onScreenKeyboard").touched()
         verify(part(main, "answer1").inputItem.activeFocus)
+    }
+
+    // an empty field is not a try (PAM counts it as a wrong password),
+    // also right after the questions changed the PIN
+    function test_emptyEnterIsNotATry() {
+        var main = make({})
+        mouseClick(main, 600, 400)
+        keyClick(Qt.Key_Return)
+        compare(main.greeter.calls.length, 0)
+        var fake = createTemporaryObject(recoveryComponent, test, { autoSucceed: true })
+        main.recovery = fake
+        mouseClick(part(main, "forgotLink"))
+        part(main, "answer0").text = "Rex"
+        part(main, "answer1").text = "Elm Street"
+        part(main, "answer2").text = "Mrs Brown"
+        part(main, "newSecret").text = "2580"
+        part(main, "confirmSecret").text = "2580"
+        part(main, "confirmSecret").focusField()
+        keyPress(Qt.Key_Return)
+        keyRelease(Qt.Key_Return)
+        keyClick(Qt.Key_Return)
+        compare(fake.calls.length, 1)
+        verify(!part(main, "signInColumn").recovering)
+        compare(main.greeter.calls.length, 0, "the Enter that sent the answers is not a sign-in")
     }
 }

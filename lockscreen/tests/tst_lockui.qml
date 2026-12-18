@@ -822,4 +822,29 @@ TestCase {
         verify(!ui.column.recovering)
         compare(findChild(ui, "answer0").text, "", "nothing typed stays behind the picture")
     }
+
+    // an empty field is not a try: PAM would count it as a wrong password
+    function test_emptyEnterIsNotATry() {
+        var ui = make()
+        signIn(ui)
+        auth.askPassword()
+        keyClick(Qt.Key_Return)
+        compare(auth.responses.length, 0)
+        compare(ui.busy, false)
+        var fake = createTemporaryObject(recoveryComponent, test, { autoSucceed: true })
+        var ui2 = make({ loginName: "anna", recovery: fake })
+        signIn(ui2)
+        auth.askPassword()
+        mouseClick(findChild(ui2, "forgotLink"))
+        findChild(ui2, "answer0").text = "Rex"
+        findChild(ui2, "answer1").text = "Elm Street"
+        findChild(ui2, "answer2").text = "Mrs Brown"
+        findChild(ui2, "newSecret").text = "2580"
+        findChild(ui2, "confirmSecret").text = "2580"
+        findChild(ui2, "confirmSecret").focusField()
+        keyClick(Qt.Key_Return)
+        keyClick(Qt.Key_Return)
+        compare(fake.calls.length, 1)
+        compare(auth.responses.length, 0, "the Enter that sent the answers is not an unlock try")
+    }
 }

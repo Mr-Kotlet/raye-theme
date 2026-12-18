@@ -20,7 +20,7 @@
 //   bottomInset       space taken at the bottom (the on-screen keyboard):
 //                     the column moves up so the field stays above it
 // Out (signals):
-//   submitted(password)     Enter, the arrow, or "Sign in"
+//   submitted(password)     Enter, the arrow (never with an empty field), or "Sign in"
 //   switchUserRequested()   signInOptionsRequested()
 //   backRequested()         Esc: back to the lock view
 //   recoveryRequested()     the questions opened
@@ -201,7 +201,11 @@ FocusScope {
             busy: column.busy
             placeholder: column.hasPin ? Strings.tr.pinOrPassword : Strings.tr.password
             focus: column.needsPassword
+            // an empty field is not a try: PAM would count it as a wrong
+            // password (the Enter that just sent the security answers too)
             onAccepted: password => {
+                if (password === "")
+                    return
                 column.errorText = ""
                 column.submitted(password)
             }

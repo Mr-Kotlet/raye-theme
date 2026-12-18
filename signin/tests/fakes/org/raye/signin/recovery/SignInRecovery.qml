@@ -11,6 +11,9 @@ QtObject {
     property bool busy: false
     property string error: ""
 
+    // answers at once, inside recover(), like a service that never waits
+    property bool autoSucceed: false
+
     property int refreshes: 0
     property var calls: []
 
@@ -34,6 +37,8 @@ QtObject {
         calls = calls.concat([{ answers: answers, kind: kind, secret: secret }])
         error = ""
         busy = true
+        if (autoSucceed)
+            succeed(kind)
     }
 
     // the test's side
