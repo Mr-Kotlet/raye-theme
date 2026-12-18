@@ -473,6 +473,33 @@ TestCase {
         compare(part(c, "answer0").text, "", "nor the answers")
     }
 
+    function test_another_user_closes_and_clears_the_questions() {
+        var c = make({ hasPin: true, user: "alex" })
+        open(c)
+        fill(c, "2580")
+        send(c)
+        fake.user = "sam"
+        verify(!c.recovering, "the questions of the other person close")
+        compare(part(c, "answer0").text, "", "nothing typed stays on screen")
+        fake.succeed("pin")
+        compare(part(c, "messageLine").text === "Your PIN has been changed. Sign in with it." && part(c, "messageLine").visible, false,
+                "the old person's result is not shown for the new one")
+    }
+
+    function test_a_result_after_the_view_closed_is_still_said() {
+        var c = make({ hasPin: true, user: "alex" })
+        open(c)
+        fill(c, "2580")
+        send(c)
+        c.reset()
+        verify(!c.recovering)
+        fake.succeed("pin")
+        var line = part(c, "messageLine")
+        verify(line.visible, "the person learns their PIN changed")
+        compare(line.text, "Your PIN has been changed. Sign in with it.")
+        compare(submittedSpy.count, 0, "nothing signs in by itself")
+    }
+
     function test_success_words_in_french() {
         Strings.lang = "fr"
         var c = make()
@@ -509,14 +536,18 @@ TestCase {
         compare(fake.calls.length, 0)
     }
 
-    function test_late_answer_after_cancel_ignored() {
+    // Escape does not undo a request already sent: when the service then
+    // says the PIN changed, the person is told (else they would keep typing
+    // the old one). Nothing signs in by itself either way.
+    function test_late_answer_after_cancel_is_still_said() {
         var c = make()
         open(c)
         fill(c, "2580")
         send(c)
         keyClick(Qt.Key_Escape)
         fake.succeed("pin")
-        compare(part(c, "messageLine").visible, false, "a request left behind says nothing")
+        compare(part(c, "messageLine").visible, true, "the change that happened is said")
+        compare(submittedSpy.count, 0)
     }
 
     function test_reset_closes_it() {

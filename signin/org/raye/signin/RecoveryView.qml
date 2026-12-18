@@ -46,6 +46,10 @@ FocusScope {
     property bool opened: false
     // a request of this view is out, or its answer is on screen
     property bool sent: false
+    // the login a request is out for: its answer is said only to them, even
+    // if the view was closed meanwhile; another person on screen drops it
+    property string pendingFor: ""
+    property bool pending: false
     // a rule broken before sending ("answer-all", "length", "mismatch"...)
     property string localError: ""
     // the fields are being emptied by the view, not typed in
@@ -72,6 +76,16 @@ FocusScope {
     }
 
     signal closed()
+
+    // another person picked on the sign-in screen: their screen never shows
+    // what was typed for the one before
+    onLoginChanged: {
+        pending = false
+        if (opened) {
+            clear()
+            closed()
+        }
+    }
     signal done(string kind)
     signal edited()
 
@@ -213,10 +227,13 @@ FocusScope {
             return
         }
         sent = true
+        pendingFor = login
+        pending = true
         try {
             recovery.recover(answers, k, secret)
         } catch (e) {
             sent = false
+            pending = false
             localError = "unavailable"
         }
         // nothing typed stays on screen once it went out
@@ -265,8 +282,9 @@ FocusScope {
             view.focusAfterAnswer()
         }
         function onRecovered(kind) {
-            if (!view.opened || !view.sent)
+            if (!view.pending || view.pendingFor !== view.login)
                 return
+            view.pending = false
             view.sent = false
             view.done(kind === "pin" ? "pin" : "password")
         }
