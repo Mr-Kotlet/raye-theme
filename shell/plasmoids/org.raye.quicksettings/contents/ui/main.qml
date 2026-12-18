@@ -115,7 +115,8 @@ PlasmoidItem {
             Loader {
                 id: panelLoader
                 // against the bar's side of the window: the tallest page grows away from it
-                y: root.edge === "top" ? 0 : frame.height - height
+                // the Action Center (Windows 10 look) fills its window: from the top
+                y: root.edge === "top" || (root.panel && root.panel.actionCenter) ? 0 : frame.height - height
                 // without focus the panel never gets the keys of its
                 // window, and Esc does not close it
                 focus: true
