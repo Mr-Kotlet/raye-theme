@@ -1,3 +1,13 @@
+raye-theme (1.0.26) resolute; urgency=medium
+
+  * Raye 3.0: the sign-in and lock screens offer "I forgot my PIN" or "I
+    forgot my password": the three security questions set a new one, which
+    the person then types to sign in. Shown only when Raye Settings 2.0.9
+    provides the service.
+  * The password field says "PIN or password" for an account with a PIN.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 04:55:42 +0000
+
 raye-theme (1.0.25) resolute; urgency=medium
 
   * Raye 2.5: the emoji panel (Win+. and Win+;) opens without taking the
