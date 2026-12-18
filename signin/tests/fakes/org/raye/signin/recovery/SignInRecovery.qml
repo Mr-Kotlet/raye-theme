@@ -13,6 +13,8 @@ QtObject {
 
     // answers at once, inside recover(), like a service that never waits
     property bool autoSucceed: false
+    // false: busy is not set inside recover() (a service that says so later)
+    property bool busyOnRecover: true
 
     property int refreshes: 0
     property var calls: []
@@ -36,7 +38,7 @@ QtObject {
     function recover(answers, kind, secret) {
         calls = calls.concat([{ answers: answers, kind: kind, secret: secret }])
         error = ""
-        busy = true
+        busy = busyOnRecover
         if (autoSucceed)
             succeed(kind)
     }

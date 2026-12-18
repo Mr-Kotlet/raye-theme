@@ -232,6 +232,11 @@ TestCase {
         compare(call.kind, "pin")
         compare(call.secret, "2580")
         compare(submittedSpy.count, 0, "nothing signs in")
+        // nothing typed stays in the screen once the request is out
+        for (var i = 0; i < 3; ++i)
+            compare(part(c, "answer" + i).text, "", "answer " + i)
+        compare(part(c, "newSecret").text, "")
+        compare(part(c, "confirmSecret").text, "")
     }
 
     function test_submit_button_sends() {
@@ -325,7 +330,7 @@ TestCase {
         for (var i = 0; i < fake.questions.length; ++i)
             verify(text.indexOf(fake.questionText(fake.questions[i])) < 0)
         verify(!/[0-9]|first|second|third|Rex|Elm|Brown/i.test(text), "no number, no answer: " + text)
-        compare(part(c, "answer0").text, "Rex", "the answers stay to be checked")
+        compare(part(c, "answer0").text, "", "the answers were not kept: typed again")
         verify(part(c, "answer0").inputItem.activeFocus)
         Strings.lang = "fr"
         compare(errorText(c), "Ces réponses ne correspondent pas. Vérifiez-les et réessayez.")
@@ -563,5 +568,17 @@ TestCase {
             verify(typeof Strings.fr[keys[i]] === "string" && Strings.fr[keys[i]] !== "", "fr." + keys[i])
             verify(Strings.fr[keys[i]] !== Strings.en[keys[i]], "fr." + keys[i] + " is French")
         }
+    }
+
+    // a service that says it is busy a little later: emptying the fields
+    // after sending is not the user typing, the answer still shows
+    function test_answer_shows_after_the_fields_were_emptied() {
+        var c = make({ busyOnRecover: false })
+        open(c)
+        fill(c, "2580")
+        send(c)
+        compare(part(c, "answer0").text, "")
+        fake.answer("answers")
+        compare(errorText(c), "Those answers don't match. Check them and try again.")
     }
 }

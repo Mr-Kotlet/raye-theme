@@ -14,8 +14,9 @@
 // Do:  open()   clear()   focusField()
 //
 // The PIN rules are checked here before anything is sent; the service
-// checks them again. Answers and secrets live only in the fields and in
-// the recover() call, and are cleared when the view closes.
+// checks them again. Answers and secrets live only in the fields until
+// recover() is called: the fields are emptied as soon as it is (after
+// wrong answers they are typed again), and when the view closes.
 import QtQuick
 import QtQuick.Controls.Basic as Basic
 import QtQuick.Templates as T
@@ -44,6 +45,8 @@ FocusScope {
     property bool sent: false
     // a rule broken before sending ("answer-all", "length", "mismatch"...)
     property string localError: ""
+    // the fields are being emptied by the view, not typed in
+    property bool wiping: false
 
     // the wait before answers may be tried again
     property real deadline: 0
@@ -135,6 +138,13 @@ FocusScope {
         opened = false
         sent = false
         localError = ""
+        wipe()
+        flick.contentY = 0
+    }
+
+    // empties every field without counting it as typing
+    function wipe() {
+        wiping = true
         for (var i = 0; i < 3; ++i) {
             var f = answerField(i)
             if (f)
@@ -142,7 +152,7 @@ FocusScope {
         }
         newField.clear()
         confirmField.clear()
-        flick.contentY = 0
+        wiping = false
     }
 
     function focusField() {
@@ -161,6 +171,8 @@ FocusScope {
     }
 
     function typed() {
+        if (wiping)
+            return
         localError = ""
         if (!busy)
             sent = false
@@ -204,6 +216,11 @@ FocusScope {
             sent = false
             localError = "unavailable"
         }
+        // nothing typed stays on screen once it went out
+        answers = []
+        secret = ""
+        if (opened)
+            wipe()
     }
 
     // after the service answered: the focus goes where the fix is
