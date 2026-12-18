@@ -58,9 +58,9 @@ def test_first_run_unit_is_skipped_by_systemd_in_the_standard_session():
     # systemd's autostart generator reads the real /etc/xdg, so the mirror
     # cannot hide the unit: the unit carries the condition
     inst = (TOP / "debian/raye-plasma-standard.install").read_text()
-    line = [x for x in inst.splitlines() if x.startswith("session/standard/raye-first-run-not-in-standard.conf ")]
+    line = [x for x in inst.splitlines() if x.startswith("session/standard/raye-only-not-in-standard.conf ")]
     assert line and line[0].endswith(r"usr/lib/systemd/user/app-raye\x2dfirst\x2drun@autostart.service.d")
-    cond = ini(TOP / "session/standard/raye-first-run-not-in-standard.conf")
+    cond = ini(TOP / "session/standard/raye-only-not-in-standard.conf")
     assert cond["Unit"]["ConditionEnvironment"] == "!RAYE_PROFILE=standard"
 
 

@@ -1,3 +1,12 @@
+raye-theme (1.0.29) resolute; urgency=medium
+
+  * Raye 3.0: each session starts only its own parts. Raye's tray set-up and
+    the Windows files offer of Raye Settings no longer start in KDE Plasma
+    (standard), and KDE's standard-only set-up no longer starts in Raye's
+    session.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 08:30:00 +0000
+
 raye-theme (1.0.28) resolute; urgency=medium
 
   * Raye 3.0: right-click an app in Start and choose Add to desktop, or drag
