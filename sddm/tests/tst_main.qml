@@ -45,6 +45,16 @@ TestCase {
     }
 
     Component {
+        id: twoAlexes
+        ListModel {
+            property int lastIndex: 0
+            property string lastUser: "alex"
+            ListElement { name: "alex"; realName: "Alex Martin"; icon: ""; needsPassword: true }
+            ListElement { name: "amartin"; realName: "Alex Martin"; icon: ""; needsPassword: true }
+        }
+    }
+
+    Component {
         id: oneUser
         ListModel {
             property int lastIndex: 0
@@ -711,5 +721,20 @@ TestCase {
         compare(fake.calls.length, 1)
         verify(!part(main, "signInColumn").recovering)
         compare(main.greeter.calls.length, 0, "the Enter that sent the answers is not a sign-in")
+    }
+
+    // two tiles with the same name: the questions say which account
+    function test_recoveryShowsTheLoginName() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake }, twoAlexes)
+        mouseClick(main, 600, 400)
+        mouseClick(part(main, "forgotLink"))
+        compare(part(main, "recoveryName").text, "Alex Martin")
+        compare(part(main, "recoveryLogin").text, "alex")
+        verify(part(main, "recoveryLogin").visible)
+        part(main, "userList").userSelected(1)
+        mouseClick(part(main, "forgotLink"))
+        compare(part(main, "recoveryName").text, "Alex Martin")
+        compare(part(main, "recoveryLogin").text, "amartin")
     }
 }

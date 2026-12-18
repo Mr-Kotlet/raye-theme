@@ -4,7 +4,9 @@
 //
 // In:  recovery     the SignInRecovery (see RecoveryService), never null
 //                   while open
-//      userName     the name shown on top
+//      userName     the name shown on top; under it, always, the login
+//                   name the service was given (two accounts may share a
+//                   full name)
 //      bottomInset  space taken at the bottom (the on-screen keyboard):
 //                   the form scrolls so the focused field stays above it
 // Out: closed()        Esc or Cancel
@@ -31,6 +33,7 @@ FocusScope {
     // "pin" or "password"; a PIN only for someone who has one
     property string kind: "password"
     readonly property bool hasPin: recovery !== null && recovery.hasPin === true
+    readonly property string login: recovery && recovery.user ? String(recovery.user) : ""
     readonly property string chosenKind: hasPin && kind === "pin" ? "pin" : "password"
 
     readonly property var questionIds: {
@@ -517,7 +520,19 @@ FocusScope {
                 Accessible.name: text
             }
 
-            Item { width: 1; height: 4 }
+            ShadowText {
+                objectName: "recoveryLogin"
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideMiddle
+                text: view.login
+                font.pixelSize: Math.round(12 * RayePalette.textScale)
+                color: RayePalette.textSecondary
+                Accessible.role: Accessible.StaticText
+                Accessible.name: text
+            }
+
+            Item { width: 1; height: 6 }
 
             ShadowText {
                 objectName: "recoveryTitle"

@@ -581,4 +581,19 @@ TestCase {
         fake.answer("answers")
         compare(errorText(c), "Those answers don't match. Check them and try again.")
     }
+
+    // two accounts may share a full name: the login name says whose
+    // PIN or password is about to change
+    function test_login_name_under_the_name() {
+        var c = make({ user: "alex" })
+        open(c)
+        var login = part(c, "recoveryLogin")
+        verify(login.visible)
+        compare(login.text, "alex")
+        compare(part(c, "recoveryName").text, "Alex Martin")
+        verify(login.font.pixelSize < part(c, "recoveryName").font.pixelSize, "small text")
+        var n = part(c, "recoveryName").mapToItem(c, 0, 0)
+        var l = login.mapToItem(c, 0, 0)
+        verify(l.y > n.y, "under the name")
+    }
 }
