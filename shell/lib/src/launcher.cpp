@@ -21,6 +21,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QProcess>
 #include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
@@ -116,6 +117,29 @@ bool Launcher::openSettings(const QString &page)
     });
     job->start();
     return true;
+}
+
+bool Launcher::isDesktopId(const QString &id)
+{
+    static const QRegularExpression re(u"^[A-Za-z0-9][A-Za-z0-9._+-]{0,200}$"_s);
+    return re.match(id).hasMatch() && !id.contains(u".."_s);
+}
+
+QUrl Launcher::desktopFileUrl(const QString &desktopId) const
+{
+    if (!isDesktopId(desktopId))
+        return {};
+    const KService::Ptr service = KService::serviceByStorageId(desktopId);
+    return service && !service->entryPath().isEmpty() ? QUrl::fromLocalFile(service->entryPath()) : QUrl();
+}
+
+bool Launcher::addToDesktop(const QString &desktopId)
+{
+    if (!isDesktopId(desktopId)) {
+        Q_EMIT failed(desktopId);
+        return false;
+    }
+    return QProcess::startDetached(u"/usr/libexec/raye-desktop-shortcut"_s, {u"add"_s, desktopId});
 }
 
 bool Launcher::invokeShortcut(const QString &component, const QString &name)

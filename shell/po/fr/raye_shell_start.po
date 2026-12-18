@@ -65,6 +65,9 @@ msgstr "Épingler à la barre des tâches"
 msgid "Unpin from taskbar"
 msgstr "Détacher de la barre des tâches"
 
+msgid "Add to desktop"
+msgstr "Ajouter au bureau"
+
 msgid "Move to front"
 msgstr "Déplacer au début"
 

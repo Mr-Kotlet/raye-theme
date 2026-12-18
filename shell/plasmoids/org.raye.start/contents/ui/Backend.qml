@@ -115,6 +115,10 @@ Item {
             Launcher.openUrl("appstream://" + key)
         done()
     }
+    function addToDesktop(id) {
+        Launcher.addToDesktop(Menu.pinId(id))
+        done()
+    }
     function appSettings(id) {
         Launcher.openSettings("apps/installed")
         done()

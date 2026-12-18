@@ -26,6 +26,9 @@ usr/lib/*/qt6/plugins/kwin/effects/plugins/raye_launchfeedback.so
 ? usr/share/desktop-directories/raye-*
 ? etc/xdg/plasma-workspace/env/raye-menu.sh
 ? usr/libexec/raye-taskbar-sync
+? usr/libexec/raye-desktop-shortcut
+? usr/lib/systemd/user/raye-desktop-shortcuts.*
+? usr/lib/systemd/user/default.target.wants/raye-desktop-shortcuts.*
 ? usr/libexec/raye-taskbar-pins
 ? usr/libexec/raye-taskbar-switch
 ? usr/share/raye/taskbar/sync.js

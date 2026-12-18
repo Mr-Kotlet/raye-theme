@@ -31,6 +31,8 @@ BY_CTEST = {
                              "appicons", "test_app_icons.py"),
     "shell/taskbarsync/tests": ("shell/taskbarsync/tests/CMakeLists.txt",
                                 "taskbarsync-pins", "test_pins.py"),
+    "shell/desktopshortcuts/tests": ("shell/desktopshortcuts/tests/CMakeLists.txt",
+                                     "desktopshortcuts", "test_shortcuts.py"),
     "hyprland/tests": ("hyprland/tests/CMakeLists.txt",
                        "hyprland-session", "test_session.py"),
     "style/cmake": ("style/CMakeLists.txt", "raye-import-tools",

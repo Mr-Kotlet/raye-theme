@@ -98,6 +98,7 @@ QtObject {
     function isOnTaskbar(id) { return false }
     function setOnTaskbar(id, on) { record("taskbar " + id + " " + on) }
     function uninstall(id) { record("uninstall " + id) }
+    function addToDesktop(id) { record("desktop " + id) }
     function appSettings(id) { record("settings " + id) }
     function launch(id) { record("launch " + id) }
     function trigger(model, row) { record("trigger " + (model === mostUsedApps ? "mostUsed " : "") + row) }

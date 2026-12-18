@@ -65,6 +65,9 @@ msgstr "An Taskleiste anheften"
 msgid "Unpin from taskbar"
 msgstr "Von Taskleiste lösen"
 
+msgid "Add to desktop"
+msgstr ""
+
 msgid "Move to front"
 msgstr "An den Anfang verschieben"
 
