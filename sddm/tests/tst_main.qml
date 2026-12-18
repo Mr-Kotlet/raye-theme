@@ -4,6 +4,7 @@
 import QtQuick
 import QtTest
 import org.raye.signin
+import "../../signin/tests/fakes/org/raye/signin/recovery" as Fake
 
 TestCase {
     id: test
@@ -70,6 +71,11 @@ TestCase {
             focus: true
             Component.onCompleted: setSource(Qt.resolvedUrl("../raye/Main.qml"), props)
         }
+    }
+
+    Component {
+        id: recoveryComponent
+        Fake.SignInRecovery {}
     }
 
     function make(extra, usersComponent) {
@@ -570,5 +576,115 @@ TestCase {
     function test_defaultPicture() {
         var main = make({})
         verify(RayePalette.isDefaultPicture(part(main, "lockView").picture))
+    }
+
+    // --- "I forgot my PIN / password" -----------------------------------
+
+    // this suite has no org.raye.signin.recovery on its import path: the
+    // screen of a system without raye-settings
+    function test_recoveryModuleMissingIsHarmless() {
+        var main = make({})
+        compare(main.recovery, null)
+        mouseClick(main, 600, 400)
+        var column = part(main, "signInColumn")
+        verify(!part(main, "forgotLink").visible)
+        compare(column.passwordField.placeholder, "Password")
+        keyClick(Qt.Key_X)
+        keyClick(Qt.Key_Return)
+        compare(JSON.stringify(main.greeter.calls[0]), JSON.stringify(["login", "camille", "x", 0]))
+    }
+
+    function test_recoveryFollowsTheAccountOnScreen() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake })
+        compare(fake.user, "camille")
+        part(main, "userList").userSelected(0)
+        compare(fake.user, "alex")
+        var refreshes = fake.refreshes
+        mouseClick(main, 600, 400)
+        verify(fake.refreshes > refreshes, "asked again when the sign-in shows")
+        var column = part(main, "signInColumn")
+        verify(part(main, "forgotLink").visible)
+        compare(part(main, "forgotLink").text, "I forgot my PIN")
+        compare(column.passwordField.placeholder, "PIN or password")
+        fake.hasPin = false
+        compare(part(main, "forgotLink").text, "I forgot my password")
+        compare(column.passwordField.placeholder, "Password")
+    }
+
+    function test_recoveryNotForATypedName() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ users: null, recovery: fake })
+        mouseClick(main, 600, 400)
+        verify(!part(main, "forgotLink").visible)
+    }
+
+    function test_recoveryOnTheSignInScreen() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake })
+        mouseClick(main, 600, 400)
+        var column = part(main, "signInColumn")
+        mouseClick(part(main, "forgotLink"))
+        verify(column.recovering)
+        verify(part(main, "answer0").inputItem.activeFocus)
+        // Escape leaves the questions, not the sign-in screen
+        keyClick(Qt.Key_Escape)
+        verify(!column.recovering)
+        compare(main.view, "signin")
+        verify(column.passwordField.inputItem.activeFocus)
+        // all the way through: nothing signs in by itself
+        mouseClick(part(main, "forgotLink"))
+        part(main, "answer0").text = "Rex"
+        part(main, "answer1").text = "Elm Street"
+        part(main, "answer2").text = "Mrs Brown"
+        part(main, "newSecret").text = "2580"
+        part(main, "confirmSecret").text = "2580"
+        part(main, "confirmSecret").focusField()
+        keyClick(Qt.Key_Return)
+        compare(fake.calls.length, 1)
+        compare(fake.calls[0].kind, "pin")
+        fake.succeed("pin")
+        verify(!column.recovering)
+        compare(main.greeter.calls.length, 0)
+        compare(part(main, "messageLine").text, "Your PIN has been changed. Sign in with it.")
+        verify(column.passwordField.inputItem.activeFocus)
+        keyClick(Qt.Key_2)
+        keyClick(Qt.Key_Return)
+        compare(JSON.stringify(main.greeter.calls[0]), JSON.stringify(["login", "camille", "2", 0]))
+    }
+
+    function test_recoveryClosesWithAnotherAccount() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake })
+        mouseClick(main, 600, 400)
+        mouseClick(part(main, "forgotLink"))
+        part(main, "answer0").text = "Rex"
+        part(main, "userList").userSelected(0)
+        verify(!part(main, "signInColumn").recovering)
+        compare(part(main, "answer0").text, "")
+    }
+
+    function test_answeringKeepsTheScreenAwake() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake, idleToLock: 300, idleToBlack: 100000 })
+        mouseClick(main, 600, 400)
+        mouseClick(part(main, "forgotLink"))
+        for (var i = 0; i < 4; ++i) {
+            wait(150)
+            keyClick(Qt.Key_B)
+        }
+        compare(main.view, "signin")
+        verify(part(main, "signInColumn").recovering)
+    }
+
+    function test_onScreenKeyboardKeepsTypingInTheAnswers() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var main = make({ recovery: fake })
+        mouseClick(main, 600, 400)
+        mouseClick(part(main, "forgotLink"))
+        part(main, "answer1").focusField()
+        part(main, "cornerBar").keyboardToggled(true)
+        part(main, "onScreenKeyboard").touched()
+        verify(part(main, "answer1").inputItem.activeFocus)
     }
 }

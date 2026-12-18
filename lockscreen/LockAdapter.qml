@@ -1,7 +1,9 @@
 // What the Raye lock screen takes from the running Plasma session: switch
 // user and power through the session manager, Caps Lock, keyboard
 // layouts, battery and network state, the playing media, the session's
-// on-screen keyboard, the animation speed and Raye Update's ready set.
+// on-screen keyboard, the animation speed, Raye Update's ready set and
+// the login name of the session's user (the greeter only gives the full
+// name; the security questions are kept by login name).
 //
 // Each piece comes from its own Plasma QML module and is made at run time,
 // so a module that is missing or fails only switches its own feature off;
@@ -53,6 +55,9 @@ Item {
     // Raye Update has a set to install at the next restart, and this user
     // arms it without a password (a prompt cannot show over the lock)
     readonly property bool updatesReady: updates ? updates.ready === true : false
+
+    // "" when KCoreAddons' QML module is missing: no "I forgot" link then
+    readonly property string loginName: account && account.loginName ? String(account.loginName) : ""
 
     signal aboutToSuspend()
     // arming did not happen: "cancelled", "nothing-ready", "busy", "failed"
@@ -111,6 +116,8 @@ Item {
         + "  }\n"
         + "}"
 
+    readonly property string accountSource: "import org.kde.coreaddons\nKUser {}"
+
     property QtObject sessions: null
     property QtObject updates: null
     property QtObject caps: null
@@ -120,6 +127,7 @@ Item {
     property QtObject media: null
     property QtObject kwinKeyboard: null
     property QtObject units: null
+    property QtObject account: null
 
     function make(source) {
         try {
@@ -167,5 +175,6 @@ Item {
                             + "}")
         units = make("import QtQuick\nimport org.kde.kirigami as K\n"
                      + "QtObject { readonly property bool reduced: K.Units.longDuration <= 1 }")
+        account = make(accountSource)
     }
 }

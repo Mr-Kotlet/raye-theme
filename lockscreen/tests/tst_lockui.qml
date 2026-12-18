@@ -3,6 +3,7 @@ import QtTest
 import org.raye.signin
 import "../../signin/tests/Setup.js" as Setup
 import ".."
+import "../../signin/tests/fakes/org/raye/signin/recovery" as Fake
 
 TestCase {
     id: test
@@ -101,6 +102,11 @@ TestCase {
             height: 800
             userName: "Anna Roy"
         }
+    }
+
+    Component {
+        id: recoveryComponent
+        Fake.SignInRecovery {}
     }
 
     SignalSpy { id: unlockedSpy; signalName: "unlocked" }
@@ -719,5 +725,101 @@ TestCase {
         timer.triggered()
         compare(ui.signingIn, false)
         compare(ui.column.passwordField.text, "")
+    }
+
+    // --- "I forgot my PIN / password" -------------------------------------
+
+    // this suite has no org.raye.signin.recovery: the lock screen of a
+    // system without raye-settings
+    function test_recoveryModuleMissingIsHarmless() {
+        var ui = make({ loginName: "anna" })
+        compare(ui.recovery, null)
+        signIn(ui, "")
+        verify(!findChild(ui, "forgotLink").visible)
+        compare(ui.column.passwordField.placeholder, "Password")
+        auth.askPassword()
+        ui.column.typeText("pw")
+        keyClick(Qt.Key_Return)
+        compare(auth.responses, ["pw"])
+    }
+
+    function test_recoveryAsksAboutTheLoginName() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var ui = make({ loginName: "anna", recovery: fake })
+        compare(fake.user, "anna", "the login name, not the full name")
+        var refreshes = fake.refreshes
+        signIn(ui, "")
+        verify(fake.refreshes > refreshes)
+        verify(findChild(ui, "forgotLink").visible)
+        compare(findChild(ui, "forgotLink").text, "I forgot my PIN")
+        compare(ui.column.passwordField.placeholder, "PIN or password")
+    }
+
+    function test_recoveryNeedsALoginName() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var ui = make({ loginName: "", recovery: fake })
+        signIn(ui, "")
+        verify(!findChild(ui, "forgotLink").visible)
+    }
+
+    function test_recoveryNeverUnlocks() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var ui = make({ loginName: "anna", recovery: fake })
+        signIn(ui, "")
+        auth.askPassword()
+        mouseClick(findChild(ui, "forgotLink"))
+        verify(ui.column.recovering)
+        verify(findChild(ui, "answer0").inputItem.activeFocus)
+        // Escape: back to the field, still on the sign-in view
+        keyClick(Qt.Key_Escape)
+        verify(!ui.column.recovering)
+        compare(ui.signingIn, true)
+        verify(ui.column.passwordField.inputItem.activeFocus)
+        mouseClick(findChild(ui, "forgotLink"))
+        findChild(ui, "answer0").text = "Rex"
+        findChild(ui, "answer1").text = "Elm Street"
+        findChild(ui, "answer2").text = "Mrs Brown"
+        findChild(ui, "newSecret").text = "2580"
+        findChild(ui, "confirmSecret").text = "2580"
+        findChild(ui, "confirmSecret").focusField()
+        keyClick(Qt.Key_Return)
+        compare(fake.calls.length, 1)
+        compare(fake.calls[0].secret, "2580")
+        fake.succeed("pin")
+        verify(!ui.column.recovering)
+        compare(auth.responses.length, 0, "nothing went to PAM")
+        compare(unlockedSpy.count, 0)
+        compare(ui.unlocking, false)
+        compare(findChild(ui, "messageLine").text, "Your PIN has been changed. Sign in with it.")
+        // the user types the new PIN
+        keyClick(Qt.Key_2)
+        keyClick(Qt.Key_5)
+        keyClick(Qt.Key_8)
+        keyClick(Qt.Key_0)
+        keyClick(Qt.Key_Return)
+        compare(auth.responses, ["2580"])
+    }
+
+    function test_answeringKeepsTheLockAwake() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var ui = make({ loginName: "anna", recovery: fake })
+        signIn(ui, "")
+        mouseClick(findChild(ui, "forgotLink"))
+        var pokes = 0
+        ui.shared.poked.connect(function () { pokes += 1 })
+        keyClick(Qt.Key_R)
+        verify(pokes > 0, "typing an answer is activity")
+    }
+
+    function test_idleClosesTheQuestions() {
+        var fake = createTemporaryObject(recoveryComponent, test)
+        var ui = make({ loginName: "anna", recovery: fake })
+        signIn(ui, "")
+        mouseClick(findChild(ui, "forgotLink"))
+        findChild(ui, "answer0").text = "Rex"
+        ui.closeSignIn()
+        compare(ui.signingIn, false)
+        verify(!ui.column.recovering)
+        compare(findChild(ui, "answer0").text, "", "nothing typed stays behind the picture")
     }
 }

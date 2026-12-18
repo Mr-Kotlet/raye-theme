@@ -90,6 +90,7 @@ Item {
 
         authenticator: root.pam
         userName: root.userName
+        loginName: lockAdapter.loginName
         userImagePath: root.userImage
         wallpaperImage: root.wallpaperImage
         locked: root.locked

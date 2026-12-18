@@ -15,6 +15,11 @@
 //                      signals succeeded, failed(kind),
 //                      noninteractiveInfo(kind), noninteractiveError(kind)
 //      userName  userImagePath  wallpaperImage (the lock picture setting)
+//      loginName       the user's login name, for the security questions
+//                      ("I forgot my PIN / password"); "" shows no link
+//      recovery        the security-question service; by default the
+//                      one RecoveryService loads (null when raye-settings'
+//                      module is missing)
 //      locked          false during the grace time after locking: nothing
 //                      is asked yet
 //      canSuspend  canHibernate  showMedia
@@ -34,6 +39,7 @@ FocusScope {
 
     property var authenticator: null
     property string userName: ""
+    property string loginName: ""
     property string userImagePath: ""
     property string wallpaperImage: ""
     property bool locked: true
@@ -46,6 +52,7 @@ FocusScope {
     // the sign-in state shared with the other screens' views (a LockShare);
     // null: this view keeps its own (one screen, tests)
     property QtObject share: null
+    property QtObject recovery: recoveryService.backend
 
     readonly property QtObject shared: share ? share : ownState
     // this view answers the authenticator for all the screens
@@ -113,10 +120,20 @@ FocusScope {
             if (Window.window)
                 Window.window.requestActivate()
             startAuth()
+            refreshRecovery()
         }
         column.focusField()
         if (text !== undefined && text !== "")
             column.typeText(text)
+    }
+
+    // the questions may have been set up since the session was locked
+    function refreshRecovery() {
+        try {
+            if (recovery && typeof recovery.refresh === "function")
+                recovery.refresh()
+        } catch (e) {
+        }
     }
 
     function closeSignIn() {
@@ -461,13 +478,30 @@ FocusScope {
         message: ui.shared.message
         showSwitchUser: ui.adapter ? ui.adapter.canSwitchUser : false
         bottomInset: osk.occupied
+        recovery: ui.loginName !== "" ? ui.recovery : null
 
         onSubmitted: password => ui.submit(password)
         onBackRequested: ui.closeSignIn()
+        onRecoveryEdited: ui.poke()
         onSwitchUserRequested: {
             if (ui.adapter)
                 ui.adapter.switchUser()
         }
+    }
+
+    // "I forgot my PIN / password": the service of raye-settings, when it
+    // is installed, asked about the session's user. A new PIN or password
+    // never unlocks by itself: the user types it in the field.
+    RecoveryService {
+        id: recoveryService
+    }
+
+    Binding {
+        target: ui.recovery
+        property: "user"
+        value: ui.loginName
+        when: ui.recovery !== null
+        restoreMode: Binding.RestoreNone
     }
 
     Connections {
