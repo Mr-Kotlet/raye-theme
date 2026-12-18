@@ -194,19 +194,19 @@ msgstr "Mostrar la clave"
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
 #, kde-format
 msgid "Notifications"
-msgstr ""
+msgstr "Notificaciones"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:49
 #, kde-format
 msgid "Clear all"
-msgstr ""
+msgstr "Borrar todo"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:107
 #, kde-format
 msgid "No new notifications"
-msgstr ""
+msgstr "No hay notificaciones nuevas"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:123
 #, kde-format
 msgid "Manage notifications"
-msgstr ""
+msgstr "Administrar notificaciones"

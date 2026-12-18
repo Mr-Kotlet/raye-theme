@@ -196,19 +196,19 @@ msgstr ""
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
 #, kde-format
 msgid "Notifications"
-msgstr ""
+msgstr "Уведомления"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:49
 #, kde-format
 msgid "Clear all"
-msgstr ""
+msgstr "Очистить все"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:107
 #, kde-format
 msgid "No new notifications"
-msgstr ""
+msgstr "Нет новых уведомлений"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:123
 #, kde-format
 msgid "Manage notifications"
-msgstr ""
+msgstr "Управление уведомлениями"

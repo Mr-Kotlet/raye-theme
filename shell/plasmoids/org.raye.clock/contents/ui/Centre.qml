@@ -16,6 +16,9 @@ FocusScope {
     property date now: new Date()
     property bool doNotDisturb: false
     property bool calendarCollapsed: false
+    // the Windows 10 look: the notifications are in the Action Center
+    // (Win+A), so the clock's flyout is the calendar alone
+    property bool calendarOnly: ShellSettings.windows10
     property int focusRemaining: 0
     property int focusMinutes: 30
     // Raye Calendar: installed or not, and the events around the shown month
@@ -56,13 +59,14 @@ FocusScope {
     signal closed()
 
     width: 364 + 2 * margin
-    height: notificationsCard.height + gap + calendarCard.height + 2 * margin
+    height: (calendarOnly ? 0 : notificationsCard.height + gap) + calendarCard.height + 2 * margin
     focus: true
     Keys.onEscapePressed: centre.requestClose()
 
     component Shadow: Item {
         id: shadowItem
         property Item target
+        visible: target.visible
         x: target.x
         y: target.y
         width: target.width
@@ -114,8 +118,9 @@ FocusScope {
 
         NotificationsCard {
             id: notificationsCard
+            visible: !centre.calendarOnly
             width: parent.width
-            height: implicitHeight
+            height: visible ? implicitHeight : 0
             model: centre.model
             controller: centre.controller
             now: centre.now
@@ -126,7 +131,7 @@ FocusScope {
         CalendarCard {
             id: calendarCard
             anchors.top: notificationsCard.bottom
-            anchors.topMargin: centre.gap
+            anchors.topMargin: centre.calendarOnly ? 0 : centre.gap
             width: parent.width
             height: implicitHeight
             controller: centre.controller

@@ -623,6 +623,43 @@ private Q_SLOTS:
 
     // --- the panel -------------------------------------------------------
 
+    // The Windows 10 look: Win+A opens the Action Center, the whole height
+    // of the screen on its right edge, the notifications above the tiles
+    void windows10IsAnActionCenter()
+    {
+        auto v = view();
+        QVERIFY(v);
+        QQuickItem *list = item(v->panel, u"actionCenterNotifications"_s);
+        QVERIFY(!list || !list->isVisible());
+        v->panel->setProperty("availableHeight", 760);
+        v->panel->setProperty("actionCenter", true);
+        QTRY_VERIFY(item(v->panel, u"actionCenterNotifications"_s));
+        list = item(v->panel, u"actionCenterNotifications"_s);
+        QTRY_VERIFY(list->isVisible());
+        QCOMPARE(v->panel->property("margin").toInt(), 0);
+        QTRY_COMPARE(v->panel->height(), 760.0);
+        // nothing to show: it says so
+        QQuickItem *empty = item(v->panel, u"noNotifications"_s);
+        QVERIFY(empty && empty->isVisible());
+        // the tiles under the notifications, the strip at the very bottom
+        QQuickItem *t = tile(v->panel, u"bluetooth"_s);
+        QVERIFY(t);
+        QTRY_VERIFY2(t->mapToScene(QPointF(0, 0)).y() >= list->mapToScene(QPointF(0, 0)).y() + list->height() - 1,
+                     qPrintable(u"tile y %1, list y %2 h %3, panel h %4"_s.arg(t->mapToScene(QPointF(0, 0)).y())
+                                    .arg(list->mapToScene(QPointF(0, 0)).y()).arg(list->height()).arg(v->panel->height())));
+        // the network flyout of that look: the networks, then the Wi-Fi tile
+        // under them instead of a switch in the heading
+        v->panel->setProperty("pageId", u"network"_s);
+        QQuickItem *row = item(v->panel, u"networkTiles"_s);
+        QTRY_VERIFY(row && row->isVisible());
+        QVERIFY(item(row, u"tile-wifi"_s));
+        // back to Windows 11: the card above the tray again
+        v->panel->setProperty("pageId", QString());
+        v->panel->setProperty("actionCenter", false);
+        QTRY_VERIFY(v->panel->property("margin").toInt() > 0);
+        QTRY_VERIFY(!item(v->panel, u"actionCenterNotifications"_s) || !item(v->panel, u"actionCenterNotifications"_s)->isVisible());
+    }
+
     void thePanelIs360WideAroundItsMargin()
     {
         auto v = view();

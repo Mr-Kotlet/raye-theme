@@ -40,6 +40,14 @@ PlasmoidItem {
     function place() {
         if (!panel)
             return
+        if (panel.actionCenter) {
+            // the Action Center of the Windows 10 look: flush with the right
+            // edge, from the top of the screen down to the taskbar
+            panel.availableHeight = Math.max(320, panelTop() - screenRect.y)
+            panelWindow.x = screenRect.x + screenRect.width - panel.width
+            panelWindow.y = screenRect.y
+            return
+        }
         if (root.edge !== "bottom") {
             // the cards, 12 px off the bar, at the far end of the screen
             const face = root.fullRepresentationItem
@@ -115,6 +123,7 @@ PlasmoidItem {
                 sourceComponent: QuickPanel {
                     backend: system
                     edge: root.edge
+                    availableHeight: Math.max(320, root.panelTop() - root.screenRect.y)
                     onRequestClose: root.close()
                     onClosed: panelWindow.visible = false
                     onOpenSettings: page => Launcher.openSettings(page)

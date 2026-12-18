@@ -470,6 +470,20 @@ private Q_SLOTS:
         QCOMPARE(v->item->width(), 364.0 + 24);
     }
 
+    // The Windows 10 look: the notifications are in the Action Center, the
+    // clock's flyout is the calendar alone
+    void centreIsTheCalendarInWindows10()
+    {
+        auto v = view(u"centre"_s);
+        QVERIFY(v);
+        const qreal both = v->item->height();
+        v->item->setProperty("calendarOnly", true);
+        QTRY_VERIFY(!child(v->item, u"summary"_s) || !child(v->item, u"summary"_s)->isVisible());
+        QTRY_VERIFY(v->item->height() < both);
+        v->item->setProperty("calendarOnly", false);
+        QTRY_COMPARE(v->item->height(), both);
+    }
+
     void centreNotifications()
     {
         auto v = view(u"centre"_s);
