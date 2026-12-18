@@ -13,17 +13,27 @@
 //   message           an information line from the backend, under the field
 //   showSwitchUser    the "Switch user" link (lock screen)
 //   showSignInOptions the "Sign-in options" link (no other method yet)
+//   recovery          the security-question service (RecoveryService's
+//                     backend), or null: "I forgot my PIN / password"
+//                     shows only when it has 3 questions for this person;
+//                     its hasPin makes the field read "PIN or password"
 //   bottomInset       space taken at the bottom (the on-screen keyboard):
 //                     the column moves up so the field stays above it
 // Out (signals):
 //   submitted(password)     Enter, the arrow, or "Sign in"
 //   switchUserRequested()   signInOptionsRequested()
 //   backRequested()         Esc: back to the lock view
+//   recoveryRequested()     the questions opened
+//   recoveryEdited()        something typed in them (idle timers)
 // Do:
 //   fail(text)     wrong password: shake, clear, show the message (default
 //                  "The password is incorrect. Try again.") and an OK link
 //   reset()        clear the field and the message
 //   focusField()   typeText(t)  (the first key typed on the lock view)
+//   openRecovery() closeRecovery()
+//
+// After a PIN or password was changed through the questions, the column
+// is back on the field with a line saying so; nothing signs in by itself.
 //
 // The password is never stored here; the field is cleared on fail().
 import QtQuick
@@ -43,6 +53,20 @@ FocusScope {
     property bool showSwitchUser: false
     property bool showSignInOptions: false
     property real bottomInset: 0
+    property QtObject recovery: null
+
+    readonly property bool hasPin: recovery !== null && recovery.hasPin === true
+    readonly property bool recoveryReady: {
+        if (recovery === null || recovery.available !== true)
+            return false
+        var q = recovery.questions
+        return !!q && q.length === 3
+    }
+    readonly property bool canRecover: recoveryReady && needsPassword && !busy
+    property bool recovering: false
+    // "Your PIN has been changed..." under the field
+    property string notice: ""
+    readonly property alias recoveryView: recoveryView
 
     property string errorText: ""
     readonly property bool failed: errorText !== ""
@@ -52,6 +76,8 @@ FocusScope {
     signal switchUserRequested()
     signal signInOptionsRequested()
     signal backRequested()
+    signal recoveryRequested()
+    signal recoveryEdited()
 
     function fail(text) {
         errorText = text !== undefined && text !== "" ? text : Strings.tr.wrongPassword
@@ -62,18 +88,50 @@ FocusScope {
 
     function reset() {
         errorText = ""
+        notice = ""
         field.clear()
+        if (recovering) {
+            recovering = false
+            recoveryView.clear()
+        }
+    }
+
+    function openRecovery() {
+        if (!canRecover || recovering)
+            return
+        errorText = ""
+        notice = ""
+        field.clear()
+        recovering = true
+        recoveryView.open()
+        recoveryRequested()
+    }
+
+    function closeRecovery() {
+        if (!recovering)
+            return
+        recovering = false
+        recoveryView.clear()
+        focusField()
+    }
+
+    // the service went away (or lost the questions) with nothing sent
+    onRecoveryReadyChanged: {
+        if (!recoveryReady && recovering && (recovery === null || !recoveryView.sent))
+            closeRecovery()
     }
 
     function focusField() {
-        if (needsPassword)
+        if (recovering)
+            recoveryView.focusField()
+        else if (needsPassword)
             field.focusField()
         else
             signInButton.forceActiveFocus()
     }
 
     function typeText(t) {
-        if (needsPassword && t !== "")
+        if (!recovering && needsPassword && t !== "")
             field.insert(t)
         else
             focusField()
@@ -92,6 +150,7 @@ FocusScope {
             return Math.round(Math.max(24 - field.y, Math.min(centred, above)))
         }
         width: Math.min(column.width - 48, 560)
+        visible: !column.recovering
 
         Behavior on y {
             NumberAnimation { duration: Motion.normal; easing.type: Motion.enter }
@@ -140,6 +199,7 @@ FocusScope {
             width: Math.round(300 * RayePalette.textScale)
             height: Math.round(36 * RayePalette.textScale)
             busy: column.busy
+            placeholder: column.hasPin ? Strings.tr.pinOrPassword : Strings.tr.password
             focus: column.needsPassword
             onAccepted: password => {
                 column.errorText = ""
@@ -234,12 +294,25 @@ FocusScope {
             objectName: "messageLine"
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(implicitWidth, Math.round(320 * RayePalette.textScale))
-            visible: column.message !== "" && !column.failed && !capsLine.visible
-            text: column.message
+            visible: (column.message !== "" || column.notice !== "") && !column.failed && !capsLine.visible
+            text: column.message !== "" ? column.message : column.notice
             wrapMode: Text.Wrap
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: Math.round(14 * RayePalette.textScale)
             color: RayePalette.textSecondary
+            Accessible.role: Accessible.StaticText
+            Accessible.name: text
+        }
+
+        Item { width: 1; height: forgotLink.visible ? 8 : 0 }
+
+        TextLink {
+            id: forgotLink
+            objectName: "forgotLink"
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: column.canRecover
+            text: column.hasPin ? Strings.tr.forgotPin : Strings.tr.forgotPassword
+            onClicked: column.openRecovery()
         }
 
         Item { width: 1; height: optionsLink.visible || switchLink.visible ? 12 : 0 }
@@ -261,5 +334,23 @@ FocusScope {
             text: Strings.tr.switchUser
             onClicked: column.switchUserRequested()
         }
+    }
+
+    // "I forgot my PIN / password": in place of the field and the lines
+    // under it
+    RecoveryView {
+        id: recoveryView
+        objectName: "recoveryView"
+        anchors.fill: parent
+        visible: column.recovering
+        recovery: column.recovery
+        userName: column.userName
+        bottomInset: column.bottomInset
+        onClosed: column.closeRecovery()
+        onDone: kind => {
+            column.closeRecovery()
+            column.notice = kind === "pin" ? Strings.tr.pinChanged : Strings.tr.passwordChanged
+        }
+        onEdited: column.recoveryEdited()
     }
 }

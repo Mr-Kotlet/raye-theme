@@ -58,8 +58,11 @@ TestCase {
         var tables = [Strings.en, Strings.fr, Strings.es, Strings.de, Strings.pt_BR, Strings.it]
         for (var t = 0; t < tables.length; ++t)
             for (var k in tables[t])
-                // the one desktop that is KDE's own, named as the owner asked (2026-12-09)
-                verify(k === "sessionStandard" || !bad.test(tables[t][k]), k + ": " + tables[t][k])
+                // the one desktop that is KDE's own, named as the owner asked (2026-12-09),
+                // and the wallet the passwords are kept in, named so it can be found
+                // (the sign-in recovery, 2026-12-18)
+                verify(k === "sessionStandard" || k === "walletNote" || !bad.test(tables[t][k]),
+                       k + ": " + tables[t][k])
     }
 
     function test_language_switch() {
@@ -95,7 +98,15 @@ TestCase {
             { tag: "dontTurnOff", en: "Don't turn off your PC", fr: "N'éteignez pas votre PC" },
             { tag: "rootAccess", en: "Root access needed", fr: "Accès root requis" },
             { tag: "enterOwnPassword", en: "Enter your password to continue as root.", fr: "Entrez votre mot de passe pour continuer en tant que root." },
-            { tag: "enterSudoPassword", en: "To continue as root, enter the password of a sudo user.", fr: "Pour continuer en tant que root, entrez le mot de passe d'un utilisateur sudo." }
+            { tag: "enterSudoPassword", en: "To continue as root, enter the password of a sudo user.", fr: "Pour continuer en tant que root, entrez le mot de passe d'un utilisateur sudo." },
+            { tag: "forgotPin", en: "I forgot my PIN", fr: "J'ai oublié mon NIP" },
+            { tag: "forgotPassword", en: "I forgot my password", fr: "J'ai oublié mon mot de passe" },
+            { tag: "pinOrPassword", en: "PIN or password", fr: "NIP ou mot de passe" },
+            { tag: "wrongAnswers", en: "Those answers don't match. Check them and try again.", fr: "Ces réponses ne correspondent pas. Vérifiez-les et réessayez." },
+            { tag: "tooManyTries", en: "Too many tries. Try again in %1 minutes.", fr: "Trop d'essais. Réessayez dans %1 minutes." },
+            { tag: "walletNote", en: "Your saved passwords in KDE Wallet stay locked with your old password. If you don't remember it, Raye will offer to start a new wallet and keep the old one as a backup.", fr: "Vos mots de passe enregistrés dans KDE Wallet restent verrouillés par votre ancien mot de passe. Si vous ne vous en souvenez pas, Raye vous proposera de créer un nouveau portefeuille et de garder l'ancien en sauvegarde." },
+            { tag: "pinChanged", en: "Your PIN has been changed. Sign in with it.", fr: "Votre NIP a été changé. Connectez-vous avec celui-ci." },
+            { tag: "passwordChanged", en: "Your password has been changed. Sign in with it.", fr: "Votre mot de passe a été changé. Connectez-vous avec celui-ci." }
         ]
     }
 

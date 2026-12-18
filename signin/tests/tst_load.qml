@@ -22,7 +22,7 @@ TestCase {
         return ["Backdrop", "LockView", "SecurityScreen", "SignInColumn", "UserPicture", "PasswordField",
                 "UserList", "CornerBar", "CornerButton", "Flyout", "PowerFlyout",
                 "AccessFlyout", "Spinner", "StatusScreen", "MethodHint", "OnScreenKeyboard",
-                "ShadowText", "TextLink"].map(function (t) { return { tag: t, type: t } })
+                "ShadowText", "TextLink", "RecoveryService", "RecoveryView"].map(function (t) { return { tag: t, type: t } })
     }
 
     function test_types(data) {
