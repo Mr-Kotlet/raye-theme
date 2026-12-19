@@ -200,4 +200,4 @@ msgstr "Изменить"
 #: style/kdecoration/config/rayeconfigwidget.cpp:56
 #, kde-format
 msgid "Show accent colour on window borders"
-msgstr ""
+msgstr "Показывать цвет акцента на границах окон"
