@@ -1,3 +1,9 @@
+raye-theme (1.0.30) resolute; urgency=medium
+
+  * Raye 3.0: Steam games show their own icon in the taskbar.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 19 Dec 2026 03:11:23 +0000
+
 raye-theme (1.0.29) resolute; urgency=medium
 
   * Raye 3.0: each session starts only its own parts. Raye's tray set-up and
