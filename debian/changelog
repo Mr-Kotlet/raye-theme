@@ -1,3 +1,38 @@
+raye-theme (1.0.22) resolute; urgency=medium
+
+  * Raye 2.5: FL Studio's window rule no longer forces fullscreen off. Wine
+    waited for KWin to confirm that change, which never came, so FL's
+    window could not be moved after a restore until another window got
+    the focus. FL's maximize still stops at the taskbar, now through the
+    work area raye-windows-apps (1.0.33 and later) gives X11 programs.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 05:04:51 +0000
+
+raye-theme (1.0.21) resolute; urgency=medium
+
+  * Raye 2.5: the Settings, Store, Update and Windows programs icons, the system drive and the Windows program file icon show the new cut-triangle logo instead of the old eye.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 10:00:00 +0000
+
+raye-theme (1.0.20) resolute; urgency=medium
+
+  * Raye 2.5: KDE Plasma (standard) no longer starts Raye's welcome, nor
+    points to Raye Settings. It shows KDE's Welcome Center once, with Raye's
+    logo, text and links to the site, Discord and Community, and every
+    settings link in it opens KDE System Settings. Raye's own session is
+    unchanged and never starts the Welcome Center.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 17 Dec 2026 09:00:00 +0000
+
+raye-theme (1.0.18) resolute; urgency=medium
+
+  * Raye 2.1: the Bluetooth list in the quick settings shows a device that is
+    connecting, and says so when a connection fails or takes too long.
+  * FL Studio keeps its window and the taskbar, and its main window can be
+    maximized and closed from Raye's buttons.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Wed, 16 Dec 2026 13:00:00 +0000
+
 raye-theme (1.0.17) resolute; urgency=medium
 
   * The on-screen keyboard works without a touch screen: it comes up for

@@ -61,3 +61,12 @@ def test_the_default_wallpaper_draws_the_logo_not_the_eye():
     night = text[text.index("def night("):text.index("# --- the packages")]
     assert "logo_outline(" in night
     assert "lid(" not in night and "ellipse" not in night
+
+
+def test_icons_that_carried_the_eye_hold_the_triangle():
+    for rel in ("apps/scalable/preferences-system.svg", "apps/scalable/system-software-update.svg",
+                "apps/scalable/system-software-install.svg", "apps/scalable/raye-windows-apps.svg",
+                "devices/scalable/drive-harddisk-system.svg",
+                "mimetypes/scalable/application-x-ms-dos-executable.svg"):
+        text = (ROOT / "icons" / "Raye" / rel).read_text()
+        assert "Q" not in text, rel + " still draws the almond of the old eye"

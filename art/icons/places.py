@@ -4,6 +4,7 @@
 # devices are drawn by lib.py, see there for how a drawing works.
 
 import drawn
+from mark import mark_path
 from lib import (GLOW, GRAPHITE, INK, METAL, VIOLET, IconSet, Svg, circle,
                  half, poly, rrect)
 
@@ -72,11 +73,9 @@ def harddisk(n: int, mark: str | None = None) -> Svg:
         y = half(top + (bot - top) * 0.42)
         s.path(f"M{x0 + n * 0.1} {y}H{x1 - n * 0.1}", stroke="#000000", width=1, opacity=0.35)
     if mark == "eye":
-        # the system drive carries the Raye eye
-        cx, cy, r = x0 + (bot - top) * 0.55, bot - (bot - top) * 0.32, (bot - top) * 0.22
-        s.path(f"M{cx - r * 1.4} {cy}Q{cx} {cy - r * 1.3} {cx + r * 1.4} {cy}"
-               f"Q{cx} {cy + r * 1.3} {cx - r * 1.4} {cy}Z", fill="#FFFFFF", opacity=0.9)
-        s.path(circle(cx, cy, r * 0.55), fill=s.linear(cx - r, cy, cx + r, cy, (VIOLET, GLOW)))
+        # the system drive carries the Raye logo
+        cx, cy, r = x0 + (bot - top) * 0.55, bot - (bot - top) * 0.32, (bot - top) * 0.3
+        s.path(mark_path(cx, cy, r * 2), fill=s.linear(cx - r, cy - r, cx + r, cy + r, ("#7FA0FF", GLOW)))
     return s
 
 

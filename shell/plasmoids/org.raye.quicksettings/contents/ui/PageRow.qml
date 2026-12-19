@@ -18,6 +18,7 @@ Rectangle {
     property bool selected: false
     // the button shown when selected; empty for a row that acts on a click
     property string actionText: ""
+    property bool actionEnabled: true
     property bool askPassword: false
     readonly property string password: passwordInput.text
     // what was typed before the list was rebuilt (a Wi-Fi scan rebuilds it)
@@ -168,7 +169,7 @@ Rectangle {
             anchors.right: parent.right
             accent: !row.current
             text: row.actionText
-            enabled: !row.askPassword || passwordInput.text.length > 0
+            enabled: row.actionEnabled && (!row.askPassword || passwordInput.text.length > 0)
             onClicked: row.action()
         }
     }

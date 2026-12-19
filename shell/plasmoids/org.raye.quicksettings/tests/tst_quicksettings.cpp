@@ -973,6 +973,44 @@ private Q_SLOTS:
         QCOMPARE(v->fixture->property("opened").toStringList(), QStringList{u"devices/bluetooth"_s});
     }
 
+    void bluetoothShowsConnectingUntilConnected()
+    {
+        auto v = view();
+        QVERIFY(v);
+        v->backend->setProperty("bluetoothOn", true);
+        QQuickItem *bluetooth = tile(v->panel, u"bluetooth"_s);
+        QVERIFY(bluetooth);
+        QMetaObject::invokeMethod(bluetooth, "expandRequested");
+
+        QQuickItem *mouse = item(v->panel, u"bluetooth-1"_s);
+        QVERIFY(mouse);
+        QMetaObject::invokeMethod(mouse, "clicked");
+        QMetaObject::invokeMethod(mouse, "action");
+        QQuickItem *connectingMouse = nullptr;
+        QTRY_VERIFY((connectingMouse = item(v->panel, u"bluetooth-1"_s)));
+        QTRY_COMPARE(connectingMouse->property("status").toString(), u"Connecting…"_s);
+        QQuickItem *connectingAction = item(connectingMouse, u"rowAction"_s);
+        QVERIFY(connectingAction);
+        QVERIFY(!connectingAction->isEnabled());
+
+        QVariantList devices = v->backend->property("bluetoothDevices").toList();
+        QVariantMap mouseDevice = devices.at(1).toMap();
+        mouseDevice.insert(u"connected"_s, true);
+        mouseDevice.insert(u"connecting"_s, false);
+        mouseDevice.insert(u"connectionFailed"_s, false);
+        devices = {mouseDevice, devices.at(0)};
+        v->backend->setProperty("bluetoothDevices", devices);
+
+        QQuickItem *connectedMouse = nullptr;
+        QTRY_VERIFY((connectedMouse = item(v->panel, u"bluetooth-0"_s)));
+        QTRY_VERIFY(connectedMouse->property("selected").toBool());
+        QCOMPARE(connectedMouse->property("status").toString(), u"Connected"_s);
+        QCOMPARE(connectedMouse->property("actionText").toString(), u"Disconnect"_s);
+        QQuickItem *disconnectAction = item(connectedMouse, u"rowAction"_s);
+        QVERIFY(disconnectAction);
+        QVERIFY(disconnectAction->isEnabled());
+    }
+
     void theVolumeArrowOpensTheOutputs()
     {
         auto v = view();

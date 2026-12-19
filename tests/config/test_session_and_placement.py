@@ -51,8 +51,8 @@ def test_new_windows_are_centred():
 def test_the_placement_rule_is_listed():
     # KWin reads only the groups named in [General] rules
     rules = read("kwinrulesrc")["General"]["rules"].split(",")
-    assert rules == ["raye-new-windows", "raye-setup-fullscreen"]
-    assert read("kwinrulesrc")["General"]["count"] == "2"
+    assert rules == ["raye-new-windows", "raye-setup-fullscreen", "raye-flstudio-windowed"]
+    assert read("kwinrulesrc")["General"]["count"] == "3"
 
 
 def test_a_new_window_cannot_pick_its_own_place():
@@ -87,3 +87,17 @@ def test_setup_is_forced_fullscreen():
     assert rule["wmclass"] == "calamares" and rule["wmclassmatch"] == "2"
     assert rule["fullscreen"] == "true" and rule["fullscreenrule"] == "2"
     assert rule["noborder"] == "true" and rule["noborderrule"] == "2"
+
+
+def test_fl_studio_keeps_the_taskbar_visible():
+    rule = read("kwinrulesrc")["raye-flstudio-windowed"]
+    assert rule["wmclass"] == "fl64.exe" and rule["wmclassmatch"] == "1"
+    assert rule["types"] == "1"
+    # no forced fullscreen: Wine waits for KWin to confirm a fullscreen
+    # request, and a forced "no" never answers, so FL's window would not
+    # move after a restore. raye-windows-apps gives Xwayland the work area
+    # instead, so FL's maximize stops at the taskbar by itself.
+    assert "fullscreen" not in rule and "fullscreenrule" not in rule
+    assert rule["noborder"] == "false" and rule["noborderrule"] == "2"
+    assert rule["maxsize"] == "32767,32767" and rule["maxsizerule"] == "2"
+    assert rule["closeable"] == "true" and rule["closeablerule"] == "2"
