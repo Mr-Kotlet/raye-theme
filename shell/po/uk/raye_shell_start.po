@@ -66,7 +66,7 @@ msgid "Unpin from taskbar"
 msgstr "Відкріпити від панелі завдань"
 
 msgid "Add to desktop"
-msgstr ""
+msgstr "Додати на робочий стіл"
 
 msgid "Move to front"
 msgstr "Перемістити на початок"
@@ -310,4 +310,4 @@ msgstr "Великий"
 #: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
 #, kde-format
 msgid "Add to desktop"
-msgstr ""
+msgstr "Додати на робочий стіл"

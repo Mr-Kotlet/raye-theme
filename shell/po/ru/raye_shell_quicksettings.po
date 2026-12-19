@@ -191,7 +191,7 @@ msgstr "Показать ключ"
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:716
 #, kde-format
 msgid "Connection failed"
-msgstr ""
+msgstr "Не удалось подключиться"
 
 #: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
 #, kde-format
