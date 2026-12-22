@@ -1,0 +1,11 @@
+[Unit]
+Description=Desktop shortcuts for newly installed apps
+ConditionUser=!@system
+ConditionEnvironment=!RAYE_PROFILE=standard
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/raye-desktop-shortcut sync
+
+[Install]
+WantedBy=default.target

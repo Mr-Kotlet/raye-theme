@@ -174,9 +174,19 @@ FocusScope {
                 textFormat: Text.PlainText
             }
 
+            Item {
+                id: dragProxy
+                width: 1; height: 1
+                Drag.active: rowMouse.drag.active
+                Drag.dragType: Drag.Automatic
+                Drag.supportedActions: Qt.CopyAction
+                Drag.mimeData: ({ "text/uri-list": row.isHeader ? "" : String(Launcher.desktopFileUrl(Menu.pinId(row.modelData.app.favoriteId))) })
+            }
             MouseArea {
                 id: rowMouse
                 anchors.fill: parent
+                drag.target: row.isHeader ? null : dragProxy
+                drag.threshold: 12
                 hoverEnabled: true
                 acceptedButtons: Qt.LeftButton | Qt.RightButton
                 onClicked: mouse => {

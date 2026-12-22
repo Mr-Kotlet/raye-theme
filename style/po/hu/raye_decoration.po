@@ -1,0 +1,75 @@
+# hu translation of raye_decoration.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_decoration\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: style/kdecoration/config/rayeconfigwidget.cpp:56
+#, kde-format
+msgid "Show accent colour on window borders"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:88
+#, kde-format
+msgid "New Exception - Raye Style Settings"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:136
+#, kde-format
+msgid "Edit Exception - Raye Style Settings"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:167
+#, kde-format
+msgid "Question - Raye Style Settings"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:168
+#, kde-format
+msgid "Remove selected exception?"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:170
+#, kde-format
+msgid "Remove"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:300
+#, kde-format
+msgid "Warning - Raye Style Settings"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionlistwidget.cpp:300
+#, kde-format
+msgid "Regular Expression syntax is incorrect"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionmodel.cpp:17
+#, kde-format
+msgid "Exception Type"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionmodel.cpp:17
+#, kde-format
+msgid "Regular Expression"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionmodel.cpp:36
+#, kde-format
+msgid "Window Title"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionmodel.cpp:40
+#, kde-format
+msgid "Window Class Name"
+msgstr ""
+
+#: style/kdecoration/config/rayeexceptionmodel.cpp:55
+#, kde-format
+msgid "Enable/disable this exception"
+msgstr ""

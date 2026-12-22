@@ -84,6 +84,11 @@ FocusScope {
 
     property bool keyboardOn: false
 
+    // "I forgot my PIN / password": the security-question service of
+    // raye-settings, null when it is not installed (no link then). The
+    // tests pass a stand-in.
+    property QtObject recovery: recoveryService.backend
+
     focus: true
     // the greeter runs as a user without any Plasma setting: never slow
     // the screens down
@@ -134,6 +139,7 @@ FocusScope {
             return
         view = "signin"
         activity()
+        refreshRecovery()
         if (askName && nameField.text.trim() === "") {
             nameField.forceActiveFocus()
             if (text !== "")
@@ -178,6 +184,15 @@ FocusScope {
             toBlack.restart()
         else
             toBlack.stop()
+    }
+
+    // the questions may have been set up since the screen came up
+    function refreshRecovery() {
+        try {
+            if (recovery && typeof recovery.refresh === "function")
+                recovery.refresh()
+        } catch (e) {
+        }
     }
 
     function submit(password) {
@@ -244,8 +259,24 @@ FocusScope {
         busy: adapter.busy
         message: adapter.message
         bottomInset: keyboard.occupied
+        // an account typed by name has no questions to ask
+        recovery: root.askName ? null : root.recovery
         onSubmitted: password => root.submit(password)
         onBackRequested: root.back()
+        onRecoveryEdited: root.activity()
+    }
+
+    RecoveryService {
+        id: recoveryService
+    }
+
+    // the service asks about the account on screen
+    Binding {
+        target: root.recovery
+        property: "user"
+        value: adapter.userLogin
+        when: root.recovery !== null
+        restoreMode: Binding.RestoreNone
     }
 
     // only when SDDM lists no account: where the name would be

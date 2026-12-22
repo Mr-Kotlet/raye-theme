@@ -189,3 +189,23 @@ msgstr "Masquer la clé"
 
 msgid "Show the key"
 msgstr "Afficher la clé"
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
+#, kde-format
+msgid "Notifications"
+msgstr "Notifications"
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:49
+#, kde-format
+msgid "Clear all"
+msgstr "Tout effacer"
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:107
+#, kde-format
+msgid "No new notifications"
+msgstr "Aucune nouvelle notification"
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:123
+#, kde-format
+msgid "Manage notifications"
+msgstr "Gérer les notifications"

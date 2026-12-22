@@ -123,7 +123,9 @@ def test_light_and_dark_inks_differ():
     assert symbolic.INK["light"].lower() != symbolic.INK["dark"].lower()
     light = open(os.path.join(status_dir("Raye", "16"), "audio-volume-high.svg")).read()
     dark = open(os.path.join(status_dir("Raye-Dark", "16"), "audio-volume-high.svg")).read()
-    assert re.sub(r"<style.*?</style>", "", light) == re.sub(r"<style.*?</style>", "", dark)
+    # the style sheet and the root's own ink are the only differences
+    bare = lambda t: re.sub(r' color="#[0-9A-Fa-f]{6}"', "", re.sub(r"<style.*?</style>", "", t))
+    assert bare(light) == bare(dark)
     assert light != dark
 
 

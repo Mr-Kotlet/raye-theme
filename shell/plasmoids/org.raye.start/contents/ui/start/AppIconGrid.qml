@@ -63,9 +63,19 @@ GridView {
         pressed: tileMouse.pressed
         current: GridView.isCurrentItem
         activeFocusShown: grid.activeFocus && grid.keysUsed
+        Item {
+            id: dragProxy
+            width: 1; height: 1
+            Drag.active: tileMouse.drag.active
+            Drag.dragType: Drag.Automatic
+            Drag.supportedActions: Qt.CopyAction
+            Drag.mimeData: ({ "text/uri-list": String(Launcher.desktopFileUrl(Menu.pinId(tile.modelData.favoriteId))) })
+        }
         MouseArea {
             id: tileMouse
             anchors.fill: parent
+            drag.target: dragProxy
+            drag.threshold: 12
             hoverEnabled: true
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onClicked: mouse => {

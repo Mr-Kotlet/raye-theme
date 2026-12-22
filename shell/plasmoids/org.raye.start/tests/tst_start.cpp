@@ -1086,6 +1086,10 @@ private Q_SLOTS:
                                   Q_ARG(QVariant, false), Q_ARG(QVariant, QPointF(10, 10)));
         QCOMPARE(pinItem->property("text").toString(), u"Pin to Start"_s);
         QVERIFY(!v->item->findChild<QQuickItem *>(u"moveToFront"_s)->isVisible());
+        QMetaObject::invokeMethod(v->item->findChild<QObject *>(u"addToDesktop"_s), "triggered");
+        QVERIFY(backendCalls(v.get()).contains(u"desktop org.kde.ark.desktop"_s));
+        QMetaObject::invokeMethod(menu, "openFor", Q_ARG(QVariant, u"org.kde.ark.desktop"_s),
+                                  Q_ARG(QVariant, false), Q_ARG(QVariant, QPointF(10, 10)));
         QMetaObject::invokeMethod(v->item->findChild<QObject *>(u"uninstall"_s), "triggered");
         QVERIFY(backendCalls(v.get()).contains(u"uninstall org.kde.ark.desktop"_s));
         QMetaObject::invokeMethod(menu, "close");

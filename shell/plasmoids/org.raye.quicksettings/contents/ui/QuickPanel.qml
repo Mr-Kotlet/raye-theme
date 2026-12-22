@@ -3,6 +3,9 @@
 // strip with the battery, Edit and All settings. The window around it is
 // main.qml's; what the system says and does is `backend`'s (Backend.qml).
 // `margin` is the room left around the cards for their shadow.
+// In the Windows 10 look (`actionCenter`) the panel is the Action Center:
+// the whole height above the taskbar on the right edge of the screen, the
+// notifications on top and the tiles under them.
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.raye.ui
@@ -20,10 +23,14 @@ FocusScope {
     // "" the main view, or a page of the panel
     property string pageId: ""
 
-    readonly property int margin: 12
+    // the Windows 10 look: the Action Center (main.qml docks it)
+    property bool actionCenter: ShellSettings.windows10 && edge === "bottom"
+    // the height above the taskbar, given by main.qml
+    property int availableHeight: 0
+    readonly property int margin: actionCenter ? 0 : 12
     // the screen edge of the taskbar: the panel slides out of it
     property string edge: ShellTokens.barEdge
-    readonly property var slideFrom: BarEdge.slide(edge, ShellTokens.flyoutSlide)
+    readonly property var slideFrom: BarEdge.slide(actionCenter ? "right" : edge, ShellTokens.flyoutSlide)
     readonly property int padding: 16
     readonly property int gap: 12
     readonly property int columns: 3
@@ -54,10 +61,10 @@ FocusScope {
     readonly property var addable: Logic.addableTiles(Array.from(shownIds), available)
 
     width: 360 + 2 * margin
-    height: content.height + 2 * margin
+    height: actionCenter && availableHeight > 0 ? availableHeight : content.height + 2 * margin
     // as tall as the panel gets on any of its pages: the window keeps this
     // size while it is open, so a page change never resizes it
-    readonly property int reserveHeight: 2 * margin
+    readonly property int reserveHeight: actionCenter && availableHeight > 0 ? availableHeight : 2 * margin
         + (media.visible ? media.height + gap : 0)
         + Math.max(body.height, networkPage.tallest, bluetoothPage.tallest,
                    soundPage.tallest, vpnPage.height) + strip.height
@@ -318,6 +325,21 @@ FocusScope {
             id: content
             width: 360
             spacing: panel.gap
+
+            // the Action Center's notifications take what the cards leave
+            Loader {
+                id: notesLoader
+                active: panel.actionCenter
+                visible: active
+                width: parent.width
+                height: active ? Math.max(160, panel.availableHeight - panel.gap
+                                          - (media.visible ? media.height + panel.gap : 0) - main.height) : 0
+                source: "ActionCenterNotifications.qml"
+                Connections {
+                    target: notesLoader.item
+                    function onOpenSettings(page) { panel.openSettings(page) }
+                }
+            }
 
             MediaCard {
                 id: media
@@ -609,7 +631,8 @@ FocusScope {
                     readonly property var wireless: panel.pageId === "network" && panel.wifiListShown ? panel.networksOf("wifi") : []
                     title: panel.networkMode === "ethernet" ? i18nd("raye_shell_quicksettings", "Ethernet")
                                                             : i18nd("raye_shell_quicksettings", "Wi-Fi")
-                    hasSwitch: panel.networkMode === "wifi" && !!panel.backend && panel.backend.wifiAvailable
+                    // the Windows 10 look has the Wi-Fi tile under the list instead
+                    hasSwitch: !panel.actionCenter && panel.networkMode === "wifi" && !!panel.backend && panel.backend.wifiAvailable
                     switchOn: !!panel.backend && panel.backend.wifiOn
                     linkText: i18nd("raye_shell_quicksettings", "Network and internet settings")
                     onBack: panel.pageId = ""
@@ -652,6 +675,28 @@ FocusScope {
                         font: ShellTokens.body
                         color: ShellTokens.textSecondary
                         elide: Text.ElideRight
+                    }
+                    // the Windows 10 look of the network flyout: the
+                    // networks, then Wi-Fi, Airplane mode and Mobile hotspot
+                    Row {
+                        objectName: "networkTiles"
+                        visible: panel.actionCenter
+                        x: 8
+                        topPadding: 8
+                        bottomPadding: 8
+                        spacing: 8
+                        Repeater {
+                            model: panel.actionCenter ? ["wifi", "airplane", "hotspot"].filter(id => panel.available[id]) : []
+                            TileCell {
+                                required property string modelData
+                                tileId: modelData
+                                title: panel.title(modelData)
+                                iconName: panel.tileIcon(modelData)
+                                subtitle: panel.subtitle(modelData)
+                                checked: panel.isOn(modelData)
+                                onToggled: panel.press(modelData)
+                            }
+                        }
                     }
                 }
                 Component {

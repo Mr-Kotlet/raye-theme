@@ -33,6 +33,14 @@ RayeMenu {
         onTriggered: menu.backend.setOnTaskbar(menu.appId, !menu.onTaskbar)
     }
     RayeMenuItem {
+        objectName: "addToDesktop"
+        text: i18nd("raye_shell_start", "Add to desktop")
+        icon.name: "user-desktop"
+        visible: menu.isApp
+        height: visible ? implicitHeight : 0
+        onTriggered: menu.backend.addToDesktop(menu.appId)
+    }
+    RayeMenuItem {
         objectName: "moveToFront"
         text: i18nd("raye_shell_start", "Move to front")
         icon.name: "go-first"

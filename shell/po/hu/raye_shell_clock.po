@@ -1,0 +1,313 @@
+# hu translation of raye_shell_clock.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_clock\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:131
+#, kde-format
+msgid "Alarms & clock"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:141
+#, kde-format
+msgid "Show the calendar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:141
+#, kde-format
+msgid "Hide the calendar"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:180
+#, kde-format
+msgid "Previous month"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:186
+#, kde-format
+msgid "Next month"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:296
+#, kde-format
+msgid "Today"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:298
+#, kde-format
+msgid "Tomorrow"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:311
+#, kde-format
+msgid "Add an event"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:322
+#, kde-format
+msgid "No events"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:362
+#, kde-format
+msgid "All day"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:388
+#, kde-format
+msgid "%1 more"
+msgid_plural "%1 more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:420
+#, kde-format
+msgid "Less time"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:430
+#, kde-format
+msgid "%1 min"
+msgid_plural "%1 mins"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:439
+#, kde-format
+msgid "More time"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:447
+#, kde-format
+msgctxt "time left of a focus session"
+msgid "Focus, %1 left"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:457
+#, kde-format
+msgid "End session"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/CalendarCard.qml:457
+#, kde-format
+msgid "Focus"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/ClockButton.qml:57
+#, kde-format
+msgid "%1 new notification"
+msgid_plural "%1 new notifications"
+msgstr[0] ""
+msgstr[1] ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/ClockButton.qml:58
+#, kde-format
+msgid "Do not disturb is on"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:57
+#, kde-format
+msgid "Now"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:58
+#, kde-format
+msgctxt "minutes ago, short"
+msgid "%1m"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:60
+#, kde-format
+msgid "Yesterday"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:91
+#, kde-format
+msgid "Clear these notifications"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:132
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:337
+#, kde-format
+msgid "Cancel"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:132
+#, kde-format
+msgid "Clear"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationItem.qml:211
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:290
+#, kde-format
+msgctxt "progress of a file copy"
+msgid "%1%"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:43
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:15
+#, kde-format
+msgid "Notifications"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:53
+#, kde-format
+msgid "Clear all"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:61
+#, kde-format
+msgid "Turn off do not disturb"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:62
+#, kde-format
+msgid "Turn on do not disturb"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/NotificationsCard.qml:104
+#, kde-format
+msgid "No new notifications"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/ShowDesktopCorner.qml:23
+#, kde-format
+msgid "Show desktop"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/main.qml:322
+#, kde-format
+msgid "Adjust date and time"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/main.qml:327
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/Toasts.qml:340
+#, kde-format
+msgid "Notification settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/main.qml:333
+#, kde-format
+msgid "Task Manager"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/main.qml:345
+#, kde-format
+msgid "Taskbar settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:187
+#, kde-format
+msgid "More options"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:205
+#, kde-format
+msgid "Hide"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:205
+#, kde-format
+msgid "Close"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:261
+#, kde-format
+msgid "See more"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:333
+#, kde-format
+msgid "Pause"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:335
+#, kde-format
+msgid "Resume"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:341
+#, kde-format
+msgid "Reply"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:403
+#, kde-format
+msgid "Write a reply"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastCard.qml:416
+#, kde-format
+msgid "Send"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:8
+#, kde-format
+msgid "System"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:9
+#, kde-format
+msgid "Network"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:10
+#, kde-format
+msgid "Devices"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:11
+#, kde-format
+msgid "Storage"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:12
+#, kde-format
+msgid "Power"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:13
+#, kde-format
+msgid "Bluetooth"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:14
+#, kde-format
+msgid "Accessibility"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:16
+#, kde-format
+msgid "Passwords"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:17
+#, kde-format
+msgid "Security"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:18
+#, kde-format
+msgid "Files"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:24
+#, kde-format
+msgid "Connected to %1"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/ToastSource.qml:25
+#, kde-format
+msgid "Disconnected from %1"
+msgstr ""
+
+#: shell/plasmoids/org.raye.clock/contents/ui/toasts/Toasts.qml:331
+#, kde-format
+msgid "Turn off notifications from %1"
+msgstr ""

@@ -1,0 +1,359 @@
+# hu translation of raye_shell_quicksettings.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_quicksettings\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:105
+#, kde-format
+msgid "Previous"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:110
+#, kde-format
+msgid "Pause"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:111
+#, kde-format
+msgid "Play"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/MediaCard.qml:117
+#, kde-format
+msgid "Next"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:138
+#, kde-format
+msgid "Enter the network security key"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:155
+#, kde-format
+msgid "Hide the key"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/PageRow.qml:156
+#, kde-format
+msgid "Show the key"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:79
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:116
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:122
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:610
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:665
+#, kde-format
+msgid "Ethernet"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:80
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:611
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:23
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:48
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:70
+#, kde-format
+msgid "Wi-Fi"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:81
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:694
+#, kde-format
+msgid "Bluetooth"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:82
+#, kde-format
+msgid "Airplane mode"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:83
+#, kde-format
+msgid "Energy saver"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:84
+#, kde-format
+msgid "Night light"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:85
+#, kde-format
+msgid "Accessibility"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:86
+#, kde-format
+msgid "Do not disturb"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:87
+#, kde-format
+msgid "Mic off"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:88
+#, kde-format
+msgid "Project"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:89
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:529
+#, kde-format
+msgid "VPN"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:90
+#, kde-format
+msgid "Mobile hotspot"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:117
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:124
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:222
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:715
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:721
+#, kde-format
+msgid "Connecting…"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:119
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:127
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:224
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:572
+#, kde-format
+msgid "Not connected"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:219
+#, kde-format
+msgid "Connected · %1"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:220
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:571
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:717
+#, kde-format
+msgid "Connected"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:225
+#, kde-format
+msgid "Secured"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:225
+#, kde-format
+msgid "Open"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:460
+#, kde-format
+msgid "Add %1"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:476
+#, kde-format
+msgid "Brightness"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:486
+#, kde-format
+msgid "Unmute"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:487
+#, kde-format
+msgid "Mute"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:488
+#, kde-format
+msgid "Volume"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:516
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/SubPage.qml:43
+#, kde-format
+msgid "Back"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:594
+#, kde-format
+msgid "No VPN connections yet"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:614
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:133
+#, kde-format
+msgid "Network and internet settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:646
+#, kde-format
+msgid "No networks found"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:647
+#, kde-format
+msgid "Wi-Fi is turned off"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:649
+#, kde-format
+msgid "No cable plugged in"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:671
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:722
+#, kde-format
+msgid "Disconnect"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:672
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:723
+#, kde-format
+msgid "Connect"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:697
+#, kde-format
+msgid "More Bluetooth settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:716
+#, kde-format
+msgid "Connection failed"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:718
+#, kde-format
+msgid "Paired"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:742
+#, kde-format
+msgid "Bluetooth is turned off"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:743
+#, kde-format
+msgid "No paired devices"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:756
+#, kde-format
+msgid "Sound output"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:757
+#, kde-format
+msgid "More volume settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:779
+#, kde-format
+msgid "No sound outputs found"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:810
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:143
+#, kde-format
+msgid "Power and battery settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:829
+#, kde-format
+msgid "%1%"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:853
+#, kde-format
+msgid "Done"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:871
+#, kde-format
+msgid "Edit quick settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:888
+#, kde-format
+msgid "All settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPanel.qml:912
+#, kde-format
+msgid "Go to settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:25
+#, kde-format
+msgid "Sound off"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:26
+#, kde-format
+msgid "Volume: %1%"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:27
+#, kde-format
+msgid "Battery: %1%"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/QuickPill.qml:29
+#, kde-format
+msgid "Quick settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/TileCell.qml:89
+#, kde-format
+msgid "Remove %1"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:56
+#, kde-format
+msgid "On"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/WifiFold.qml:56
+#, kde-format
+msgid "Off"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:77
+#, kde-format
+msgid "Open quick settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/main.qml:138
+#, kde-format
+msgid "Sound settings"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:32
+#, kde-format
+msgid "Notifications"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:49
+#, kde-format
+msgid "Clear all"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:107
+#, kde-format
+msgid "No new notifications"
+msgstr ""
+
+#: shell/plasmoids/org.raye.quicksettings/contents/ui/ActionCenterNotifications.qml:123
+#, kde-format
+msgid "Manage notifications"
+msgstr ""

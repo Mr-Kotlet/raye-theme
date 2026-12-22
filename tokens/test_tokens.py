@@ -841,3 +841,37 @@ def test_the_qt_style_carries_the_tables_default_shades():
         got = "#" + "".join(p.upper() for p in found.groups())
         assert got == g.solid(TOKENS, token, mode), \
             "%s is %s, the table says %s is %s" % (name, got, token, g.solid(TOKENS, token, mode))
+
+
+# --- the Windows 10 look: one switch for every Raye app -------------------
+
+def test_looks_name_the_two_layouts_and_square_the_windows10_corners():
+    looks = TOKENS["looks"]
+    assert looks["default"] == "windows11"
+    assert set(looks["names"]) == {"windows11", "windows10"}
+    w10 = looks["windows10"]
+    # only radii the tokens have, and every one of them square
+    assert set(w10["radius"]) <= set(TOKENS["radius"]) - {"about"}
+    assert all(v == 0 for v in w10["radius"].values())
+    for name in ("control", "overlay", "window", "tooltip"):
+        assert name in w10["radius"]
+    assert w10["navIndicator"] in ("bar", "pill")
+    assert w10["navIndicator"] == "bar"
+
+
+def test_qml_tokens_follow_the_look():
+    qml = g.tokens_qml(TOKENS)
+    assert 'property string forceLook: ""' in qml
+    assert "readonly property bool windows10: look === \"windows10\"" in qml
+    # the reader is optional: the module also loads without its plugin
+    assert "org.raye.ui.effects" in qml and "catch" in qml
+    w10 = TOKENS["looks"]["windows10"]["radius"]
+    for name, value in TOKENS["radius"].items():
+        if name == "about":
+            continue
+        prop = "radius" + name[:1].upper() + name[1:]
+        if name in w10:
+            assert "readonly property real %s: windows10 ? %s : %s" % (
+                prop, g.qml_num(w10[name]), g.qml_num(value)) in qml
+        else:
+            assert "readonly property real %s: %s" % (prop, g.qml_num(value)) in qml

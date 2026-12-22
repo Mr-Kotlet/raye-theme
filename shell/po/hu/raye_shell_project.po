@@ -1,0 +1,46 @@
+# hu translation of raye_shell_project.
+# This file is distributed under the same license as the Raye packages.
+msgid ""
+msgstr ""
+"Project-Id-Version: raye_shell_project\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: shell/project/qml/Main.qml:16 shell/project/qml/ProjectPanel.qml:128
+#: shell/project/src/main.cpp:61
+#, kde-format
+msgid "Project"
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:32
+#, kde-format
+msgid "PC screen only"
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:33
+#, kde-format
+msgid "Duplicate"
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:34
+#, kde-format
+msgid "Extend"
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:35
+#, kde-format
+msgid "Second screen only"
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:214
+#, kde-format
+msgid "Connect another screen to use these."
+msgstr ""
+
+#: shell/project/qml/ProjectPanel.qml:260
+#, kde-format
+msgid "Display settings"
+msgstr ""

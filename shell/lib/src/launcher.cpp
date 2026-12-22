@@ -21,6 +21,8 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QFile>
+#include <QProcess>
 #include <QRegularExpression>
 
 using namespace Qt::StringLiterals;
@@ -118,6 +120,29 @@ bool Launcher::openSettings(const QString &page)
     return true;
 }
 
+bool Launcher::isDesktopId(const QString &id)
+{
+    static const QRegularExpression re(u"^[A-Za-z0-9][A-Za-z0-9._+-]{0,200}$"_s);
+    return re.match(id).hasMatch() && !id.contains(u".."_s);
+}
+
+QUrl Launcher::desktopFileUrl(const QString &desktopId) const
+{
+    if (!isDesktopId(desktopId))
+        return {};
+    const KService::Ptr service = KService::serviceByStorageId(desktopId);
+    return service && !service->entryPath().isEmpty() ? QUrl::fromLocalFile(service->entryPath()) : QUrl();
+}
+
+bool Launcher::addToDesktop(const QString &desktopId)
+{
+    if (!isDesktopId(desktopId)) {
+        Q_EMIT failed(desktopId);
+        return false;
+    }
+    return QProcess::startDetached(u"/usr/libexec/raye-desktop-shortcut"_s, {u"add"_s, desktopId});
+}
+
 bool Launcher::invokeShortcut(const QString &component, const QString &name)
 {
     if (!isComponentName(component) || name.isEmpty() || name.size() > 256) {
@@ -157,5 +182,19 @@ bool Launcher::endProcess(qint64 pid)
     if (::stat(proc.constData(), &st) != 0 || !mayEnd(pid, st.st_uid, ::getuid()))
         return false;
     return ::kill(pid_t(pid), SIGKILL) == 0;
+}
+
+qint64 Launcher::parentOf(const QByteArray &stat)
+{
+    const QList<QByteArray> fields = stat.mid(stat.lastIndexOf(')') + 1).simplified().split(' ');
+    return fields.size() > 1 ? fields.at(1).toLongLong() : 0;
+}
+
+qint64 Launcher::parentPid(qint64 pid) const
+{
+    QFile stat(QStringLiteral("/proc/%1/stat").arg(pid));
+    if (pid <= 0 || !stat.open(QIODevice::ReadOnly))
+        return 0;
+    return parentOf(stat.readAll());
 }
 

@@ -236,6 +236,17 @@
     "about": "pill = height / 2 (toggle track); overlay: menus, popups, dialogs, Start, quick settings, notifications, OSD, cards on a page"
   },
 
+  "looks": {
+    "about": "The layout every Raye app follows: rayeshellrc [Appearance] Look, chosen in the first-run window or Settings > Personalization > Desktop style. windows10 squares every corner and marks the selected row with a bar instead of a pill; anything not listed keeps the windows11 value. The art is Raye's own.",
+    "default": "windows11",
+    "names": ["windows11", "windows10"],
+    "windows10": {
+      "radius": { "control": 0, "overlay": 0, "window": 0, "tooltip": 0, "small": 0 },
+      "navIndicator": "bar"
+    },
+    "windows11": { "navIndicator": "pill" }
+  },
+
   "spacing": { "s1": 2, "s2": 4, "s3": 8, "s4": 12, "s5": 16, "s6": 20, "s7": 24, "s8": 32, "s9": 36, "s10": 48, "s11": 56 },
 
   "size": {

@@ -1,0 +1,168 @@
+#!/usr/bin/python3
+"""Desktop shortcuts for installed apps.
+
+    raye-desktop-shortcut add <desktop id>
+    raye-desktop-shortcut remove <desktop id>
+    raye-desktop-shortcut sync
+
+add copies the launcher to the Desktop folder and marks it
+(X-Raye-Shortcut=true); remove deletes only a file carrying that mark. sync
+runs when the applications folders change: apps that appeared get a shortcut
+while Settings > Personalization > Start > "Add new apps to the desktop"
+(rayeshellrc, [Desktop] AddNewApps, default on) is on, and the shortcut of an
+app that went away is removed. The first run only notes what is installed.
+"""
+
+import configparser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+MARK = "X-Raye-Shortcut"
+SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+class Env:
+    def __init__(self, apps_dirs, desktop, state, enabled):
+        self.apps_dirs = apps_dirs
+        self.desktop = desktop
+        self.state = state
+        self.enabled = enabled
+
+
+def read_enabled(paths):
+    on = True
+    for path in paths:
+        parser = configparser.ConfigParser(interpolation=None, strict=False)
+        parser.optionxform = str
+        try:
+            parser.read(path, encoding="utf-8")
+        except configparser.Error:
+            continue
+        if parser.has_option("Desktop", "AddNewApps"):
+            on = parser.get("Desktop", "AddNewApps").strip().lower() != "false"
+    return on
+
+
+def default_env():
+    home = os.path.expanduser("~")
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local/share")
+    config = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
+    state = os.environ.get("XDG_STATE_HOME") or os.path.join(home, ".local/state")
+    desktop = os.environ.get("RAYE_DESKTOP_DIR")
+    if not desktop:
+        try:
+            desktop = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True,
+                                     text=True, timeout=5).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            desktop = ""
+    desktop = desktop or os.path.join(home, "Desktop")
+    return Env([os.path.join(data, "applications"), "/usr/share/applications"],
+               desktop, os.path.join(state, "raye/desktop-shortcuts.json"),
+               read_enabled(["/etc/xdg/rayeshellrc", os.path.join(config, "rayeshellrc")]))
+
+
+def normal(desktop_id):
+    if not desktop_id.endswith(".desktop"):
+        desktop_id += ".desktop"
+    return desktop_id if SAFE_ID.match(desktop_id) else None
+
+
+def find(env, name):
+    for folder in env.apps_dirs:
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def shows(path):
+    try:
+        text = open(path, encoding="utf-8", errors="replace").read()
+    except OSError:
+        return False
+    entry = text.split("[", 2)[1] if text.startswith("[Desktop Entry]") else ""
+    keys = dict(l.split("=", 1) for l in entry.splitlines()[1:] if "=" in l)
+    return (keys.get("Type", "").strip() == "Application"
+            and keys.get("NoDisplay", "").strip().lower() != "true"
+            and keys.get("Hidden", "").strip().lower() != "true")
+
+
+def add(env, desktop_id):
+    name = normal(desktop_id)
+    source = find(env, name) if name else None
+    if not source:
+        return False
+    target = os.path.join(env.desktop, name)
+    if os.path.lexists(target):
+        return True
+    os.makedirs(env.desktop, exist_ok=True)
+    text = open(source, encoding="utf-8", errors="replace").read().rstrip("\n")
+    with open(target, "w", encoding="utf-8") as f:
+        f.write(text + "\n%s=true\n" % MARK)
+    os.chmod(target, 0o755)
+    subprocess.run(["gio", "set", target, "metadata::trusted", "true"],
+                   capture_output=True, check=False) if shutil.which("gio") else None
+    return True
+
+
+def remove(env, desktop_id):
+    name = normal(desktop_id)
+    if not name:
+        return
+    target = os.path.join(env.desktop, name)
+    try:
+        if MARK + "=true" in open(target, encoding="utf-8", errors="replace").read():
+            os.remove(target)
+    except OSError:
+        pass
+
+
+def installed(env):
+    ids = set()
+    for folder in env.apps_dirs:
+        try:
+            ids.update(n for n in os.listdir(folder) if n.endswith(".desktop") and SAFE_ID.match(n))
+        except OSError:
+            pass
+    return ids
+
+
+def sync(env):
+    now = installed(env)
+    seen = None
+    try:
+        seen = set(json.load(open(env.state))["seen"])
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    if seen is not None:
+        for name in sorted(seen - now):
+            remove(env, name)
+        if env.enabled:
+            for name in sorted(now - seen):
+                if shows(find(env, name)):
+                    add(env, name)
+    os.makedirs(os.path.dirname(env.state), exist_ok=True)
+    with open(env.state, "w") as f:
+        json.dump({"seen": sorted(now)}, f)
+
+
+def main(argv):
+    env = default_env()
+    if argv[:1] == ["sync"]:
+        sync(env)
+        return 0
+    if len(argv) == 2 and argv[0] == "add":
+        return 0 if add(env, argv[1]) else 1
+    if len(argv) == 2 and argv[0] == "remove":
+        remove(env, argv[1])
+        return 0
+    sys.stderr.write(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

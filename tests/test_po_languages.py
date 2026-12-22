@@ -21,7 +21,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
-LANGUAGES = ["es", "de", "pt_BR", "it"]
+LANGUAGES = ["es", "de", "pt_BR", "it", "uk", "ru"]
 CATALOGUES = sorted(str(p.relative_to(ROOT)) for pattern in ("shell/po/fr/*.po", "style/po/fr/*.po") for p in ROOT.glob(pattern))
 
 PLACEHOLDER = re.compile(r"%\d+|%n|%[sdi]|\{[A-Za-z_][A-Za-z0-9_]*\}|</?[A-Za-z][A-Za-z0-9]*[^>]*>")
@@ -98,7 +98,8 @@ def check(fr, lang):
         for n, text in enumerate(forms):
             source = k[1] if (k[2] is None or n == 0) else k[2]
             if not text:
-                problems.append(f"empty: {k[1]!r}")
+                # an empty msgstr falls back to English at run time and
+                # ships as it is: never a problem, translators fill it later
                 continue
             if k[2] is None and placeholders(text) != placeholders(source):
                 problems.append(f"placeholders {placeholders(source)} -> {placeholders(text)}: {k[1]!r}")

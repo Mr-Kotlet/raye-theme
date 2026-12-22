@@ -141,4 +141,18 @@ TestCase {
         }, 1000, "the field stays above the keyboard")
         Motion.reducedMotion = false
     }
+
+    // an empty field is not a try: PAM would count it as a wrong password
+    function test_emptyEnterIsNotATry() {
+        var c = make()
+        keyClick(Qt.Key_Return)
+        keyClick(Qt.Key_Enter)
+        mouseClick(findChild(c, "submitButton"))
+        compare(submittedSpy.count, 0)
+        verify(!c.failed)
+        c.focusField()
+        keyClick(Qt.Key_P)
+        keyClick(Qt.Key_Return)
+        compare(submittedSpy.count, 1)
+    }
 }

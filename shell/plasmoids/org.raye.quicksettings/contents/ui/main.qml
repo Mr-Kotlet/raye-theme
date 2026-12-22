@@ -20,6 +20,7 @@ PlasmoidItem {
     Plasmoid.status: panelWindow.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.ActiveStatus
     // set up in Raye Settings, never in a Plasma dialog
     Plasmoid.hasConfigurationInterface: false
+    Component.onCompleted: Plasmoid.removeInternalAction("alternatives")
     toolTipMainText: ""
     toolTipSubText: ""
 
@@ -39,6 +40,14 @@ PlasmoidItem {
     function place() {
         if (!panel)
             return
+        if (panel.actionCenter) {
+            // the Action Center of the Windows 10 look: flush with the right
+            // edge, from the top of the screen down to the taskbar
+            panel.availableHeight = Math.max(320, panelTop() - screenRect.y)
+            panelWindow.x = screenRect.x + screenRect.width - panel.width
+            panelWindow.y = screenRect.y
+            return
+        }
         if (root.edge !== "bottom") {
             // the cards, 12 px off the bar, at the far end of the screen
             const face = root.fullRepresentationItem
@@ -106,7 +115,8 @@ PlasmoidItem {
             Loader {
                 id: panelLoader
                 // against the bar's side of the window: the tallest page grows away from it
-                y: root.edge === "top" ? 0 : frame.height - height
+                // the Action Center (Windows 10 look) fills its window: from the top
+                y: root.edge === "top" || (root.panel && root.panel.actionCenter) ? 0 : frame.height - height
                 // without focus the panel never gets the keys of its
                 // window, and Esc does not close it
                 focus: true
@@ -114,6 +124,7 @@ PlasmoidItem {
                 sourceComponent: QuickPanel {
                     backend: system
                     edge: root.edge
+                    availableHeight: Math.max(320, root.panelTop() - root.screenRect.y)
                     onRequestClose: root.close()
                     onClosed: panelWindow.visible = false
                     onOpenSettings: page => Launcher.openSettings(page)

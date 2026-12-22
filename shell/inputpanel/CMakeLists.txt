@@ -12,7 +12,8 @@ add_library(raye-inputpanel-core STATIC
     src/emojidict.cpp
     src/chargroups.cpp
     src/clipboardstore.cpp
-    src/placement.cpp)
+    src/placement.cpp
+    src/focusplan.cpp)
 target_include_directories(raye-inputpanel-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(raye-inputpanel-core PUBLIC Qt6::Core KF6::ConfigCore)
 

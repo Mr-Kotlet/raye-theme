@@ -112,4 +112,14 @@ TestCase {
         a.armUpdates("restart")
         compare(armFailedSpy.count, 1)
     }
+
+    // the greeter gives the full name; the security questions want the
+    // login name, which KUser has
+    function test_loginNameFromKUser() {
+        var a = createTemporaryObject(adapterComponent, test)
+        compare(a.loginName, "", "no KUser: no login name")
+        a.account = Qt.createQmlObject(a.accountSource, a, "tst_lockadapter")
+        verify(a.account)
+        compare(a.loginName, "anna")
+    }
 }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch the installed apps for desktop shortcuts
+
+[Path]
+PathChanged=/usr/share/applications
+PathChanged=%h/.local/share/applications
+Unit=raye-desktop-shortcuts.service
+
+[Install]
+WantedBy=default.target

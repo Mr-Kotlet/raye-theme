@@ -1,3 +1,82 @@
+raye-theme (1.0.30) resolute; urgency=medium
+
+  * Raye 3.0: Steam games show their own icon in the taskbar.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Sat, 19 Dec 2026 03:11:23 +0000
+
+raye-theme (1.0.29) resolute; urgency=medium
+
+  * Raye 3.0: each session starts only its own parts. Raye's tray set-up and
+    the Windows files offer of Raye Settings no longer start in KDE Plasma
+    (standard), and KDE's standard-only set-up no longer starts in Raye's
+    session.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 08:30:00 +0000
+
+raye-theme (1.0.28) resolute; urgency=medium
+
+  * Raye 3.0: right-click an app in Start and choose Add to desktop, or drag
+    it from All apps onto the desktop, to get a shortcut there.
+  * Raye 3.0: apps that appear in the applications folders get a desktop
+    shortcut (unless turned off in Settings), and it goes with the app; only
+    shortcuts Raye made are removed.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 06:30:00 +0000
+
+raye-theme (1.0.27) resolute; urgency=medium
+
+  * Raye 3.0: in the Windows 10 look, Win+A opens the Action Center: the whole
+    height on the right edge, notifications on top, the quick tiles below.
+  * Raye 3.0: the network flyout of the Windows 10 look has the Wi-Fi, Airplane
+    mode and Mobile hotspot tiles under the networks; the clock flyout keeps
+    only the calendar in that look.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 04:56:03 +0000
+
+raye-theme (1.0.26) resolute; urgency=medium
+
+  * Raye 3.0: the sign-in and lock screens offer "I forgot my PIN" or "I
+    forgot my password": the three security questions set a new one, which
+    the person then types to sign in. Shown only when Raye Settings 2.0.9
+    provides the service.
+  * The password field says "PIN or password" for an account with a PIN.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Fri, 18 Dec 2026 04:55:42 +0000
+
+raye-theme (1.0.25) resolute; urgency=medium
+
+  * Raye 2.5: the emoji panel (Win+. and Win+;) opens without taking the
+    keyboard from the app under it, so the emoji goes into the field the
+    user had clicked, not the app's main box (Discord). A click in its
+    search box gives it the keyboard to type.
+  * Raye 2.5: plasmashell comes back after a crash however often it
+    happens; systemd used to give up after three crashes in a minute and
+    left the screen without taskbar, Start or desktop.
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 23:05:00 +0000
+raye-theme (1.0.24) resolute; urgency=medium
+
+  * Raye 2.5: one Windows 10 / Windows 11 look switch for every Raye app.
+    The org.raye.ui Tokens follow rayeshellrc [Appearance] Look live
+    (Tokens.look, windows10, navIndicator); in the Windows 10 look every
+    corner is square.
+  * Place icons write their ink explicitly, so they stay visible on Files'
+    dark sidebar (desktop-bugs).
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 22:21:47 +0000
+
+raye-theme (1.0.23) resolute; urgency=medium
+
+  * Raye 2.5: the small place icons (Home, Desktop, Downloads, This PC...)
+    no longer draw near-black on Files' dark sidebar. They take the colour
+    scheme's ink through a style sheet that not every renderer reads; each
+    icon now also carries that ink as its own colour, so one that ignores
+    the sheet still draws in the theme's light or dark ink.
+  * Right-clicking Raye's taskbar items no longer offers "Configure..." or
+    "Show Alternatives...".
+
+ -- techoraye <techoraye@users.noreply.github.com>  Thu, 17 Dec 2026 07:00:00 +0000
+
 raye-theme (1.0.22) resolute; urgency=medium
 
   * Raye 2.5: FL Studio's window rule no longer forces fullscreen off. Wine

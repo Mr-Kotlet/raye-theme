@@ -21,4 +21,6 @@ MethodHint 1.0 MethodHint.qml
 OnScreenKeyboard 1.0 OnScreenKeyboard.qml
 ShadowText 1.0 ShadowText.qml
 TextLink 1.0 TextLink.qml
+RecoveryService 1.0 RecoveryService.qml
+RecoveryView 1.0 RecoveryView.qml
 internal KeyboardPanel KeyboardPanel.qml

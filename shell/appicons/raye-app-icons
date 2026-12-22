@@ -17,6 +17,13 @@ entry brave-<id>-Default.desktop with StartupWMClass=crx_<id>), so the
 taskbar takes the window for the browser and shows the browser's icon.
 A KWin rule per site gives the window its entry back.
 
+Steam games have the same problem. Steam writes an entry per game
+(Exec=steam steam://rungameid/<id>, Icon=steam_icon_<id>) with no
+StartupWMClass, and the game's window is named steam_app_<id> (Proton) or
+after the game's own program (cs2), so the taskbar shows no icon. A KWin
+rule per game (Raye and KDE Plasma) and a StartupWMClass in the entry
+(Hyprland, Plasma's own task manager) tie the window to the game's entry.
+
 raye-app-icons.path runs this when ~/.local/share/applications changes,
 raye-taskbar-sync at login. An entry that works is never rewritten.
 """
@@ -48,8 +55,8 @@ def read_entry(text):
     return keys
 
 
-def with_icon(text, icon):
-    """text with Icon= of the [Desktop Entry] group set to icon."""
+def with_key(text, key, value):
+    """text with key= of the [Desktop Entry] group set to value."""
     lines = text.split("\n")
     inside = False
     header = None
@@ -58,13 +65,18 @@ def with_icon(text, icon):
             inside = line.strip() == GROUP
             if inside:
                 header = at
-        elif inside and line.split("=", 1)[0].strip() == "Icon":
-            lines[at] = "Icon=" + icon
+        elif inside and line.split("=", 1)[0].strip() == key:
+            lines[at] = key + "=" + value
             return "\n".join(lines)
     if header is None:
         return text
-    lines.insert(header + 1, "Icon=" + icon)
+    lines.insert(header + 1, key + "=" + value)
     return "\n".join(lines)
+
+
+def with_icon(text, icon):
+    """text with Icon= of the [Desktop Entry] group set to icon."""
+    return with_key(text, "Icon", icon)
 
 
 class Icons:
@@ -304,6 +316,145 @@ def web_app_rules(folders):
     return rules
 
 
+# --- Steam games -------------------------------------------------------------
+
+STEAM_GAME = re.compile(r"steam://rungameid/([0-9]+)(?![0-9])")
+STEAM_PREFIX = "raye-steam-"
+OUR_PREFIXES = (RULE_PREFIX, STEAM_PREFIX)
+# a name a KWin pattern can hold as it is (a dot only widens the match)
+PROGRAM_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*")
+# what a group name or the comma separated rules list cannot carry
+BAD_STEM = re.compile(r"[,\[\]\\=\x00-\x1f]")
+MAX_DEPTH = 4
+MAX_FILES = 20000
+MAX_PROGRAMS = 8
+VDF_PAIR = re.compile(r'^\s*"([^"]*)"\s+"((?:[^"\\]|\\.)*)"\s*$')
+
+
+def steam_game(keys):
+    """The Steam app id an entry starts, or None."""
+    found = STEAM_GAME.search(keys.get("Exec", ""))
+    return found.group(1) if found else None
+
+
+def vdf_values(path, wanted):
+    """The values of every "wanted" "value" line of a Steam text file."""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        return []
+    out = []
+    for line in lines:
+        m = VDF_PAIR.match(line)
+        if m and m.group(1).lower() == wanted:
+            out.append(m.group(2).replace("\\\\", "\\"))
+    return out
+
+
+def steam_libraries(bases):
+    """The steamapps folders of bases and of the libraries they list."""
+    found = []
+    for base in bases:
+        candidates = [base] + [os.path.join(p, "steamapps")
+                               for p in vdf_values(os.path.join(base, "libraryfolders.vdf"), "path")]
+        for c in candidates:
+            if os.path.isdir(c) and os.path.realpath(c) not in [os.path.realpath(f) for f in found]:
+                found.append(c)
+    return found
+
+
+def on_path(name):
+    return any(os.path.exists(os.path.join(d, name))
+               for d in os.environ.get("PATH", "/usr/bin:/bin").split(os.pathsep) if d)
+
+
+def is_program(path):
+    try:
+        if not os.access(path, os.X_OK) or os.path.islink(path):
+            return False
+        with open(path, "rb") as f:
+            return f.read(4) == b"\x7fELF"
+    except OSError:
+        return False
+
+
+def native_programs(app, libraries):
+    """The Linux programs a Steam game ships, whose names its windows may
+    carry; [] for a Windows game (Proton names it steam_app_<id>)."""
+    for lib in libraries:
+        dirs = vdf_values(os.path.join(lib, "appmanifest_%s.acf" % app), "installdir")
+        if not dirs or not dirs[0] or "/" in dirs[0] or dirs[0] in (".", ".."):
+            continue
+        top = os.path.join(lib, "common", dirs[0])
+        names, seen = set(), 0
+        for root, subdirs, files in os.walk(top):
+            if root[len(top):].count(os.sep) >= MAX_DEPTH:
+                subdirs[:] = []
+            for name in files:
+                seen += 1
+                if ".so" in name or not PROGRAM_NAME.fullmatch(name) or len(name) < 3:
+                    continue
+                if is_program(os.path.join(root, name)) and not on_path(name):
+                    names.add(name)
+            if seen > MAX_FILES:
+                break
+        return sorted(names)[:MAX_PROGRAMS]
+    return []
+
+
+def steam_entries(folders):
+    """[(path, stem, keys, app id)] of the Steam games in folders."""
+    out = []
+    for folder in folders:
+        for path in sorted(glob.glob(os.path.join(glob.escape(folder), "*.desktop"))):
+            stem = os.path.basename(path)[: -len(".desktop")]
+            try:
+                with open(path, encoding="utf-8") as f:
+                    keys = read_entry(f.read())
+            except (OSError, UnicodeDecodeError):
+                continue
+            app = steam_game(keys)
+            if app and not BAD_STEM.search(stem):
+                out.append((path, stem, keys, app))
+    return out
+
+
+def steam_rules(folders, libraries):
+    """{group: [lines]} of the KWin rules the Steam games in folders need."""
+    rules = {}
+    for _, stem, keys, app in steam_entries(folders):
+        names = ["steam_app_" + app] + native_programs(app, libraries)
+        rules[STEAM_PREFIX + stem] = [
+            "Description=" + (one_line(keys.get("Name", "")) or stem),
+            "desktopfile=" + stem,
+            "desktopfilerule=2",
+            "wmclass=(?i)(^|[ .])(%s)($| )" % "|".join(names),
+            "wmclasscomplete=true",
+            "wmclassmatch=3",
+        ]
+    return rules
+
+
+def fix_steam_classes(folders, libraries):
+    """Gives each Steam game entry with no StartupWMClass the name of its
+    window; returns the files it changed."""
+    changed = []
+    for path, _, keys, app in steam_entries(folders):
+        if keys.get("StartupWMClass") or os.path.islink(path):
+            continue
+        natives = native_programs(app, libraries)
+        name = natives[0] if len(natives) == 1 else "steam_app_" + app
+        try:
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            write_keeping_mode(path, with_key(text, "StartupWMClass", name))
+            changed.append(path)
+        except (OSError, UnicodeDecodeError) as e:
+            print("raye-app-icons: %s: %s" % (path, e), file=sys.stderr)
+    return changed
+
+
 def split_groups(text):
     """(lines before any group, [(name, [lines])]) of a KConfig file."""
     head, groups = [], []
@@ -340,13 +491,13 @@ def merged_rules(text, ours):
             order = [str(i) for i in range(1, int(key_of(general, "count") or 0) + 1)]
         except ValueError:
             order = []
-    order = [r for r in order if not r.startswith(RULE_PREFIX)] + sorted(ours)
+    order = [r for r in order if not r.startswith(OUR_PREFIXES)] + sorted(ours)
 
     kept = [l for l in general if l.partition("=")[0].strip() not in ("rules", "count")]
     while kept and not kept[-1].strip():
         kept.pop()
     out = head + ["[General]", "count=%d" % len(order), "rules=" + ",".join(order)] + kept
-    blocks = [(n, l) for n, l in groups if n != "General" and not n.startswith(RULE_PREFIX)]
+    blocks = [(n, l) for n, l in groups if n != "General" and not n.startswith(OUR_PREFIXES)]
     blocks += [(n, ours[n]) for n in sorted(ours)]
     for name, lines in blocks:
         while lines and not lines[-1].strip():
@@ -355,16 +506,18 @@ def merged_rules(text, ours):
     return "\n".join(out) + "\n"
 
 
-def sync_web_app_rules(folders, rules_file):
-    """Writes the rules the sites need into rules_file (kwinrulesrc).
-    Returns True when the file changed and KWin has to read it again."""
+def sync_web_app_rules(folders, rules_file, steam_libraries=()):
+    """Writes the rules the sites and Steam games need into rules_file
+    (kwinrulesrc). Returns True when the file changed and KWin has to read
+    it again."""
     ours = web_app_rules(folders)
+    ours.update(steam_rules(folders, steam_libraries))
     try:
         with open(rules_file, encoding="utf-8") as f:
             old = f.read()
     except FileNotFoundError:
         old = None
-    if not ours and (old is None or "[" + RULE_PREFIX not in old):
+    if not ours and (old is None or not any("[" + p in old for p in OUR_PREFIXES)):
         return False
     new = merged_rules(old or "", ours)
     if new == old:
@@ -389,11 +542,20 @@ def main():
     changed = fix_all([os.path.join(data_home, "applications")], data_dirs)
     if changed:
         print("raye-app-icons: fixed %d entries" % len(changed))
+    libraries = steam_libraries([
+        os.path.join(data_home, "Steam/steamapps"),
+        os.path.join(home, ".steam/steam/steamapps"),
+        os.path.join(home, ".var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps"),
+    ])
+    classes = fix_steam_classes([os.path.join(data_home, "applications")], libraries)
+    if classes:
+        print("raye-app-icons: named the windows of %d Steam games" % len(classes))
+        changed += classes
 
     config_home = os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")
     try:
         rules_changed = sync_web_app_rules([os.path.join(data_home, "applications")],
-                                           os.path.join(config_home, "kwinrulesrc"))
+                                           os.path.join(config_home, "kwinrulesrc"), libraries)
     except (OSError, UnicodeDecodeError) as e:
         print("raye-app-icons: kwinrulesrc: %s" % e, file=sys.stderr)
         rules_changed = False

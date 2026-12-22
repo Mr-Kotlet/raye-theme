@@ -54,6 +54,9 @@ Item {
             Layout.leftMargin: Tokens.s3
             Layout.rightMargin: Tokens.s3
             placeholderText: i18nd("raye_shell_inputpanel", "Search emoji")
+            // the panel opens without the keyboard, so the window under it
+            // keeps its text field: a press here takes it to type
+            onPressed: page.panel.wantKeyboard()
             onTextChanged: page.model.query = text
             onAccepted: if (grid.count > 0) grid.pick(0)
             Keys.onDownPressed: grid.forceActiveFocus()

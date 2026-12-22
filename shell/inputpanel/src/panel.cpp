@@ -1,5 +1,6 @@
 #include "panel.h"
 #include "fakeinput.h"
+#include "focusplan.h"
 #include "klipperbackend.h"
 #include "placement.h"
 
@@ -22,19 +23,11 @@ namespace
 {
 constexpr int s_maxRecent = 24;
 constexpr int s_kwinWaitMs = 300;
-constexpr int s_focusBackMs = 150; // the window under the panel gets the keyboard back
 constexpr int s_restoreMs = 600; // then the clipboard gets its old text back
 constexpr int s_idleMs = 5 * 60 * 1000;
 constexpr int s_taskbarHeight = 48;
 const QSize s_panelSize(360, 460);
 const QString s_kwinScriptName = QStringLiteral("raye-inputpanel-query");
-
-// Run once by KWin: tells the panel where the pointer is and which window
-// has the keyboard, so it opens next to it and pastes the right way.
-const char s_kwinScript[] =
-    "var w = workspace.activeWindow;\n"
-    "callDBus(\"org.raye.InputPanel\", \"/InputPanel\", \"org.raye.InputPanel\", \"placeAt\",\n"
-    "    String(workspace.cursorPos.x), String(workspace.cursorPos.y), w ? String(w.resourceClass) : \"\");\n";
 
 bool onWayland()
 {
@@ -115,7 +108,7 @@ Panel::Panel(KSharedConfigPtr state, QObject *parent)
         QFile file(runtime + QStringLiteral("/raye-inputpanel-query.js"));
         if (file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
             file.setPermissions(QFile::ReadOwner | QFile::WriteOwner);
-            file.write(s_kwinScript);
+            file.write(FocusPlan::kwinScript(QCoreApplication::applicationPid()).toUtf8());
             m_kwinScript = file.fileName();
         }
     }
@@ -123,6 +116,7 @@ Panel::Panel(KSharedConfigPtr state, QObject *parent)
 
 Panel::~Panel()
 {
+    unloadKWinScript();
     delete m_fakeInput;
     if (!m_kwinScript.isEmpty())
         QFile::remove(m_kwinScript);
@@ -133,8 +127,9 @@ void Panel::setWindow(QQuickWindow *window, int shadowMargin)
     m_window = window;
     m_shadowMargin = shadowMargin;
     connect(window, &QWindow::activeChanged, this, [this]() {
-        // Clicking elsewhere closes the panel, as in Windows.
-        if (m_window->isVisible() && !m_window->isActive() && onWayland())
+        // Clicking elsewhere closes the panel, as in Windows (without the
+        // keyboard, the KWin script tells it: dismiss()).
+        if (m_window->isVisible() && m_hasKeyboard && !m_window->isActive() && onWayland())
             hideWindow();
     });
 }
@@ -205,7 +200,8 @@ void Panel::open(const QString &mode)
             return;
         }
         setMode(wanted);
-        m_window->requestActivate();
+        if (m_hasKeyboard)
+            m_window->requestActivate();
         Q_EMIT opened();
         return;
     }
@@ -246,7 +242,7 @@ void Panel::placeAt(const QString &x, const QString &y, const QString &windowCla
         return;
     m_waitingForKWin = false;
     m_kwinTimeout.stop();
-    QDBusConnection::sessionBus().asyncCall(kwinScripting(QStringLiteral("unloadScript")) << s_kwinScriptName);
+    // the script stays loaded while the panel shows: it reports a click elsewhere
     bool okX = false, okY = false;
     const QPoint pointer(qRound(x.toDouble(&okX)), qRound(y.toDouble(&okY)));
     m_targetClass = windowClass.left(200);
@@ -280,15 +276,48 @@ void Panel::showAt(const QPoint &pointer, bool known)
         layer->setExclusiveZone(-1);
         // the window has room for the shadow around the panel
         layer->setMargins(QMargins(corner.x() - area.x() - m_shadowMargin, corner.y() - area.y() - m_shadowMargin, 0, 0));
-        layer->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+        m_hasKeyboard = FocusPlan::atOpen(true).takesKeyboard;
+        layer->setKeyboardInteractivity(m_hasKeyboard ? LayerShellQt::Window::KeyboardInteractivityOnDemand
+                                                      : LayerShellQt::Window::KeyboardInteractivityNone);
+    } else {
+        m_hasKeyboard = FocusPlan::atOpen(false).takesKeyboard;
     }
     m_window->show();
-    m_window->requestActivate();
+    if (m_hasKeyboard)
+        m_window->requestActivate();
     Q_EMIT opened();
+}
+
+void Panel::wantKeyboard()
+{
+    if (!m_window || !m_window->isVisible() || m_hasKeyboard)
+        return;
+    // typing in the search box: the window under the panel lets go of the
+    // keyboard until the pick
+    m_hasKeyboard = true;
+    if (onWayland())
+        LayerShellQt::Window::get(m_window)->setKeyboardInteractivity(LayerShellQt::Window::KeyboardInteractivityOnDemand);
+    m_window->requestActivate();
+}
+
+void Panel::dismiss()
+{
+    if (m_window && m_window->isVisible())
+        hideWindow();
+}
+
+void Panel::unloadKWinScript()
+{
+    if (m_kwinScript.isEmpty() || !onWayland())
+        return;
+    QDBusConnection::sessionBus().asyncCall(kwinScripting(QStringLiteral("unloadScript")) << s_kwinScriptName);
 }
 
 void Panel::hideWindow()
 {
+    unloadKWinScript();
+    m_waitingForKWin = false;
+    m_kwinTimeout.stop();
     if (m_window)
         m_window->hide();
     m_idle.start();
@@ -328,8 +357,10 @@ void Panel::pickClipboard(const QString &text)
 
 void Panel::deliver(const QString &text, bool keepPrevious)
 {
+    // without the keyboard the window under the panel still has its field
+    const int delay = FocusPlan::pasteDelayMs(m_hasKeyboard);
     hideWindow();
-    QTimer::singleShot(s_focusBackMs, this, [this, text, keepPrevious]() {
+    QTimer::singleShot(delay, this, [this, text, keepPrevious]() {
         const QString previous = keepPrevious ? clipboardText() : QString();
         setClipboard(text);
         const bool pasted = m_fakeInput && m_fakeInput->press(PasteKeys::forWindow(m_targetClass));

@@ -1,0 +1,133 @@
+# raye-desktop-shortcut: add, remove and sync of desktop shortcuts.
+
+import importlib.machinery
+import importlib.util
+import os
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_loader = importlib.machinery.SourceFileLoader("shortcut", os.path.join(HERE, "..", "raye-desktop-shortcut"))
+_spec = importlib.util.spec_from_loader("shortcut", _loader)
+shortcut = importlib.util.module_from_spec(_spec)
+_loader.exec_module(shortcut)
+
+ENTRY = "[Desktop Entry]\nType=Application\nName=%s\nExec=%s\n%s"
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = self.tmp.name
+        self.apps = os.path.join(root, "apps")
+        self.desktop = os.path.join(root, "Desktop")
+        os.makedirs(self.apps)
+        os.makedirs(self.desktop)
+        self.env = shortcut.Env(apps_dirs=[self.apps], desktop=self.desktop,
+                                state=os.path.join(root, "state.json"), enabled=True)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def app(self, name, extra=""):
+        with open(os.path.join(self.apps, name + ".desktop"), "w") as f:
+            f.write(ENTRY % (name, name.lower(), extra))
+
+    def on_desktop(self):
+        return sorted(os.listdir(self.desktop))
+
+
+class Add(Base):
+    def test_add_copies_the_launcher_and_marks_it(self):
+        self.app("Kate")
+        self.assertTrue(shortcut.add(self.env, "Kate.desktop"))
+        self.assertEqual(self.on_desktop(), ["Kate.desktop"])
+        path = os.path.join(self.desktop, "Kate.desktop")
+        self.assertIn("X-Raye-Shortcut=true", open(path).read())
+        self.assertTrue(os.access(path, os.X_OK))
+
+    def test_add_accepts_an_id_without_suffix(self):
+        self.app("Kate")
+        self.assertTrue(shortcut.add(self.env, "Kate"))
+
+    def test_add_never_overwrites_a_file_of_the_user(self):
+        self.app("Kate")
+        mine = os.path.join(self.desktop, "Kate.desktop")
+        open(mine, "w").write("mine")
+        shortcut.add(self.env, "Kate")
+        self.assertEqual(open(mine).read(), "mine")
+        shortcut.remove(self.env, "Kate")
+        self.assertEqual(open(mine).read(), "mine")
+
+    def test_unknown_app_is_refused(self):
+        self.assertFalse(shortcut.add(self.env, "Nope"))
+        self.assertFalse(shortcut.add(self.env, "../etc/passwd"))
+        self.assertEqual(self.on_desktop(), [])
+
+
+class Remove(Base):
+    def test_remove_deletes_only_our_shortcut(self):
+        self.app("Kate")
+        shortcut.add(self.env, "Kate")
+        shortcut.remove(self.env, "Kate")
+        self.assertEqual(self.on_desktop(), [])
+
+
+class Sync(Base):
+    def test_first_run_only_notes_what_is_installed(self):
+        self.app("Kate")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_new_app_gets_a_shortcut_when_on(self):
+        self.app("Kate")
+        shortcut.sync(self.env)
+        self.app("Gimp")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Gimp.desktop"])
+
+    def test_new_app_gets_nothing_when_off(self):
+        self.app("Kate")
+        shortcut.sync(self.env)
+        self.app("Gimp")
+        self.env.enabled = False
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_hidden_apps_are_skipped(self):
+        shortcut.sync(self.env)
+        self.app("Helper", "NoDisplay=true\n")
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_removed_app_loses_its_shortcut_even_when_off(self):
+        shortcut.sync(self.env)
+        self.app("Gimp")
+        shortcut.sync(self.env)
+        os.remove(os.path.join(self.apps, "Gimp.desktop"))
+        self.env.enabled = False
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), [])
+
+    def test_removed_app_keeps_a_file_that_is_not_ours(self):
+        self.app("Gimp")
+        shortcut.sync(self.env)
+        open(os.path.join(self.desktop, "Gimp.desktop"), "w").write("mine")
+        os.remove(os.path.join(self.apps, "Gimp.desktop"))
+        shortcut.sync(self.env)
+        self.assertEqual(self.on_desktop(), ["Gimp.desktop"])
+
+
+class Setting(unittest.TestCase):
+    def test_default_is_on_and_the_key_turns_it_off(self):
+        with tempfile.TemporaryDirectory() as d:
+            rc = os.path.join(d, "rayeshellrc")
+            self.assertTrue(shortcut.read_enabled([rc]))
+            open(rc, "w").write("[Desktop]\nAddNewApps=false\n")
+            self.assertFalse(shortcut.read_enabled([rc]))
+            open(rc, "w").write("[Desktop]\nAddNewApps=true\n")
+            self.assertTrue(shortcut.read_enabled([rc]))
+
+
+if __name__ == "__main__":
+    unittest.main()

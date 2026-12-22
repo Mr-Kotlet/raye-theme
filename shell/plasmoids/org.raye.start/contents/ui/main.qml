@@ -19,6 +19,8 @@ import "registry.js" as Registry
 PlasmoidItem {
     id: root
 
+    Plasmoid.hasConfigurationInterface: false
+
     preferredRepresentation: compactRepresentation
     // the popup is this applet's own window, placed in the middle of the screen
     activationTogglesExpanded: false
@@ -150,6 +152,7 @@ PlasmoidItem {
     }
 
     Component.onCompleted: {
+        Plasmoid.removeInternalAction("alternatives")
         Registry.add(root)
         warmTimer.start()
     }

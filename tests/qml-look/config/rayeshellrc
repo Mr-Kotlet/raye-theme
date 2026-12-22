@@ -1,0 +1,4 @@
+# what Settings or the first-run window writes; "10" is an alias the shell
+# also reads
+[Appearance]
+Look=10

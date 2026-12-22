@@ -29,12 +29,19 @@ public:
     Q_INVOKABLE bool openSettings(const QString &page = QString());
     // runs a global shortcut action, e.g. ("kwin", "Overview")
     Q_INVOKABLE bool invokeShortcut(const QString &component, const QString &name);
+    // puts a shortcut of an installed app on the desktop (raye-desktop-shortcut add)
+    Q_INVOKABLE bool addToDesktop(const QString &desktopId);
+    // the file of an installed app, for dragging it onto the desktop; empty when unknown
+    Q_INVOKABLE QUrl desktopFileUrl(const QString &desktopId) const;
+    static bool isDesktopId(const QString &id);
     // "End task": stops one of the user's own processes at once (SIGKILL);
     // false for any other process
     Q_INVOKABLE bool endProcess(qint64 pid);
+    Q_INVOKABLE qint64 parentPid(qint64 pid) const;
 
     // a process the user may end: his own, never the session's first ones
     static bool mayEnd(qint64 pid, uint ownerUid, uint myUid);
+    static qint64 parentOf(const QByteArray &stat);
 
     // the checks and the command, shared with the tests
     static bool isPageId(const QString &page);

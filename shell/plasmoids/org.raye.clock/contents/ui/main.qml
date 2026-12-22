@@ -63,6 +63,7 @@ PlasmoidItem {
     // started by the applet's C++ part (clockapplet.cpp) before this loads
     property bool serverStarted: false
     Component.onCompleted: {
+        Plasmoid.removeInternalAction("alternatives")
         serverStarted = true
         const last = Plasmoid.configuration.lastRead ? new Date(Plasmoid.configuration.lastRead) : null
         if (last && !isNaN(last.getTime()))

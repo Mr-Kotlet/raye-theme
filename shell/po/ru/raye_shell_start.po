@@ -65,6 +65,9 @@ msgstr "Закрепить на панели задач"
 msgid "Unpin from taskbar"
 msgstr "Открепить от панели задач"
 
+msgid "Add to desktop"
+msgstr "Добавить на рабочий стол"
+
 msgid "Move to front"
 msgstr "Переместить в начало"
 
@@ -303,3 +306,8 @@ msgstr "Широкий"
 msgctxt "tile size"
 msgid "Large"
 msgstr "Крупный"
+
+#: shell/plasmoids/org.raye.start/contents/ui/start/AppMenu.qml:37
+#, kde-format
+msgid "Add to desktop"
+msgstr "Добавить на рабочий стол"
